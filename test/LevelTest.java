@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.C;
+import com.copfire.flint.kernel.C;
 
 /**
  * 推理等级的纯 JVM 测试：旧三档迁移、六档归一、max_tokens 映射。

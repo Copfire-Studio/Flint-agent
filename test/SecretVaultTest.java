@@ -1,6 +1,6 @@
-import com.dsh.android.kernel.SecretCipher;
-import com.dsh.android.kernel.SecretFormat;
-import com.dsh.android.kernel.SecretVault;
+import com.copfire.flint.kernel.SecretCipher;
+import com.copfire.flint.kernel.SecretFormat;
+import com.copfire.flint.kernel.SecretVault;
 
 /**
  * 加解密门面的纯 JVM 测试。

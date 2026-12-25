@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.ChatImport;
+import com.copfire.flint.kernel.ChatImport;
 
 /** 导入解析测试：五种来源各一份真实结构的样本。 */
 public final class ChatImportTest {
@@ -81,7 +81,7 @@ public final class ChatImportTest {
                 + "{\"id\":\"b\",\"parent\":\"a\",\"role\":\"assistant\",\"content\":\"答一\"},"
                 + "{\"id\":\"c\",\"parent\":\"b\",\"role\":\"user\",\"content\":\"追问\"}]}]}";
         ChatImport.Result o = ChatImport.parse(own);
-        ok(o.format.contains("DShAndroid"), "识别为自己的导出");
+        ok(o.format.contains("Flint"), "识别为自己的导出");
         ok("工作".equals(o.sessions.get(0).group), "分组带过来了");
         ok(o.sessions.get(0).messages.length() == 3, "3 条消息");
         ok("a".equals(o.sessions.get(0).messages.getJSONObject(1).optString("parent"))

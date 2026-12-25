@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.Conversation;
+import com.copfire.flint.kernel.Conversation;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

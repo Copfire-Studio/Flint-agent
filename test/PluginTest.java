@@ -1,7 +1,7 @@
-import com.dsh.android.plugins.JsonPath;
-import com.dsh.android.plugins.PluginSpec;
-import com.dsh.android.plugins.PluginToolSpec;
-import com.dsh.android.plugins.Template;
+import com.copfire.flint.plugins.JsonPath;
+import com.copfire.flint.plugins.PluginSpec;
+import com.copfire.flint.plugins.PluginToolSpec;
+import com.copfire.flint.plugins.Template;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

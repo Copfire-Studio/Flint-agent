@@ -1,4 +1,4 @@
-import com.dsh.android.market.Tgz;
+import com.copfire.flint.market.Tgz;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

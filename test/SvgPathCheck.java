@@ -1,4 +1,4 @@
-import com.dsh.android.ui.Icons;
+import com.copfire.flint.ui.Icons;
 
 /**
  * 图标路径自检：不依赖 Android，按 SvgPath 的语义把每个图标算一遍。

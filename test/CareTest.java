@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.CareCheck;
+import com.copfire.flint.kernel.CareCheck;
 
 /** 心理危机预警的纯 JVM 测试。 */
 public final class CareTest {

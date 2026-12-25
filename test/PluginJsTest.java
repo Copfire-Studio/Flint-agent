@@ -1,6 +1,6 @@
-import com.dsh.android.plugins.js.Esm;
-import com.dsh.android.plugins.js.Schema;
-import com.dsh.android.plugins.js.Ts;
+import com.copfire.flint.plugins.js.Esm;
+import com.copfire.flint.plugins.js.Schema;
+import com.copfire.flint.plugins.js.Ts;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

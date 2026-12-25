@@ -1,7 +1,7 @@
-import com.dsh.android.plugins.PluginHttpExecutor;
-import com.dsh.android.plugins.PluginSample;
-import com.dsh.android.plugins.PluginSpec;
-import com.dsh.android.plugins.PluginToolSpec;
+import com.copfire.flint.plugins.PluginHttpExecutor;
+import com.copfire.flint.plugins.PluginSample;
+import com.copfire.flint.plugins.PluginSpec;
+import com.copfire.flint.plugins.PluginToolSpec;
 
 import org.json.JSONObject;
 

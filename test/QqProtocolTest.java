@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.QqProtocol;
+import com.copfire.flint.kernel.QqProtocol;
 import org.json.JSONObject;
 
 /** QQ 协议层的纯 JVM 测试：拼装与解析，不发任何请求。 */

@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.Schedules;
+import com.copfire.flint.kernel.Schedules;
 
 /** 定时任务的时间计算与序列化测试（纯 JVM）。 */
 public final class SchedulesTest {

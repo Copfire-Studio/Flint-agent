@@ -67,14 +67,14 @@ class ResourceDef(object):
 
 
 def build_dshandroid_app():
-    """DShAndroid：本地 DeepSeek Agent 客户端（含无障碍操作）。"""
+    """Flint：本地 AI Agent 客户端（含无障碍操作）。"""
     a = AppDef()
-    a.package = 'com.dsh.android'
-    a.label = 'DShAndroid'
+    a.package = 'com.copfire.flint'
+    a.label = 'Flint'
     a.icon_attr = ('icon', 0x7F010000)
     a.round_icon_attr = ('roundIcon', 0x7F010000)
-    a.version_code = 176
-    a.version_name = '1.7-beta37'
+    a.version_code = 1
+    a.version_name = '1.0'
     a.min_sdk = 23
     a.target_sdk = 29
     a.compile_sdk = 34
@@ -172,7 +172,7 @@ def build_dshandroid_app():
     a.components.append(ComponentDef(
         'provider', '.kernel.ApkProvider', False,
         attrs=[
-            ('authorities', TYPE_STR, 'com.dsh.android.apk'),
+            ('authorities', TYPE_STR, 'com.copfire.flint.apk'),
             ('grantUriPermissions', TYPE_BOOL, True),
         ],
     ))
@@ -237,7 +237,7 @@ def build_dshandroid_app():
                                    'res/xml/accessibility_service_config.xml'))
     # 0x7F030000：启动主题，继承系统浅色无标题栏，关闭系统启动预览窗口（就是启动时那一页白屏）
     a.resources.append(ResourceDef(
-        'style', 'Theme.DshAndroid', '',
+        'style', 'Theme.Flint', '',
         parent=0x0103012C,
         items=[
             (0x01010222, 0x12, 0xFFFFFFFF),   # android:windowDisablePreview = true

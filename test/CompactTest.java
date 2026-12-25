@@ -1,4 +1,4 @@
-import com.dsh.android.llm.HistoryCompactor;
+import com.copfire.flint.llm.HistoryCompactor;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

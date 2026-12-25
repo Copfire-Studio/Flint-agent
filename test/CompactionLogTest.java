@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.CompactionLog;
+import com.copfire.flint.kernel.CompactionLog;
 import org.json.JSONObject;
 import java.io.File;
 

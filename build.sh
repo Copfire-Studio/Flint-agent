@@ -101,7 +101,7 @@ else
     s:res/mipmap/ic_launcher.png="$APP/res/mipmap/ic_launcher.png" \
     z:res/xml/accessibility_service_config.xml="$OUT/res/xml/accessibility_service_config.xml" \
     z:assets/dsh_boot.js="$APP/assets/dsh_boot.js" \
-    z:assets/deepseek_logo.png="$APP/assets/deepseek_logo.png" \
+    z:assets/flint_logo.png="$APP/assets/flint_logo.png" \
     z:assets/alpine-rootfs.tar.gz="$APP/assets/alpine-rootfs.tar.gz" \
     z:lib/arm64-v8a/libbusybox.so="$APP/libs/arm64-v8a/libbusybox.so" \
     z:lib/arm64-v8a/libproot.so="$APP/libs/arm64-v8a/libproot.so" \

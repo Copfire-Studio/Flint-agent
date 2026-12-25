@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.MemoryStore;
+import com.copfire.flint.kernel.MemoryStore;
 import java.io.File;
 
 /** 长期记忆的纯 JVM 测试：用临时目录，不依赖 Android。 */

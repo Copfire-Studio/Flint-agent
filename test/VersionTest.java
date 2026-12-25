@@ -1,5 +1,5 @@
-import com.dsh.android.kernel.ReleasePicker;
-import com.dsh.android.kernel.Version;
+import com.copfire.flint.kernel.ReleasePicker;
+import com.copfire.flint.kernel.Version;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

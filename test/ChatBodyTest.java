@@ -1,5 +1,5 @@
-import com.dsh.android.kernel.C;
-import com.dsh.android.llm.ChatBody;
+import com.copfire.flint.kernel.C;
+import com.copfire.flint.llm.ChatBody;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

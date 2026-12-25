@@ -26,34 +26,34 @@ mkdir -p "$OUT"
 
 echo "[1/2] 编译"
 javac -encoding UTF-8 -cp "$JSON_JAR" -d "$OUT" \
-    "$ROOT/app/src/com/dsh/android/llm/HistoryCompactor.java" \
-    "$ROOT/app/src/com/dsh/android/llm/ChatBody.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/Conversation.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/ChatImport.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/SessionGroups.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/SessionMeta.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/Profiles.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/SecretFormat.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/SecretCipher.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/SecretVault.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/MemoryStore.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/CompactionLog.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/CareCheck.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/CrisisClassifier.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/QqProtocol.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/Schedules.java" \
-    "$ROOT/app/src/com/dsh/android/ui/AskLog.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/C.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/Version.java" \
-    "$ROOT/app/src/com/dsh/android/kernel/ReleasePicker.java" \
-    "$ROOT/app/src/com/dsh/android/plugins/Template.java" \
-    "$ROOT/app/src/com/dsh/android/plugins/JsonPath.java" \
-    "$ROOT/app/src/com/dsh/android/plugins/PluginToolSpec.java" \
-    "$ROOT/app/src/com/dsh/android/plugins/PluginSpec.java" \
-    "$ROOT/app/src/com/dsh/android/plugins/js/Ts.java" \
-    "$ROOT/app/src/com/dsh/android/plugins/js/Esm.java" \
-    "$ROOT/app/src/com/dsh/android/plugins/js/Schema.java" \
-    "$ROOT/app/src/com/dsh/android/market/Tgz.java" \
+    "$ROOT/app/src/com/copfire/flint/llm/HistoryCompactor.java" \
+    "$ROOT/app/src/com/copfire/flint/llm/ChatBody.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/Conversation.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/ChatImport.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/SessionGroups.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/SessionMeta.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/Profiles.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/SecretFormat.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/SecretCipher.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/SecretVault.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/MemoryStore.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/CompactionLog.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/CareCheck.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/CrisisClassifier.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/QqProtocol.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/Schedules.java" \
+    "$ROOT/app/src/com/copfire/flint/ui/AskLog.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/C.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/Version.java" \
+    "$ROOT/app/src/com/copfire/flint/kernel/ReleasePicker.java" \
+    "$ROOT/app/src/com/copfire/flint/plugins/Template.java" \
+    "$ROOT/app/src/com/copfire/flint/plugins/JsonPath.java" \
+    "$ROOT/app/src/com/copfire/flint/plugins/PluginToolSpec.java" \
+    "$ROOT/app/src/com/copfire/flint/plugins/PluginSpec.java" \
+    "$ROOT/app/src/com/copfire/flint/plugins/js/Ts.java" \
+    "$ROOT/app/src/com/copfire/flint/plugins/js/Esm.java" \
+    "$ROOT/app/src/com/copfire/flint/plugins/js/Schema.java" \
+    "$ROOT/app/src/com/copfire/flint/market/Tgz.java" \
     "$HERE/CompactTest.java" \
     "$HERE/AskLogTest.java" \
     "$HERE/VersionTest.java" \
@@ -66,7 +66,7 @@ javac -encoding UTF-8 -cp "$JSON_JAR" -d "$OUT" \
     "$HERE/ChatImportTest.java" \
     "$HERE/BranchFlowTest.java" \
     "$HERE/SvgPathCheck.java" \
-    "$ROOT/app/src/com/dsh/android/ui/Icons.java" \
+    "$ROOT/app/src/com/copfire/flint/ui/Icons.java" \
     "$HERE/SessionGroupsTest.java" \
     "$HERE/ProfilesTest.java" \
     "$HERE/SecretFormatTest.java" \

@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.Profiles;
+import com.copfire.flint.kernel.Profiles;
 
 /** 配置档案的纯逻辑测试：序列化、增删、激活下标、旧数据迁移。 */
 public final class ProfilesTest {

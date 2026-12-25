@@ -1,6 +1,10 @@
-# DeepSeek Harness for Android
+# Flint
 
 English | [中文](README.zh.md) | [日本語](README.ja.md)
+
+> **Renamed — DShAndroid is now Flint.** The project moved to the **Copfire Studio** organization: [`Copfire-Studio/Flint-agent`](https://github.com/Copfire-Studio/Flint-agent).
+> The old repository (`kekejiang114514/deepseek-harness-android`) is kept for history only and no longer receives updates.
+> From 1.0 the application ID is `com.copfire.flint`, so Flint installs as a separate app next to the old one — export your data in the old app (设置 → 数据管理) and import it in Flint.
 
 An Agent client that makes DeepSeek (or any OpenAI-compatible endpoint) **actually do work on a phone**.
 
@@ -116,12 +120,12 @@ It runs as a foreground service; that notification keeps the process alive, whic
 
 - **Data management** — import / export conversations, clear history; **settings backup** export / import
 - **Appearance** — dark / light / follow system with a circular-reveal transition; **font size** page with a live preview bubble and a 7-step slider (follow system supported)
-- **Run log** — every operation is logged (request, HTTP status, response summary, tool calls and results, errors); view, clear and export it from Settings → About → Run log. A crash leaves a marker; the next launch offers "you may have hit a problem" with view-log / export-log. The log is also mirrored to `Download/DShAndroid/dshandroid-run.log` so it can be retrieved even if the app hangs.
+- **Run log** — every operation is logged (request, HTTP status, response summary, tool calls and results, errors); view, clear and export it from Settings → About → Run log. A crash leaves a marker; the next launch offers "you may have hit a problem" with view-log / export-log. The log is also mirrored to `Download/Flint/dshandroid-run.log` so it can be retrieved even if the app hangs.
 - Interface language: Simplified Chinese, English, Japanese and more (Settings → Language)
 
 ### Plugins
 
-Two kinds share one directory, `/sdcard/DShAndroid/plugins/`, distinguished by their entry file.
+Two kinds share one directory, `/sdcard/Flint/plugins/`, distinguished by their entry file.
 
 #### Declarative HTTP plugins
 
@@ -254,7 +258,7 @@ Around 550 pure-JVM tests, no device needed: context compaction, version compari
 ## Project layout
 
 ```
-app/src/com/dsh/android/
+app/src/com/copfire/flint/
 ├── a11y/        Accessibility service, state detection, permission guidance
 ├── boot/        Boot / task receivers for scheduled tasks
 ├── kernel/      Constants, session & profile storage, memory, vault, schedules, MCP, QQ bot, logs, updater

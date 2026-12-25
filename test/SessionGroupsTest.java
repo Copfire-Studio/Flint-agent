@@ -1,5 +1,5 @@
-import com.dsh.android.kernel.SessionGroups;
-import com.dsh.android.kernel.SessionMeta;
+import com.copfire.flint.kernel.SessionGroups;
+import com.copfire.flint.kernel.SessionMeta;
 
 import java.util.ArrayList;
 import java.util.List;

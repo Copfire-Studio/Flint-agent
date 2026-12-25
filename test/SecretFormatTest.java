@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.SecretFormat;
+import com.copfire.flint.kernel.SecretFormat;
 
 /** 密钥封装格式的纯 JVM 测试：Keystore 在 JVM 里跑不了，但格式必须可测。 */
 public final class SecretFormatTest {

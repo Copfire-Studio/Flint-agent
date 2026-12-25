@@ -1,4 +1,4 @@
-import com.dsh.android.ui.AskLog;
+import com.copfire.flint.ui.AskLog;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

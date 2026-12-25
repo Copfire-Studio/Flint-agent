@@ -1,4 +1,4 @@
-import com.dsh.android.kernel.CrisisClassifier;
+import com.copfire.flint.kernel.CrisisClassifier;
 
 /** 模型分类器的纯 JVM 测试：只看输出解析与提示词，不发请求。 */
 public final class CrisisTest {

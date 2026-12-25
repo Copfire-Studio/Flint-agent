@@ -1,6 +1,10 @@
-# DeepSeek Harness for Android
+# Flint
 
 [English](README.md) | 中文 | [日本語](README.ja.md)
+
+> **已改名：DShAndroid 更名为 Flint。** 项目已迁移到 **Copfire工作室**（Copfire Studio）组织下的新仓库：[`Copfire-Studio/Flint-agent`](https://github.com/Copfire-Studio/Flint-agent)。
+> 旧仓库（`kekejiang114514/deepseek-harness-android`）仅作历史保留，不再更新。
+> 自 1.0 起包名为 `com.copfire.flint`，会作为独立应用与旧版并存 —— 旧版数据请先在旧版里用「设置 → 数据管理」导出，再在 Flint 里导入。
 
 把 DeepSeek（以及任何 OpenAI 兼容接口）做成一个**能在手机上真正干活**的 Agent 客户端。
 
@@ -116,12 +120,12 @@ Android 不允许应用自行授予无障碍权限，必须在系统设置里手
 
 - **数据管理** —— 导入 / 导出对话记录、清空历史；**设置备份**可导出 / 导入
 - **外观** —— 深色 / 浅色 / 跟随系统，切换时以圆形扩散过渡；**字体大小**独立页面：预览气泡与两段文字随滑块实时缩放，7 档滑块（支持跟随系统）
-- **运行日志** —— 所有操作都有记录（请求、HTTP 状态、响应摘要、工具调用与结果、错误），在 设置 → 关于 → 运行日志 里可查看、清空、导出。崩溃会留下标记，下次启动提示“上次可能遇到了问题”，提供查看日志与导出日志。日志同时镜像到 `Download/DShAndroid/dshandroid-run.log`，应用卡死也能拿到。
+- **运行日志** —— 所有操作都有记录（请求、HTTP 状态、响应摘要、工具调用与结果、错误），在 设置 → 关于 → 运行日志 里可查看、清空、导出。崩溃会留下标记，下次启动提示“上次可能遇到了问题”，提供查看日志与导出日志。日志同时镜像到 `Download/Flint/dshandroid-run.log`，应用卡死也能拿到。
 - 界面语言：简体中文、English、日本語 等（设置 → 语言）
 
 ### 插件
 
-两类插件共用同一目录 `/sdcard/DShAndroid/plugins/`，靠入口文件区分。
+两类插件共用同一目录 `/sdcard/Flint/plugins/`，靠入口文件区分。
 
 #### 声明式 HTTP 插件
 
@@ -254,7 +258,7 @@ sh test/run.sh
 ## 项目结构
 
 ```
-app/src/com/dsh/android/
+app/src/com/copfire/flint/
 ├── a11y/        无障碍服务、状态检测、权限引导
 ├── boot/        定时任务的开机 / 定时广播接收器
 ├── kernel/      常量、会话与档案存储、长期记忆、凭据、定时任务、MCP、QQ 机器人、日志、更新
