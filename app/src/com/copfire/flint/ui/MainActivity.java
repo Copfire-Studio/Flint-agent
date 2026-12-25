@@ -976,6 +976,14 @@ public final class MainActivity extends Activity {
 
     private void refreshModelPill() {
         if (modelPill == null) return;
+        com.copfire.flint.kernel.Profiles ps =
+                new com.copfire.flint.kernel.SessionStore(this).profiles();
+        com.copfire.flint.kernel.Profiles.Profile cur = ps.active();
+        boolean hasProvider = cur != null && cur.baseUrl != null && cur.baseUrl.trim().length() > 0;
+        if (!hasProvider) {
+            modelPill.setText("未添加 API   \u25BE");
+            return;
+        }
         String lvl = prefs().getString(C.KEY_REASONING, C.LEVEL_BALANCED);
         modelPill.setText(currentModel() + "  ·  " + levelLabel(lvl) + "   \u25BE");
     }
