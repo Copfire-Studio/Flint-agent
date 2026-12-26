@@ -3033,7 +3033,31 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         });
     }
 
+    /** 从 assets 里读一张图，圆角、铺满宽度。 */
+    private void addBanner(LinearLayout body, String asset) {
+        try {
+            java.io.InputStream in = getAssets().open(asset);
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeStream(in);
+            in.close();
+            if (bm == null) return;
+            android.widget.ImageView iv = new android.widget.ImageView(this);
+            iv.setImageBitmap(bm);
+            iv.setAdjustViewBounds(true);
+            iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            iv.setBackground(Theme.round(Theme.surface(), Theme.R_LG, this));
+            iv.setClipToOutline(true);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(0, 0, 0, dp(12));
+            iv.setLayoutParams(lp);
+            body.addView(iv);
+        } catch (Throwable ignored) {}
+    }
+
     private void pageAbout(LinearLayout body) {
+        // ---- 宣传画 ----
+        addBanner(body, "about_flint.jpg");
+
         // ---- 版本 ----
         body.addView(sectionLabel("版本"));
         LinearLayout verCard = card();
@@ -3091,6 +3115,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         // ---- 开发者团队 ----
         body.addView(sectionLabel("开发者团队"));
+        addBanner(body, "about_team.jpg");
         LinearLayout auCard = card();
         auCard.addView(hintRow("Copfire工作室"));
         auCard.addView(divider());
