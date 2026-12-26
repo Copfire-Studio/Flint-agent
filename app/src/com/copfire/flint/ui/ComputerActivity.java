@@ -56,6 +56,7 @@ public final class ComputerActivity extends Activity {
         android.app.ActionBar ab = getActionBar();
         if (ab != null) ab.hide();
         Theme.init(this);
+        Theme.applySystemBars(this);
         getWindow().setBackgroundDrawable(
                 new android.graphics.drawable.ColorDrawable(Theme.bg()));
         setContentView(build());

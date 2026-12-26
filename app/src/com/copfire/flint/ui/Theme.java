@@ -105,6 +105,32 @@ public final class Theme {
         return (color & 0x00FFFFFF) | (alpha << 24);
     }
 
+    /** 让状态栏 / 导航栏颜色与图标明暗跟随应用主题（深色 → 白图标，浅色 → 黑图标）。 */
+    public static void applySystemBars(android.app.Activity a) {
+        if (a == null) return;
+        try {
+            android.view.Window w = a.getWindow();
+            int bg = bg();
+            w.setStatusBarColor(bg);
+            w.setNavigationBarColor(bg);
+            android.view.View dv = w.getDecorView();
+            int flags = dv.getSystemUiVisibility();
+            if (dark) {
+                flags &= ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            } else {
+                flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                if (dark) {
+                    flags &= ~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                } else {
+                    flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+            }
+            dv.setSystemUiVisibility(flags);
+        } catch (Throwable ignored) {}
+    }
+
     public static boolean isDark() { return dark; }
 
     /**

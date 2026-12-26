@@ -120,6 +120,7 @@ public final class MainActivity extends Activity {
         if (ab != null) ab.hide();
         FontScale.apply(this);
         Theme.init(this);
+        Theme.applySystemBars(this);
         com.copfire.flint.kernel.AppLog.i(this, "启动", "版本 " + C.VERSION);
         // 顺手把日志发一份到「下载」目录，万一卡死/打不开也能用文件管理拿到
         new Thread(new Runnable() {

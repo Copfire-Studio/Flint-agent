@@ -115,6 +115,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (ab != null) ab.hide();
 
         Theme.init(this);
+        Theme.applySystemBars(this);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Theme.bg()));
         sp = getSharedPreferences(C.SP_NAME, Context.MODE_PRIVATE);
         // 允许调用方指定打开哪一页（聊天页的「管理配置」直接落到接口页）

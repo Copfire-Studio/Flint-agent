@@ -73,6 +73,7 @@ public final class MarketActivity extends Activity {
         android.app.ActionBar ab = getActionBar();
         if (ab != null) ab.hide();
         Theme.init(this);
+        Theme.applySystemBars(this);
         setContentView(build());
         if (CACHE != null) {
             adopt(CACHE);
