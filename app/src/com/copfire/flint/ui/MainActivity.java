@@ -577,6 +577,7 @@ public final class MainActivity extends Activity {
             // 设置页里改过主题：这里重建界面并用淡入遮盖，避免颜色错乱
             lastThemeMode = mode;
             Theme.init(this);
+            Theme.applySystemBars(this);
             if (!running) {
                 buildUi();
                 renderHistory();
@@ -585,6 +586,7 @@ public final class MainActivity extends Activity {
             return;
         }
         Theme.init(this);
+        Theme.applySystemBars(this);
         reloadClient();
         // 用户可能在设置页改了插件开关，或直接改了 plugin.json：
         // 空闲时重扫一次，保证模型下一轮看到的工具是最新的（生成中不动，避免抽掉正在等的工具）

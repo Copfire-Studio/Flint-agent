@@ -900,23 +900,24 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.setPadding(dp(18), dp(8), dp(18), dp(8));
 
         TextView tip = new TextView(this);
-        tip.setText("用手机 QQ 扫描下面链接页面里的二维码；扫码后会自动写入 AppID 与 AppSecret。");
+        tip.setText("用手机 QQ 扫描下方二维码完成绑定；扫码后会自动写入 AppID 与 AppSecret。");
         tip.setTextSize(13);
         tip.setTextColor(Theme.text2());
-        tip.setPadding(0, 0, 0, dp(8));
+        tip.setPadding(0, 0, 0, dp(10));
         box.addView(tip);
 
-        TextView url = new TextView(this);
-        url.setText(task.url);
-        url.setTextSize(11);
-        url.setTextColor(Theme.link());
-        url.setTextIsSelectable(true);
-        url.setPadding(dp(10), dp(10), dp(10), dp(10));
-        url.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
-        box.addView(url);
+        // 原生渲染二维码（扫的是这个绑定页面的地址），不必再开浏览器
+        android.widget.ImageView qr = new android.widget.ImageView(this);
+        qr.setImageBitmap(QrCode.render(task.url, dp(220)));
+        qr.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        qr.setBackground(Theme.round(0xFFFFFFFF, Theme.R_SM, this));
+        qr.setPadding(dp(8), dp(8), dp(8), dp(8));
+        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(dp(236), dp(236));
+        qlp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        box.addView(qr, qlp);
 
         TextView open = new TextView(this);
-        open.setText("在浏览器打开");
+        open.setText("无法扫码？在浏览器打开");
         open.setTextSize(13);
         open.setTextColor(Theme.link());
         open.setPadding(0, dp(10), 0, dp(4));
@@ -2351,6 +2352,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                                     .putBoolean("dynamic_color", "on".equals(k)).apply();
                             // 只刷新本页配色即可；整页重建会让用户以为应用被重启
                             Theme.init(SettingsActivity.this);
+                            Theme.applySystemBars(SettingsActivity.this);
                             fillBody();
                         }
                     },
@@ -4298,6 +4300,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         }
 
         Theme.init(this);
+        Theme.applySystemBars(this);
         setContentView(build());
 
         final android.view.ViewGroup host = findViewById(android.R.id.content);

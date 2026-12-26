@@ -76,15 +76,13 @@ public final class UpdateSheet {
         size.setPadding(0, dp(act, 2), 0, dp(act, 10));
         sheet.addView(size);
 
-        // 更新说明
+        // 更新说明：按 Markdown 原生渲染（GitHub 发布说明里的标题、列表、粗体等）
         String notes = r.notes == null ? "" : r.notes.trim();
         if (notes.length() > 0) {
-            TextView body = new TextView(act);
-            body.setText(notes);
-            body.setTextSize(12.5f);
-            body.setTextColor(Theme.text2());
-            body.setLineSpacing(dp(act, 3), 1f);
+            LinearLayout body = new LinearLayout(act);
+            body.setOrientation(LinearLayout.VERTICAL);
             body.setPadding(dp(act, 2), dp(act, 4), dp(act, 2), dp(act, 10));
+            Md.render(act, body, notes);
 
             ScrollView sv = new ScrollView(act);
             sv.setVerticalScrollBarEnabled(false);
