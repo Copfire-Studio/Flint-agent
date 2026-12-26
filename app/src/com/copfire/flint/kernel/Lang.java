@@ -166,7 +166,8 @@ public final class Lang {
     }
 
     public static void setSelected(Context c, String code) {
-        prefs(c).edit().putString(KEY_LANG, code == null ? SYSTEM : code).apply();
+        // 必须同步写入：换语言后会立即结束进程重启，apply() 异步写盘可能来不及落盘。
+        prefs(c).edit().putString(KEY_LANG, code == null ? SYSTEM : code).commit();
     }
 
     /** 实际生效的语言项。 */
