@@ -1,5 +1,6 @@
 package com.copfire.flint.service;
 
+import com.copfire.flint.ui.Tr;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -57,14 +58,14 @@ public class AutoTaskService extends Service {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (android.os.Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel ch = new NotificationChannel(CHANNEL, "定时任务",
+                NotificationChannel ch = new NotificationChannel(CHANNEL, Tr.s("定时任务"),
                         NotificationManager.IMPORTANCE_LOW);
                 if (nm != null) nm.createNotificationChannel(ch);
             }
             Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(this, CHANNEL)
                     : new Notification.Builder(this);
-            Notification n = b.setContentTitle("定时任务执行中")
+            Notification n = b.setContentTitle(Tr.s("定时任务执行中"))
                     .setSmallIcon(android.R.drawable.stat_notify_sync)
                     .setOngoing(true)
                     .build();
@@ -90,7 +91,7 @@ public class AutoTaskService extends Service {
         String key = new com.copfire.flint.kernel.SessionStore(this).activeKey();
         String model = getSharedPreferences(C.SP_NAME, MODE_PRIVATE).getString(C.KEY_MODEL, C.MODEL_CHAT);
         if (key.length() == 0) {
-            notifyResult("定时任务未执行：还没有配置 API Key", task.prompt);
+            notifyResult(Tr.s("定时任务未执行：还没有配置 API Key"), task.prompt);
             return;
         }
 
@@ -103,18 +104,18 @@ public class AutoTaskService extends Service {
             public void onDelta(String d) { out.append(d); }
             public void onToolCall(String name, String args) {}
             public void onToolResult(String name, String result) {}
-            public void onError(String msg) { out.append("\n[错误] ").append(msg); }
+            public void onError(String msg) { out.append(Tr.s("\n[错误] ")).append(msg); }
         });
 
         // 存成一个会话，便于事后翻看
         SessionStore sessions = new SessionStore(this);
-        sessions.importSession("定时任务 · " + task.timeText(), "定时任务", history);
+        sessions.importSession(Tr.s("定时任务 · ") + task.timeText(), Tr.s("定时任务"), history);
 
         task.lastRun = System.currentTimeMillis();
         store.save(all);
         store.rescheduleAll();      // 每天/工作日任务登记下一次
 
-        notifyResult("定时任务已完成：" + truncate(task.prompt, 24), out.toString());
+        notifyResult(Tr.s("定时任务已完成：") + truncate(task.prompt, 24), out.toString());
     }
 
     private String systemPrompt() {
@@ -130,7 +131,7 @@ public class AutoTaskService extends Service {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm == null) return;
             if (android.os.Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new NotificationChannel(CHANNEL, "定时任务",
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL, Tr.s("定时任务"),
                         NotificationManager.IMPORTANCE_DEFAULT));
             }
             Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26

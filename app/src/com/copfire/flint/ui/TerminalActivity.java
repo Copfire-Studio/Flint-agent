@@ -67,7 +67,7 @@ public final class TerminalActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Theme.bg());
-        root.addView(Ui.topBar(this, "终端"));
+        root.addView(Ui.topBar(this, Tr.s("终端")));
 
         LinearLayout tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.HORIZONTAL);
@@ -80,13 +80,13 @@ public final class TerminalActivity extends Activity {
         tools.addView(status, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        tools.addView(btn("清屏", new View.OnClickListener() {
+        tools.addView(btn(Tr.s("清屏"), new View.OnClickListener() {
             public void onClick(View v) { out.setText(""); }
         }));
-        tools.addView(btn("重置", new View.OnClickListener() {
+        tools.addView(btn(Tr.s("重置"), new View.OnClickListener() {
             public void onClick(View v) {
                 stopSession();
-                print("\n—— 会话已重置 ——\n");
+                print(Tr.s("\n—— 会话已重置 ——\n"));
                 startSession();
             }
         }));
@@ -132,7 +132,7 @@ public final class TerminalActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView go = new TextView(this);
-        go.setText("运行");
+        go.setText(Tr.s("运行"));
         go.setTextSize(13);
         go.setTextColor(Theme.onPrimary());
         go.setPadding(Theme.dp(this, 18), Theme.dp(this, 10),
@@ -181,21 +181,21 @@ public final class TerminalActivity extends Activity {
             sessionAlive = true;
             running = false;
             pending.setLength(0);
-            status.setText(alpine ? "Alpine 沙箱（proot）"
-                    : (bb ? "busybox 终端（ash）" : "系统 shell（无 busybox）"));
-            print(alpine ? "已启动 Alpine 沙箱终端（proot）：有 apk / apk add 装包，/root 为工作目录。\n"
-                    : (bb ? "已启动 busybox 终端：ash + wget/tar/unzip/awk/vi 等 applet，会话保持 cd 与变量。\n"
+            status.setText(alpine ? Tr.s("Alpine 沙箱（proot）")
+                    : (bb ? Tr.s("busybox 终端（ash）") : Tr.s("系统 shell（无 busybox）")));
+            print(alpine ? Tr.s("已启动 Alpine 沙箱终端（proot）：有 apk / apk add 装包，/root 为工作目录。\n")
+                    : (bb ? Tr.s("已启动 busybox 终端：ash + wget/tar/unzip/awk/vi 等 applet，会话保持 cd 与变量。\n")
                             + (ShellEngine.alpineError().length() > 0
-                                ? "（Alpine 沙箱不可用：" + ShellEngine.alpineError() + "）\n" : "")
-                          : "已启动系统 shell（未找到 busybox）。\n"));
+                                ? Tr.s("（Alpine 沙箱不可用：") + ShellEngine.alpineError() + "）\n" : "")
+                          : Tr.s("已启动系统 shell（未找到 busybox）。\n")));
             Thread reader = new Thread(new Runnable() {
                 public void run() { readLoop(); }
             }, "term-reader");
             reader.start();
         } catch (Throwable t) {
             sessionAlive = false;
-            status.setText("启动失败");
-            print("无法启动终端：" + t + "\n");
+            status.setText(Tr.s("启动失败"));
+            print(Tr.s("无法启动终端：") + t + "\n");
         }
     }
 
@@ -226,8 +226,8 @@ public final class TerminalActivity extends Activity {
         if (sessionAlive) {
             runOnUiThread(new Runnable() {
                 public void run() {
-                    print("\n—— 会话已结束 ——\n");
-                    status.setText("会话已结束");
+                    print(Tr.s("\n—— 会话已结束 ——\n"));
+                    status.setText(Tr.s("会话已结束"));
                 }
             });
         }
@@ -296,7 +296,7 @@ public final class TerminalActivity extends Activity {
                 } catch (Throwable t) {
                     running = false;
                     runOnUiThread(new Runnable() {
-                        public void run() { print("写入失败：" + "会话已断开\n"); }
+                        public void run() { print(Tr.s("写入失败：") + Tr.s("会话已断开\n")); }
                     });
                 }
             }

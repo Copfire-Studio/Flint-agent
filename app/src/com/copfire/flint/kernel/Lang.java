@@ -182,9 +182,18 @@ public final class Lang {
         return hit == null ? byCode("en") : hit;
     }
 
+    /** 把生效语言写进 Tr 的缓存；Activity 挂载、切换语言时调用。 */
+    public static void refresh(Context c) {
+        try {
+            com.copfire.flint.ui.Tr.setLang(effective(c).code);
+        } catch (Throwable ignored) {}
+    }
+
     /** 界面文案实际使用的语言代码。所有语言都有译文，不再降级为英文。 */
     public static String textTag(Context c) {
-        return effective(c).code;
+        String code = effective(c).code;
+        com.copfire.flint.ui.Tr.setLang(code);
+        return code;
     }
 
     public static boolean isRtl(Context c) {
@@ -233,6 +242,7 @@ public final class Lang {
     /** 把语言应用到 Configuration，供 Activity 使用。 */
     public static void applyTo(Configuration cfg, Context c) {
         Item it = effective(c);
+        com.copfire.flint.ui.Tr.setLang(it.code);
         Locale locale = Locale.forLanguageTag(it.code);
         cfg.setLocale(locale);
         cfg.setLayoutDirection(locale);

@@ -83,7 +83,7 @@ public final class ComputerActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Theme.bg());
-        root.addView(Ui.topBar(this, "电脑"));
+        root.addView(Ui.topBar(this, Tr.s("电脑")));
 
         // 画面
         FrameLayout frameBox = new FrameLayout(this);
@@ -96,7 +96,7 @@ public final class ComputerActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView empty = new TextView(this);
-        empty.setText("还没有画面\n让 AI 打开一个网页，或点下方「打开浏览器」");
+        empty.setText(Tr.s("还没有画面\n让 AI 打开一个网页，或点下方「打开浏览器」"));
         empty.setTextSize(12);
         empty.setTextColor(Theme.caption());
         empty.setGravity(Gravity.CENTER);
@@ -121,12 +121,12 @@ public final class ComputerActivity extends Activity {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setPadding(Theme.dp(this, 12), 0, Theme.dp(this, 12), Theme.dp(this, 8));
 
-        actions.addView(btn("打开浏览器", new View.OnClickListener() {
+        actions.addView(btn(Tr.s("打开浏览器"), new View.OnClickListener() {
             public void onClick(View v) {
                 BrowserActivity.open(ComputerActivity.this, BrowserEngine.currentUrl());
             }
         }));
-        actions.addView(btn("手动截图", new View.OnClickListener() {
+        actions.addView(btn(Tr.s("手动截图"), new View.OnClickListener() {
             public void onClick(View v) {
                 grabShot();
             }
@@ -135,7 +135,7 @@ public final class ComputerActivity extends Activity {
 
         // 截图条
         TextView label = new TextView(this);
-        label.setText("截图");
+        label.setText(Tr.s("截图"));
         label.setTextSize(11);
         label.setTextColor(Theme.caption());
         label.setPadding(Theme.dp(this, 16), Theme.dp(this, 4), Theme.dp(this, 16), Theme.dp(this, 4));
@@ -175,7 +175,7 @@ public final class ComputerActivity extends Activity {
             public void run() {
                 if (bmp != null) screen.setImageBitmap(bmp);
                 String url = BrowserEngine.currentUrl();
-                status.setText(url.length() > 0 ? url : "尚未访问任何页面");
+                status.setText(url.length() > 0 ? url : Tr.s("尚未访问任何页面"));
             }
         });
     }
@@ -184,7 +184,7 @@ public final class ComputerActivity extends Activity {
     private void grabShot() {
         final Bitmap bmp = BrowserEngine.capture(1080, 1920);
         if (bmp == null) {
-            Snack.show(this, "还没有画面可以截");
+            Snack.show(this, Tr.s("还没有画面可以截"));
             return;
         }
         new Thread(new Runnable() {
@@ -199,13 +199,13 @@ public final class ComputerActivity extends Activity {
                     out.close();
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            Snack.show(ComputerActivity.this, "已保存 " + f.getName());
+                            Snack.show(ComputerActivity.this, Tr.s("已保存 ") + f.getName());
                             refreshShots();
                         }
                     });
                 } catch (Throwable t) {
                     runOnUiThread(new Runnable() {
-                        public void run() { Snack.show(ComputerActivity.this, "保存失败"); }
+                        public void run() { Snack.show(ComputerActivity.this, Tr.s("保存失败")); }
                     });
                 }
             }
@@ -220,7 +220,7 @@ public final class ComputerActivity extends Activity {
         File[] files = dir.listFiles();
         if (files == null || files.length == 0) {
             TextView t = new TextView(this);
-            t.setText("还没有截图");
+            t.setText(Tr.s("还没有截图"));
             t.setTextSize(11);
             t.setTextColor(Theme.caption());
             shots.addView(t);
@@ -252,7 +252,7 @@ public final class ComputerActivity extends Activity {
         }
         if (shown == 0) {
             TextView t = new TextView(this);
-            t.setText("还没有截图");
+            t.setText(Tr.s("还没有截图"));
             t.setTextSize(11);
             t.setTextColor(Theme.caption());
             shots.addView(t);
@@ -273,7 +273,7 @@ public final class ComputerActivity extends Activity {
         new AppDialog.Builder(this)
                 .setTitle(f.getName())
                 .setView(box)
-                .setPositiveButton("关闭", null)
+                .setPositiveButton(Tr.s("关闭"), null)
                 .show();
     }
 

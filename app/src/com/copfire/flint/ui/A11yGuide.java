@@ -100,15 +100,15 @@ public final class A11yGuide {
         body.setTextColor(Theme.text());
         body.setLineSpacing(dp(a, 4), 1f);
         body.setText(
-                "屏幕操作（读屏、点击、滑动、输入）靠系统的无障碍服务实现。"
-                + "按 Android 的规定，这项权限只能由你自己在系统设置里打开，应用无法自行申请。\n\n"
-                + "开启步骤：\n"
-                + "1. 点下面「去开启」，会直接跳到本应用的无障碍页面\n"
-                + "2. 打开「Flint 无障碍」开关，系统弹窗里点「允许」\n"
-                + "3. 回到这里，状态会自动变成「已连接」\n\n"
-                + "如果无障碍列表里根本没有「Flint 无障碍」这一项，或者开关是灰的点不动："
-                + "这是 Android 13 起对侧载安装应用的「受限设置」限制。先点下面「应用信息」，"
-                + "在该页面右上角 ⋮ 里选「允许受限设置」，再回到无障碍列表打开开关。");
+                Tr.s("屏幕操作（读屏、点击、滑动、输入）靠系统的无障碍服务实现。")
+                + Tr.s("按 Android 的规定，这项权限只能由你自己在系统设置里打开，应用无法自行申请。\n\n")
+                + Tr.s("开启步骤：\n")
+                + Tr.s("1. 点下面「去开启」，会直接跳到本应用的无障碍页面\n")
+                + Tr.s("2. 打开「Flint 无障碍」开关，系统弹窗里点「允许」\n")
+                + Tr.s("3. 回到这里，状态会自动变成「已连接」\n\n")
+                + Tr.s("如果无障碍列表里根本没有「Flint 无障碍」这一项，或者开关是灰的点不动：")
+                + Tr.s("这是 Android 13 起对侧载安装应用的「受限设置」限制。先点下面「应用信息」，")
+                + Tr.s("在该页面右上角 ⋮ 里选「允许受限设置」，再回到无障碍列表打开开关。"));
         int pad = dp(a, 20);
         body.setPadding(pad, dp(a, 4), pad, 0);
 
@@ -117,23 +117,23 @@ public final class A11yGuide {
         wrap.addView(body);
 
         new AppDialog.Builder(a)
-                .setTitle(alreadyTried ? "需要先开启屏幕操作" : "开启屏幕操作")
+                .setTitle(alreadyTried ? Tr.s("需要先开启屏幕操作") : Tr.s("开启屏幕操作"))
                 .setView(wrap)
-                .setPositiveButton("去开启", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("去开启"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         if (!openSettings(a)) {
-                            Snack.show(a, "无法打开系统设置，请手动进入 设置 → 无障碍");
+                            Snack.show(a, Tr.s("无法打开系统设置，请手动进入 设置 → 无障碍"));
                         }
                     }
                 })
-                .setNegativeButton("稍后", null)
-                .setNeutralButton("应用信息", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Tr.s("稍后"), null)
+                .setNeutralButton(Tr.s("应用信息"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         try {
                             a.startActivity(com.copfire.flint.a11y.A11yState.appDetailsIntent(a));
-                            Snack.show(a, "点右上角 ⋮ → 允许受限设置，然后回到无障碍里开启");
+                            Snack.show(a, Tr.s("点右上角 ⋮ → 允许受限设置，然后回到无障碍里开启"));
                         } catch (Throwable t) {
-                            Snack.show(a, "无法打开应用信息页");
+                            Snack.show(a, Tr.s("无法打开应用信息页"));
                         }
                     }
                 })

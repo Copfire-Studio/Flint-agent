@@ -1,5 +1,6 @@
 package com.copfire.flint.llm;
 
+import com.copfire.flint.ui.Tr;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -115,7 +116,7 @@ public final class LlmClient {
                         + (code >= 400 ? " " + (resp.length() > 300 ? resp.substring(0, 300) : resp) : ""));
             }
             if (code == 401 || code == 403) {
-                throw new Exception("API Key 无效或已过期（HTTP " + code + "）");
+                throw new Exception(Tr.s("API Key 无效或已过期（HTTP ") + code + "）");
             }
             if (code >= 400) {
                 String msg = resp;
@@ -148,12 +149,12 @@ public final class LlmClient {
                     }
                 }
             }
-            if (ids.isEmpty()) throw new Exception("验证通过，但接口未返回任何模型");
+            if (ids.isEmpty()) throw new Exception(Tr.s("验证通过，但接口未返回任何模型"));
             return ids;
         } catch (java.net.SocketTimeoutException e) {
-            throw new Exception("连接超时，请检查网络或 Base URL");
+            throw new Exception(Tr.s("连接超时，请检查网络或 Base URL"));
         } catch (java.net.UnknownHostException e) {
-            throw new Exception("域名无法解析，请检查 Base URL");
+            throw new Exception(Tr.s("域名无法解析，请检查 Base URL"));
         } finally {
             if (conn != null) conn.disconnect();
         }
@@ -266,7 +267,7 @@ public final class LlmClient {
         if ("responses".equals(apiFormat)) return chatStreamResponses(messages, tools, sink, stopper);
         JSONObject body = buildBody(messages, tools, true);
         com.copfire.flint.kernel.AppLog.i(ctx, "请求", model + " · " + (messages == null ? 0 : messages.length())
-                + " 条消息 · " + (tools == null ? 0 : tools.length()) + " 个工具");
+                + Tr.s(" 条消息 · ") + (tools == null ? 0 : tools.length()) + Tr.s(" 个工具"));
         HttpURLConnection conn = (HttpURLConnection) new URL(baseUrl + "/chat/completions").openConnection();
         conn.setRequestMethod("POST");
         conn.setRequestProperty("Content-Type", "application/json");
@@ -308,7 +309,7 @@ public final class LlmClient {
                 handleEvent(line.substring(5).trim(), r, sink);
             }
             com.copfire.flint.kernel.AppLog.i(ctx, "响应", "正文 " + r.content.length() + " 字 · 思考 "
-                    + r.reasoning.length() + " 字 · 工具调用 " + r.toolCalls.size() + " 个"
+                    + r.reasoning.length() + Tr.s(" 字 · 工具调用 ") + r.toolCalls.size() + Tr.s(" 个")
                     + (r.toolCalls.isEmpty() ? "" : "（" + r.toolCalls.get(0).name + "…）"));
             return r;
         } catch (Cancelled c) {
@@ -465,8 +466,8 @@ public final class LlmClient {
                                        Stopper stopper) throws Exception {
         JSONObject body = buildResponsesBody(messages, tools, true);
         com.copfire.flint.kernel.AppLog.i(ctx, "请求", "[responses] " + model + " · "
-                + (messages == null ? 0 : messages.length()) + " 条消息 · "
-                + (tools == null ? 0 : tools.length()) + " 个工具");
+                + (messages == null ? 0 : messages.length()) + Tr.s(" 条消息 · ")
+                + (tools == null ? 0 : tools.length()) + Tr.s(" 个工具"));
         HttpURLConnection conn = (HttpURLConnection) new URL(baseUrl + "/responses").openConnection();
         conn.setRequestMethod("POST");
         conn.setRequestProperty("Content-Type", "application/json");
@@ -588,7 +589,7 @@ public final class LlmClient {
                         }
                     }
                 } else if ("response.failed".equals(type)) {
-                    String msg = "responses 请求失败";
+                    String msg = Tr.s("responses 请求失败");
                     JSONObject resp = ev.optJSONObject("response");
                     if (resp != null) {
                         JSONObject er = resp.optJSONObject("error");
@@ -596,11 +597,11 @@ public final class LlmClient {
                     }
                     throw new Exception(msg);
                 } else if ("error".equals(type)) {
-                    throw new Exception(ev.optString("message", "responses 请求失败"));
+                    throw new Exception(ev.optString("message", Tr.s("responses 请求失败")));
                 }
             }
             com.copfire.flint.kernel.AppLog.i(ctx, "响应", "[responses] 正文 " + r.content.length() + " 字 · 思考 "
-                    + r.reasoning.length() + " 字 · 工具调用 " + r.toolCalls.size() + " 个"
+                    + r.reasoning.length() + Tr.s(" 字 · 工具调用 ") + r.toolCalls.size() + Tr.s(" 个")
                     + (r.toolCalls.isEmpty() ? "" : "（" + r.toolCalls.get(0).name + "…）"));
             return r;
         } catch (Cancelled c) {

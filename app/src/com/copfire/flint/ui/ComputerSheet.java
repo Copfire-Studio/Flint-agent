@@ -183,7 +183,7 @@ public final class ComputerSheet {
         list.removeAllViews();
         if (STEPS.isEmpty()) {
             TextView empty = new TextView(host);
-            empty.setText("还没有操作。让助手跑一次工具就会出现在这里。");
+            empty.setText(Tr.s("还没有操作。让助手跑一次工具就会出现在这里。"));
             empty.setTextSize(12);
             empty.setTextColor(Theme.caption());
             empty.setPadding(0, dp(host, 20), 0, 0);
@@ -225,7 +225,7 @@ public final class ComputerSheet {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView time = new TextView(a);
-        time.setText(s.running ? "运行中" : (s.ms + "ms"));
+        time.setText(s.running ? Tr.s("运行中") : (s.ms + "ms"));
         time.setTextSize(11);
         time.setTextColor(Theme.caption());
         head.addView(time);

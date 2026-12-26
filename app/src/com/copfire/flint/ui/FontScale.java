@@ -16,7 +16,10 @@ public final class FontScale {
     private static final String KEY = "font_scale";
 
     public static final String[] KEYS = {"sys", "tiny", "small", "std", "medium", "large", "xlarge", "huge"};
-    public static final String[] LABELS = {"跟随系统", "很小", "小", "标准", "偏大", "大", "特大", "超大"};
+    /** 各档位显示名（每次取用现译，语言切换后不会残留旧语言）。 */
+    public static String[] labels() {
+        return new String[]{Tr.s("跟随系统"), Tr.s("很小"), Tr.s("小"), Tr.s("标准"), Tr.s("偏大"), Tr.s("大"), Tr.s("特大"), Tr.s("超大")};
+    }
     private static final float[] SCALES = {0f, 0.85f, 0.93f, 1f, 1.10f, 1.22f, 1.36f, 1.55f};
 
     private FontScale() {}

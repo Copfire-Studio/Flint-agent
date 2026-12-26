@@ -45,7 +45,7 @@ public final class ToolPill extends LinearLayout {
 
         title = new TextView(c);
         title.setText(toolLabel + (argsSummary.length() > 0 ? "  " + argsSummary : "")
-                + "  ·  运行中");
+                + Tr.s("  ·  运行中"));
         title.setTextSize(12);
         title.setTextColor(Theme.text2());
         title.setSingleLine(true);
@@ -90,7 +90,7 @@ public final class ToolPill extends LinearLayout {
         String head = title.getText().toString();
         int idx = head.lastIndexOf("  ·  ");
         if (idx > 0) head = head.substring(0, idx);
-        title.setText(head + "  ·  " + (ok ? "完成" : "失败") + "  " + ms + "ms");
+        title.setText(head + "  ·  " + (ok ? Tr.s("完成") : Tr.s("失败")) + "  " + ms + "ms");
         title.setTextColor(ok ? Theme.text2() : Theme.danger());
 
         String body = result == null ? "" : result.trim();

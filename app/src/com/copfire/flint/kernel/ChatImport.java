@@ -1,5 +1,6 @@
 package com.copfire.flint.kernel;
 
+import com.copfire.flint.ui.Tr;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -66,7 +67,7 @@ public final class ChatImport {
      * 不能先当成文本读——那样二进制会被当 UTF-8 解成乱码，直接报「认不出」。
      */
     public static Result parseBytes(byte[] data) throws Exception {
-        if (data == null || data.length == 0) throw new Exception("文件是空的");
+        if (data == null || data.length == 0) throw new Exception(Tr.s("文件是空的"));
         if (!isZip(data)) {
             return parse(stripBom(new String(data, "UTF-8")));
         }
@@ -110,7 +111,7 @@ public final class ChatImport {
         }
         zin.close();
         if (handled == 0 || out.sessions.isEmpty()) {
-            throw new Exception("zip 里没有找到聊天记录（找过 .json / .jsonl / .txt 条目）");
+            throw new Exception(Tr.s("zip 里没有找到聊天记录（找过 .json / .jsonl / .txt 条目）"));
         }
         return out;
     }
@@ -126,9 +127,9 @@ public final class ChatImport {
     }
 
     public static Result parse(String raw) throws Exception {
-        if (raw == null) throw new Exception("文件是空的");
+        if (raw == null) throw new Exception(Tr.s("文件是空的"));
         String text = raw.trim();
-        if (text.length() == 0) throw new Exception("文件是空的");
+        if (text.length() == 0) throw new Exception(Tr.s("文件是空的"));
 
         Result r = new Result();
         if (text.startsWith("{") || text.startsWith("[")) {
@@ -178,13 +179,13 @@ public final class ChatImport {
         }
         if (o.has("messages")) {
             JSONArray ms = o.optJSONArray("messages");
-            if (ms == null) throw new Exception("messages 不是数组");
+            if (ms == null) throw new Exception(Tr.s("messages 不是数组"));
             Imported im = new Imported();
             im.title = o.optString("title", "");
             im.group = o.optString("group", "");
             im.messages = normalizeSimple(ms);
-            if (im.messages.length() == 0) throw new Exception("这份文件里没有可导入的消息");
-            r.format = "通用 JSON";
+            if (im.messages.length() == 0) throw new Exception(Tr.s("这份文件里没有可导入的消息"));
+            r.format = Tr.s("通用 JSON");
             r.sessions.add(im);
             return r;
         }
@@ -195,12 +196,12 @@ public final class ChatImport {
         // 已知格式都不匹配：退回通用扫描。导出的结构会变，
         // 这里不强求认识它的字段名，只找「一堆带角色和正文的对象」。
         Result generic = new Result();
-        generic.format = "通用扫描";
+        generic.format = Tr.s("通用扫描");
         scan(o, "", generic);
         if (!generic.sessions.isEmpty()) return generic;
 
-        throw new Exception("认不出这种 JSON 结构。这份文件的结构是："
-                + describe(o) + "\n\n没有任何数组包含带 role/sender 与 content/text 的对象。");
+        throw new Exception(Tr.s("认不出这种 JSON 结构。这份文件的结构是：")
+                + describe(o) + Tr.s("\n\n没有任何数组包含带 role/sender 与 content/text 的对象。"));
     }
 
     /** 是否是 DeepSeek 导出的单个会话文件。 */
@@ -281,7 +282,7 @@ public final class ChatImport {
             }
             String title = o.optString("title", "");
             r.sessions.add(new Imported(title, "", ours));
-            r.format = "DeepSeek 导出";
+            r.format = Tr.s("DeepSeek 导出");
         } catch (Exception ignored) {}
     }
 
@@ -315,7 +316,7 @@ public final class ChatImport {
                 }
                 if (msgs.length() > 0) {
                     out.sessions.add(new Imported(
-                            title.length() > 0 ? title : "导入的对话", "", msgs));
+                            title.length() > 0 ? title : Tr.s("导入的对话"), "", msgs));
                 }
                 return;
             }
@@ -393,8 +394,8 @@ public final class ChatImport {
             String k = it.next();
             Object v = o.opt(k);
             sb.append("\n· ").append(k).append(" = ");
-            if (v instanceof JSONArray) sb.append("数组(").append(((JSONArray) v).length()).append(")");
-            else if (v instanceof JSONObject) sb.append("对象{").append(keysOf((JSONObject) v)).append("}");
+            if (v instanceof JSONArray) sb.append(Tr.s("数组(")).append(((JSONArray) v).length()).append(")");
+            else if (v instanceof JSONObject) sb.append(Tr.s("对象{")).append(keysOf((JSONObject) v)).append("}");
             else sb.append(String.valueOf(v).length() > 24
                         ? String.valueOf(v).substring(0, 24) + "…" : String.valueOf(v));
             n++;
@@ -415,9 +416,9 @@ public final class ChatImport {
     }
 
     private static Result parseArray(JSONArray arr, Result r) throws Exception {
-        if (arr.length() == 0) throw new Exception("文件里没有内容");
+        if (arr.length() == 0) throw new Exception(Tr.s("文件里没有内容"));
         JSONObject first = arr.optJSONObject(0);
-        if (first == null) throw new Exception("数组里不是对象，认不出格式");
+        if (first == null) throw new Exception(Tr.s("数组里不是对象，认不出格式"));
 
         if (first.has("mapping")) return parseChatGpt(arr, r);
         if (first.has("chat_messages") && (first.has("uuid") || first.has("name")))
@@ -428,7 +429,7 @@ public final class ChatImport {
             return parsePlain(arr, r);
         if (first.has("messages")) {
             Result out = new Result();
-            out.format = "通用 JSON";
+            out.format = Tr.s("通用 JSON");
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject s = arr.optJSONObject(i);
                 if (s == null) continue;
@@ -439,22 +440,22 @@ public final class ChatImport {
                 im.messages = normalizeSimple(ms);
                 if (im.messages.length() > 0) out.sessions.add(im);
             }
-            if (out.sessions.isEmpty()) throw new Exception("这份文件里没有可导入的消息");
+            if (out.sessions.isEmpty()) throw new Exception(Tr.s("这份文件里没有可导入的消息"));
             return out;
         }
         // 数组里的结构没见过：同样退回通用扫描，再不行才报错
         Result generic = new Result();
-        generic.format = "通用扫描";
+        generic.format = Tr.s("通用扫描");
         scan(arr, "", generic);
         if (!generic.sessions.isEmpty()) return generic;
-        throw new Exception("认不出这种数组结构");
+        throw new Exception(Tr.s("认不出这种数组结构"));
     }
 
     /** Flint 自己的导出。 */
     private static Result parseOwn(JSONObject o, Result r) throws Exception {
         JSONArray ss = o.optJSONArray("sessions");
-        if (ss == null) throw new Exception("导出包里没有 sessions");
-        r.format = "Flint 导出";
+        if (ss == null) throw new Exception(Tr.s("导出包里没有 sessions"));
+        r.format = Tr.s("Flint 导出");
         for (int i = 0; i < ss.length(); i++) {
             JSONObject s = ss.optJSONObject(i);
             if (s == null) continue;
@@ -465,7 +466,7 @@ public final class ChatImport {
             im.messages = ms == null ? new JSONArray() : ms;
             if (im.messages.length() > 0) r.sessions.add(im);
         }
-        if (r.sessions.isEmpty()) throw new Exception("导出包里没有消息");
+        if (r.sessions.isEmpty()) throw new Exception(Tr.s("导出包里没有消息"));
         return r;
     }
 
@@ -476,8 +477,8 @@ public final class ChatImport {
     private static Result parseDeepSeek(JSONObject o, Result r) throws Exception {
         JSONArray sessions = o.optJSONArray("chat_sessions");
         JSONArray msgs = o.optJSONArray("chat_messages");
-        if (msgs == null) throw new Exception("DeepSeek 导出里没有 chat_messages");
-        r.format = "DeepSeek 导出";
+        if (msgs == null) throw new Exception(Tr.s("DeepSeek 导出里没有 chat_messages"));
+        r.format = Tr.s("DeepSeek 导出");
 
         Map<String, List<JSONObject>> bySession = new HashMap<String, List<JSONObject>>();
         for (int i = 0; i < msgs.length(); i++) {
@@ -536,7 +537,7 @@ public final class ChatImport {
                 r.sessions.add(im);
             }
         }
-        if (r.sessions.isEmpty()) throw new Exception("DeepSeek 导出里没有可用的消息");
+        if (r.sessions.isEmpty()) throw new Exception(Tr.s("DeepSeek 导出里没有可用的消息"));
         return r;
     }
 
@@ -569,7 +570,7 @@ public final class ChatImport {
      * 顺着 parent 还原成我们的 id/parent，分支因此原样保留。
      */
     private static Result parseChatGpt(JSONArray arr, Result r) throws Exception {
-        r.format = "ChatGPT 导出";
+        r.format = Tr.s("ChatGPT 导出");
         for (int i = 0; i < arr.length(); i++) {
             JSONObject conv = arr.optJSONObject(i);
             if (conv == null) continue;
@@ -615,13 +616,13 @@ public final class ChatImport {
                 r.sessions.add(im);
             }
         }
-        if (r.sessions.isEmpty()) throw new Exception("ChatGPT 导出里没有可用的消息");
+        if (r.sessions.isEmpty()) throw new Exception(Tr.s("ChatGPT 导出里没有可用的消息"));
         return r;
     }
 
     /** Claude 导出：conversations[].chat_messages[].sender/text。 */
     private static Result parseClaude(JSONArray arr, Result r) throws Exception {
-        r.format = "Claude 导出";
+        r.format = Tr.s("Claude 导出");
         for (int i = 0; i < arr.length(); i++) {
             JSONObject conv = arr.optJSONObject(i);
             if (conv == null) continue;
@@ -647,17 +648,17 @@ public final class ChatImport {
                 r.sessions.add(im);
             }
         }
-        if (r.sessions.isEmpty()) throw new Exception("Claude 导出里没有可用的消息");
+        if (r.sessions.isEmpty()) throw new Exception(Tr.s("Claude 导出里没有可用的消息"));
         return r;
     }
 
     /** 一层扁平的消息数组，当作单个会话。 */
     private static Result parsePlain(JSONArray arr, Result r) throws Exception {
         JSONArray ms = normalizeSimple(arr);
-        if (ms.length() == 0) throw new Exception("没有找到 role/content 形式的消消息");
+        if (ms.length() == 0) throw new Exception(Tr.s("没有找到 role/content 形式的消消息"));
         Imported im = new Imported();
         im.messages = ms;
-        r.format = "通用消息数组";
+        r.format = Tr.s("通用消息数组");
         r.sessions.add(im);
         return r;
     }
@@ -682,7 +683,7 @@ public final class ChatImport {
                 // 单行坏掉不影响其余行
             }
         }
-        if (ms.length() == 0) throw new Exception("认不出这个文件：既不是 JSON，也不是 JSONL");
+        if (ms.length() == 0) throw new Exception(Tr.s("认不出这个文件：既不是 JSON，也不是 JSONL"));
         Imported im = new Imported();
         im.messages = ms;
         r.format = "JSONL";

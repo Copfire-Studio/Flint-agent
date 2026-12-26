@@ -1,5 +1,6 @@
 package com.copfire.flint.service;
 
+import com.copfire.flint.ui.Tr;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -56,7 +57,7 @@ public class QqBotService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (!startForegroundCompat()) return START_NOT_STICKY;
-        status("服务已启动，正在连接…");
+        status(Tr.s("服务已启动，正在连接…"));
         if (!running) {
             running = true;
             new Thread(new Runnable() {
@@ -77,7 +78,7 @@ public class QqBotService extends Service {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (android.os.Build.VERSION.SDK_INT >= 26 && nm != null) {
-                nm.createNotificationChannel(new NotificationChannel(CHANNEL, "QQ 机器人",
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL, Tr.s("QQ 机器人"),
                         NotificationManager.IMPORTANCE_LOW));
             }
         } catch (Throwable ignored) {}
@@ -93,7 +94,7 @@ public class QqBotService extends Service {
             }
             return true;
         } catch (Throwable e) {
-            QqConfig.setStatus(this, "前台服务启动失败：" + e.getMessage());
+            QqConfig.setStatus(this, Tr.s("前台服务启动失败：") + e.getMessage());
             try {
                 // 再退一步：不声明类型
                 startForeground(NOTI_ID, n);
@@ -114,7 +115,7 @@ public class QqBotService extends Service {
             Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(this, CHANNEL)
                     : new Notification.Builder(this);
-            return b.setContentTitle("QQ 机器人运行中")
+            return b.setContentTitle(Tr.s("QQ 机器人运行中"))
                     .setSmallIcon(android.R.drawable.stat_notify_chat)
                     .setOngoing(true)
                     .build();
@@ -129,13 +130,13 @@ public class QqBotService extends Service {
         while (running) {
             try {
                 if (!ensureToken()) {
-                    status("获取 token 失败，稍后重试");
+                    status(Tr.s("获取 token 失败，稍后重试"));
                     sleep(15000);
                     continue;
                 }
                 String gw = QqApi.gateway(token);
                 if (gw.length() == 0) {
-                    status("获取网关失败");
+                    status(Tr.s("获取网关失败"));
                     sleep(15000);
                     continue;
                 }
@@ -144,7 +145,7 @@ public class QqBotService extends Service {
                 socket = s;
                 s.connect(gw, new QqSocket.Listener() {
                     public void onOpen() {
-                        status("已握手，等待 READY…");
+                        status(Tr.s("已握手，等待 READY…"));
                         QqConfig.log(QqBotService.this, "WS 握手成功（第 " + (++connSeq) + " 次连接）");
                     }
 
@@ -165,11 +166,11 @@ public class QqBotService extends Service {
                 while (running && s.isOpen()) sleep(1000);
             } catch (Throwable e) {
                 String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                status("连接失败：" + msg);
-                QqConfig.log(this, "连接失败：" + msg);
+                status(Tr.s("连接失败：") + msg);
+                QqConfig.log(this, Tr.s("连接失败：") + msg);
             }
             if (socket != null && socket.lastError().length() > 0) {
-                status("连接异常：" + socket.lastError());
+                status(Tr.s("连接异常：") + socket.lastError());
             }
             closeSocket();
             if (!running) break;
@@ -221,7 +222,7 @@ public class QqBotService extends Service {
                     QqConfig.log(this, "READY bot=" + botId
                             + (session.length() > 8 ? " session=" + session.substring(0, 8) : ""));
                     startEventProbe();
-                    status("已就绪（bot " + botId + "，等待消息）");
+                    status(Tr.s("已就绪（bot ") + botId + Tr.s("，等待消息）"));
                     return;
                 }
                 onDispatch(s, f);
@@ -283,19 +284,19 @@ public class QqBotService extends Service {
             // 记下来源，方便用户把它们加入名单
             QqConfig.noteSource(this, in.kind, in.openid);
             if (!QqConfig.allowed(this, in.kind, in.openid)) {
-                status("已忽略一条消息（不在允许范围）：" + in.kind + " " + in.openid);
+                status(Tr.s("已忽略一条消息（不在允许范围）：") + in.kind + " " + in.openid);
                 return;
             }
             int limit = QqConfig.dailyLimit(this);
             if (limit > 0 && QqConfig.todayCount(this) >= limit) {
-                status("已达到今日回复上限 " + limit + " 条");
+                status(Tr.s("已达到今日回复上限 ") + limit + Tr.s(" 条"));
                 return;
             }
             QqConfig.bumpToday(this);
             if (in.content.trim().length() == 0) return;
 
             // 先回「处理中」，因为被动回复窗口只有 5 分钟
-            reply(in, "收到，正在处理…", 1);
+            reply(in, Tr.s("收到，正在处理…"), 1);
             final boolean[] done = {false};
             // 看门狗：先安抚一句，再硬性中止，避免用户那边一直「正在输入」
             startWatchdog(in, done, 45, 180);
@@ -305,11 +306,11 @@ public class QqBotService extends Service {
                     try {
                         answer = runAgent(in.content);
                     } catch (Throwable e) {
-                        answer = "处理时出错：" + e.getMessage();
+                        answer = Tr.s("处理时出错：") + e.getMessage();
                     }
                     done[0] = true;
                     if (answer == null || answer.trim().length() == 0) {
-                        answer = "（没有生成内容）";
+                        answer = Tr.s("（没有生成内容）");
                     }
                     reply(in, answer, 2);
                 }
@@ -327,7 +328,7 @@ public class QqBotService extends Service {
             String key = new com.copfire.flint.kernel.SessionStore(this).activeKey();
             String model = getSharedPreferences(C.SP_NAME, MODE_PRIVATE)
                     .getString(C.KEY_MODEL, C.MODEL_CHAT);
-            if (key.length() == 0) return "本机还没有配置 API Key。";
+            if (key.length() == 0) return Tr.s("本机还没有配置 API Key。");
 
             LlmClient client = new LlmClient(this, base, key, model, 8192);
             ToolRuntime tools = new ToolRuntime(this);
@@ -339,7 +340,7 @@ public class QqBotService extends Service {
                 public void onDelta(String d) { out.append(d); }
                 public void onToolCall(String name, String args) {}
                 public void onToolResult(String name, String result) {}
-                public void onError(String msg) { out.append("[错误] ").append(msg); }
+                public void onError(String msg) { out.append(Tr.s("[错误] ")).append(msg); }
             });
 
             QqConfig.log(this, "生成完成，长度 " + out.length());
@@ -347,13 +348,13 @@ public class QqBotService extends Service {
             SessionStore sessions = new SessionStore(this);
             if (QqConfig.keepHistory(this))
                 sessions.importSession("QQ · " + prompt.substring(0, Math.min(12, prompt.length())),
-                    "QQ 机器人", history);
+                    Tr.s("QQ 机器人"), history);
         } catch (Throwable e) {
             QqConfig.log(this, "生成异常：" + e.getMessage());
-            if (out.length() == 0) return "处理失败：" + e.getMessage();
+            if (out.length() == 0) return Tr.s("处理失败：") + e.getMessage();
         }
         String text = out.toString().trim();
-        if (text.length() == 0) text = "（没有产生回复）";
+        if (text.length() == 0) text = Tr.s("（没有产生回复）");
         return text.length() > 1500 ? text.substring(0, 1500) + "…" : text;
     }
 
@@ -366,7 +367,7 @@ public class QqBotService extends Service {
             }
             String err = QqApi.sendText(token, in.kind, in.openid, text, in.msgId, seqNo);
             QqConfig.log(this, "回复#" + seqNo + (err.length() == 0 ? " 成功" : " 失败：" + err));
-            if (err.length() > 0) status("发送失败：" + err);
+            if (err.length() > 0) status(Tr.s("发送失败：") + err);
         } catch (Throwable e) {
             QqConfig.log(this, "回复异常：" + e.getMessage());
         }
@@ -385,7 +386,7 @@ public class QqBotService extends Service {
                 try {
                     Thread.sleep(remindAfter * 1000L);
                     if (!done[0]) {
-                        reply(in, "还在处理，稍等一下…", 3);
+                        reply(in, Tr.s("还在处理，稍等一下…"), 3);
                         QqConfig.log(QqBotService.this, "已发送进度提醒");
                     }
                     long left = (abortAfter - remindAfter) * 1000L;
@@ -413,9 +414,9 @@ public class QqBotService extends Service {
                     Thread.sleep(90000);
                 } catch (Throwable ignored) {}
                 if (dispatchCount == 0 && running) {
-                    status("已连接，但 90 秒内没有收到任何消息事件："
-                            + "请在 q.qq.com 检查「沙箱测试成员」是否包含你自己的 QQ，"
-                            + "以及机器人的私聊/群消息事件订阅是否已开通");
+                    status(Tr.s("已连接，但 90 秒内没有收到任何消息事件：")
+                            + Tr.s("请在 q.qq.com 检查「沙箱测试成员」是否包含你自己的 QQ，")
+                            + Tr.s("以及机器人的私聊/群消息事件订阅是否已开通"));
                     QqConfig.log(QqBotService.this, "事件自检：90 秒零事件");
                 }
             }
@@ -459,7 +460,7 @@ public class QqBotService extends Service {
     public void onDestroy() {
         running = false;
         closeSocket();
-        status("已停止");
+        status(Tr.s("已停止"));
         super.onDestroy();
     }
 

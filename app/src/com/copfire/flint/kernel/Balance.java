@@ -1,5 +1,6 @@
 package com.copfire.flint.kernel;
 
+import com.copfire.flint.ui.Tr;
 import android.content.Context;
 
 import org.json.JSONArray;
@@ -32,7 +33,7 @@ public final class Balance {
         String base = st.activeBase();
         String key = st.activeKey();
         if (key == null || key.length() == 0) {
-            info.error = "未设置 API Key";
+            info.error = Tr.s("未设置 API Key");
             return info;
         }
         while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
@@ -67,7 +68,7 @@ public final class Balance {
                     info.currency = first.optString("currency", "");
                 }
             }
-            if (info.amount.length() == 0) info.error = "没有余额字段";
+            if (info.amount.length() == 0) info.error = Tr.s("没有余额字段");
             return info;
         } catch (Exception e) {
             info.error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();

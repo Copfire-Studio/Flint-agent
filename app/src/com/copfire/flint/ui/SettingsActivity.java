@@ -141,7 +141,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     private final Runnable qqTickRun = new Runnable() {
         public void run() {
             if (qqStatusText != null) {
-                qqStatusText.setText("状态：" + com.copfire.flint.kernel.QqConfig.status(SettingsActivity.this));
+                qqStatusText.setText(Tr.s("状态：") + com.copfire.flint.kernel.QqConfig.status(SettingsActivity.this));
             }
             qqTick.postDelayed(this, 1000);
         }
@@ -179,7 +179,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     android.net.Uri.parse("package:" + getPackageName()));
             startActivity(i);
         } catch (Throwable t) {
-            toast("请在系统设置里允许「显示在其他应用上层」");
+            toast(Tr.s("请在系统设置里允许「显示在其他应用上层」"));
         }
     }
 
@@ -192,45 +192,45 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         if (st == com.copfire.flint.a11y.A11yState.READY) {
             a11yHintHost.addView(divider());
-            a11yHintHost.addView(hintRow("无障碍服务已连接，屏幕操作可用。"));
+            a11yHintHost.addView(hintRow(Tr.s("无障碍服务已连接，屏幕操作可用。")));
         } else if (st == com.copfire.flint.a11y.A11yState.NOT_LISTED) {
             a11yHintHost.addView(divider());
-            a11yHintHost.addView(hintRow("系统没有列出本应用的无障碍服务，所以无障碍列表里找不到可以打开的开关。"
-                    + "下面几个入口按顺序试，最后一项会生成一份逐项检查结果。"));
+            a11yHintHost.addView(hintRow(Tr.s("系统没有列出本应用的无障碍服务，所以无障碍列表里找不到可以打开的开关。")
+                    + Tr.s("下面几个入口按顺序试，最后一项会生成一份逐项检查结果。")));
         } else if (st == com.copfire.flint.a11y.A11yState.ON_NOT_CONNECTED) {
             a11yHintHost.addView(divider());
-            a11yHintHost.addView(hintRow("系统里已经打开了这个服务，但当前还没连接上。"
-                    + "通常再等一下就好；一直不连的话，把本应用从最近任务里划掉重开一次。"));
+            a11yHintHost.addView(hintRow(Tr.s("系统里已经打开了这个服务，但当前还没连接上。")
+                    + Tr.s("通常再等一下就好；一直不连的话，把本应用从最近任务里划掉重开一次。")));
         } else {
             a11yHintHost.addView(divider());
-            a11yHintHost.addView(hintRow("屏幕操作依赖系统的无障碍服务，需要你在系统设置里开启一次。"
-                    + "点上面那一行会直接跳到本应用的开关页。"));
+            a11yHintHost.addView(hintRow(Tr.s("屏幕操作依赖系统的无障碍服务，需要你在系统设置里开启一次。")
+                    + Tr.s("点上面那一行会直接跳到本应用的开关页。")));
         }
 
         // 下面这些在所有未连接状态下都提供，顺序＝建议尝试的顺序
         if (st != com.copfire.flint.a11y.A11yState.READY) {
-            a11yHintHost.addView(actionRow("打开无障碍设置", new View.OnClickListener() {
+            a11yHintHost.addView(actionRow(Tr.s("打开无障碍设置"), new View.OnClickListener() {
                 public void onClick(View v) {
                     if (!A11yGuide.openSettings(SettingsActivity.this)) {
-                        toast("无法打开系统设置，请手动进入 设置 → 无障碍");
+                        toast(Tr.s("无法打开系统设置，请手动进入 设置 → 无障碍"));
                     }
                 }
             }));
-            a11yHintHost.addView(actionRow("打开应用信息（部分系统需先解除限制）", new View.OnClickListener() {
+            a11yHintHost.addView(actionRow(Tr.s("打开应用信息（部分系统需先解除限制）"), new View.OnClickListener() {
                 public void onClick(View v) {
                     try {
                         startActivity(com.copfire.flint.a11y.A11yState.appDetailsIntent(SettingsActivity.this));
                     } catch (Exception e) {
-                        toast("无法打开应用信息页");
+                        toast(Tr.s("无法打开应用信息页"));
                     }
                 }
             }));
-            a11yHintHost.addView(actionRow("尝试用 root 直接开启", new View.OnClickListener() {
+            a11yHintHost.addView(actionRow(Tr.s("尝试用 root 直接开启"), new View.OnClickListener() {
                 public void onClick(View v) { tryRootEnable(); }
             }));
         }
 
-        a11yHintHost.addView(actionRow("复制无障碍诊断信息", new View.OnClickListener() {
+        a11yHintHost.addView(actionRow(Tr.s("复制无障碍诊断信息"), new View.OnClickListener() {
             public void onClick(View v) {
                 String d = com.copfire.flint.a11y.A11yState.selfTest(SettingsActivity.this)
                         + "\n----\n"
@@ -238,7 +238,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 android.content.ClipboardManager cm =
                         (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 cm.setPrimaryClip(android.content.ClipData.newPlainText("a11y", d));
-                toast("已复制，粘贴发给开发者即可定位问题");
+                toast(Tr.s("已复制，粘贴发给开发者即可定位问题"));
             }
         }));
     }
@@ -249,11 +249,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         final com.copfire.flint.kernel.MemoryStore mem =
                 new com.copfire.flint.kernel.MemoryStore(getFilesDir());
 
-        body.addView(sectionLabel("长期记忆"));
+        body.addView(sectionLabel(Tr.s("长期记忆")));
         LinearLayout card = card();
         TextView preview = new TextView(this);
         String cur = mem.read().trim();
-        preview.setText(cur.length() == 0 ? "（还没有任何记忆）" : cur);
+        preview.setText(cur.length() == 0 ? Tr.s("（还没有任何记忆）") : cur);
         preview.setTextSize(13);
         preview.setTextColor(cur.length() == 0 ? Theme.caption() : Theme.text2());
         preview.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -261,29 +261,29 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         preview.setEllipsize(TextUtils.TruncateAt.END);
         card.addView(preview);
         card.addView(divider());
-        card.addView(actionRow("编辑", new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("编辑"), new View.OnClickListener() {
             public void onClick(View v) { editMemory(mem, false); }
         }));
         card.addView(divider());
-        card.addView(actionRow("清空记忆", Theme.danger(), new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("清空记忆"), Theme.danger(), new View.OnClickListener() {
             public void onClick(View v) {
                 new AppDialog.Builder(SettingsActivity.this)
-                        .setTitle("清空长期记忆")
-                        .setMessage("所有记住的事实都会被删除，无法恢复。")
-                        .setPositiveButton("清空", Theme.danger(),
+                        .setTitle(Tr.s("清空长期记忆"))
+                        .setMessage(Tr.s("所有记住的事实都会被删除，无法恢复。"))
+                        .setPositiveButton(Tr.s("清空"), Theme.danger(),
                                 new android.content.DialogInterface.OnClickListener() {
                                     public void onClick(android.content.DialogInterface d, int w) {
                                         mem.clear();
                                         fillBody();
                                     }
                                 })
-                        .setNegativeButton("取消", null)
+                        .setNegativeButton(Tr.s("取消"), null)
                         .show();
             }
         }));
         body.addView(card);
-        body.addView(hintRow("这份内容会随每次对话一起发给模型。模型可以通过 memory.update 工具"
-                + "写入新条目；也可以在这里直接改。有体积上限，超出后会从最早的条目开始丢弃。"));
+        body.addView(hintRow(Tr.s("这份内容会随每次对话一起发给模型。模型可以通过 memory.update 工具")
+                + Tr.s("写入新条目；也可以在这里直接改。有体积上限，超出后会从最早的条目开始丢弃。")));
     }
 
     /** 编辑记忆：整份文本直接改。 */
@@ -293,22 +293,22 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         et.setTextSize(13);
         et.setTextColor(Theme.text());
         et.setHintTextColor(Theme.caption());
-        et.setHint("每行一条，例如：- 2026-11-19 用户偏好深色模式");
+        et.setHint(Tr.s("每行一条，例如：- 2026-11-19 用户偏好深色模式"));
         et.setMinLines(6);
         et.setGravity(Gravity.TOP | Gravity.START);
         et.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
         et.setPadding(dp(12), dp(10), dp(12), dp(10));
         new AppDialog.Builder(this)
-                .setTitle("编辑长期记忆")
+                .setTitle(Tr.s("编辑长期记忆"))
                 .setView(et)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         mem.write(et.getText() == null ? "" : et.getText().toString());
-                        toast("已保存");
+                        toast(Tr.s("已保存"));
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -319,11 +319,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 new com.copfire.flint.kernel.ScheduleStore(this);
         final com.copfire.flint.kernel.Schedules all = store.load();
 
-        body.addView(sectionLabel("定时任务"));
+        body.addView(sectionLabel(Tr.s("定时任务")));
         LinearLayout card = card();
         if (all.items().isEmpty()) {
-            card.addView(hintRow("还没有定时任务。新建后，到点会由系统在后台执行，"
-                    + "结果保存为一个名为「定时任务」分组的会话，并推送一条通知。"));
+            card.addView(hintRow(Tr.s("还没有定时任务。新建后，到点会由系统在后台执行，")
+                    + Tr.s("结果保存为一个名为「定时任务」分组的会话，并推送一条通知。")));
         }
         for (int i = 0; i < all.items().size(); i++) {
             final int idx = i;
@@ -344,7 +344,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView toggle = new TextView(this);
-            toggle.setText(t.enabled ? "已启用" : "已停用");
+            toggle.setText(t.enabled ? Tr.s("已启用") : Tr.s("已停用"));
             toggle.setTextSize(12);
             toggle.setTextColor(t.enabled ? Theme.accent() : Theme.caption());
             head.addView(toggle);
@@ -362,7 +362,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             row.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     List<MiniMenu.Item> items = new java.util.ArrayList<MiniMenu.Item>();
-                    items.add(MiniMenu.Item.of(t.enabled ? "停用" : "启用", new Runnable() {
+                    items.add(MiniMenu.Item.of(t.enabled ? Tr.s("停用") : Tr.s("启用"), new Runnable() {
                         public void run() {
                             t.enabled = !t.enabled;
                             store.save(all);
@@ -370,7 +370,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             fillBody();
                         }
                     }));
-                    items.add(MiniMenu.Item.of("立即执行一次", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("立即执行一次"), new Runnable() {
                         public void run() {
                             android.content.Intent it =
                                     new android.content.Intent(SettingsActivity.this,
@@ -381,10 +381,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             } else {
                                 startService(it);
                             }
-                            toast("已触发，稍后查看通知");
+                            toast(Tr.s("已触发，稍后查看通知"));
                         }
                     }));
-                    items.add(MiniMenu.Item.of("删除", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("删除"), new Runnable() {
                         public void run() {
                             store.cancel(t.id);
                             all.remove(idx);
@@ -400,12 +400,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             if (i < all.items().size() - 1) card.addView(divider());
         }
         card.addView(divider());
-        card.addView(actionRow("＋ 新建任务", new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("＋ 新建任务"), new View.OnClickListener() {
             public void onClick(View v) { editSchedule(store, all); }
         }));
         body.addView(card);
-        body.addView(hintRow("使用系统闹钟，不额外申请精确闹钟权限，因此触发时间可能有几分钟误差；"
-                + "手机重启后会自动重新登记。"));
+        body.addView(hintRow(Tr.s("使用系统闹钟，不额外申请精确闹钟权限，因此触发时间可能有几分钟误差；")
+                + Tr.s("手机重启后会自动重新登记。")));
     }
 
     /** 新建任务：提示词 + 时间 + 重复方式。 */
@@ -415,20 +415,22 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(18), dp(6), dp(18), dp(6));
 
-        final EditText etPrompt = fieldInput("", false, "例如：汇总今天的天气和日程");
+        final EditText etPrompt = fieldInput("", false, Tr.s("例如：汇总今天的天气和日程"));
         final EditText etTime = fieldInput("09:00", false, "HH:mm");
-        box.addView(fieldLabel("提示词"));
+        box.addView(fieldLabel(Tr.s("提示词")));
         box.addView(etPrompt);
-        box.addView(fieldLabel("时间（24 小时制，如 09:00）"));
+        box.addView(fieldLabel(Tr.s("时间（24 小时制，如 09:00）")));
         box.addView(etTime);
 
         final String[] repeat = {"每天"};
-        box.addView(fieldLabel("重复"));
+        box.addView(fieldLabel(Tr.s("重复")));
         LinearLayout chips = new LinearLayout(this);
         chips.setOrientation(LinearLayout.HORIZONTAL);
         final String[] keys = {"每天", "工作日", "一次"};
+        final String[] keyLabels = {Tr.s("每天"), Tr.s("工作日"), Tr.s("一次")};
         for (int i = 0; i < keys.length; i++) {
-            final String label = keys[i];
+            final String label = keyLabels[i];
+            final String keyValue = keys[i];
             TextView chip = new TextView(this);
             chip.setText(label);
             chip.setTextSize(12);
@@ -441,8 +443,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             chip.setLayoutParams(lp);
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
-                    repeat[0] = label;
-                    toast("重复方式：" + label);
+                    repeat[0] = keyValue;
+                    toast(Tr.s("重复方式：") + label);
                 }
             });
             chips.addView(chip);
@@ -450,14 +452,14 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.addView(chips);
 
         new AppDialog.Builder(this)
-                .setTitle("新建定时任务")
+                .setTitle(Tr.s("新建定时任务"))
                 .setView(box)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String prompt = etPrompt.getText().toString().trim();
                         String time = etTime.getText().toString().trim();
                         if (prompt.length() == 0) {
-                            toast("提示词不能为空");
+                            toast(Tr.s("提示词不能为空"));
                             return;
                         }
                         int h = 9, m = 0;
@@ -466,7 +468,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             h = Math.max(0, Math.min(23, Integer.parseInt(parts[0].trim())));
                             if (parts.length > 1) m = Math.max(0, Math.min(59, Integer.parseInt(parts[1].trim())));
                         } catch (Throwable t) {
-                            toast("时间格式应为 HH:mm");
+                            toast(Tr.s("时间格式应为 HH:mm"));
                             return;
                         }
                         String rep = com.copfire.flint.kernel.Schedules.DAILY;
@@ -478,11 +480,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         all.add(task);
                         store.save(all);
                         store.rescheduleAll();
-                        toast("已保存，到点自动执行");
+                        toast(Tr.s("已保存，到点自动执行"));
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -491,11 +493,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     private void pageMcp(LinearLayout body) {
         final org.json.JSONArray servers = com.copfire.flint.kernel.McpServers.load(this);
 
-        body.addView(sectionLabel("MCP 服务器"));
+        body.addView(sectionLabel(Tr.s("MCP 服务器")));
         LinearLayout card = card();
         if (servers.length() == 0) {
-            card.addView(hintRow("还没有接入 MCP 服务器。接入后，每台服务器会成为一个工具"
-                    + "「mcp.名称」，模型可以先用 action=list 查看它的工具，再调用。"));
+            card.addView(hintRow(Tr.s("还没有接入 MCP 服务器。接入后，每台服务器会成为一个工具")
+                    + Tr.s("「mcp.名称」，模型可以先用 action=list 查看它的工具，再调用。")));
         }
         for (int i = 0; i < servers.length(); i++) {
             final int idx = i;
@@ -505,7 +507,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             row.setOrientation(LinearLayout.VERTICAL);
             row.setPadding(dp(14), dp(11), dp(14), dp(11));
             TextView name = new TextView(this);
-            name.setText(o.optString("name", "未命名"));
+            name.setText(o.optString("name", Tr.s("未命名")));
             name.setTextSize(14);
             name.setTextColor(Theme.text());
             row.addView(name);
@@ -517,7 +519,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             row.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     List<MiniMenu.Item> items = new java.util.ArrayList<MiniMenu.Item>();
-                    items.add(MiniMenu.Item.of("删除", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("删除"), new Runnable() {
                         public void run() {
                             com.copfire.flint.kernel.McpServers.remove(SettingsActivity.this, idx);
                             fillBody();
@@ -530,50 +532,50 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             if (i < servers.length() - 1) card.addView(divider());
         }
         card.addView(divider());
-        card.addView(actionRow("＋ 添加服务器", new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("＋ 添加服务器"), new View.OnClickListener() {
             public void onClick(View v) { editMcp(); }
         }));
         body.addView(card);
-        body.addView(hintRow("只支持 HTTP 型服务器（URL 指向 JSON-RPC 端点）。"
-                + "需要令牌时填 Bearer 值。stdio 型服务器在 Android 上无法启动子进程，未支持。"));
+        body.addView(hintRow(Tr.s("只支持 HTTP 型服务器（URL 指向 JSON-RPC 端点）。")
+                + Tr.s("需要令牌时填 Bearer 值。stdio 型服务器在 Android 上无法启动子进程，未支持。")));
     }
 
     private void editMcp() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(18), dp(6), dp(18), dp(6));
-        final EditText etName = fieldInput("", false, "例如：本机工具");
+        final EditText etName = fieldInput("", false, Tr.s("例如：本机工具"));
         final EditText etUrl = fieldInput("", false, "https://example.com/mcp");
-        final EditText etToken = fieldInput("", true, "可留空");
-        box.addView(fieldLabel("名称"));
+        final EditText etToken = fieldInput("", true, Tr.s("可留空"));
+        box.addView(fieldLabel(Tr.s("名称")));
         box.addView(etName);
-        box.addView(fieldLabel("地址"));
+        box.addView(fieldLabel(Tr.s("地址")));
         box.addView(etUrl);
-        box.addView(fieldLabel("令牌"));
+        box.addView(fieldLabel(Tr.s("令牌")));
         box.addView(etToken);
 
         new AppDialog.Builder(this)
-                .setTitle("添加 MCP 服务器")
+                .setTitle(Tr.s("添加 MCP 服务器"))
                 .setView(box)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String name = etName.getText().toString().trim();
                         String url = etUrl.getText().toString().trim();
                         if (name.length() == 0) {
-                            toast("名称不能为空");
+                            toast(Tr.s("名称不能为空"));
                             return;
                         }
                         if (!url.startsWith("http://") && !url.startsWith("https://")) {
-                            toast("地址需要以 http:// 或 https:// 开头");
+                            toast(Tr.s("地址需要以 http:// 或 https:// 开头"));
                             return;
                         }
                         com.copfire.flint.kernel.McpServers.add(SettingsActivity.this, name, url,
                                 etToken.getText().toString().trim());
-                        toast("已添加，重开应用后生效");
+                        toast(Tr.s("已添加，重开应用后生效"));
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -586,22 +588,22 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
      * 值」的场景，弹窗里逐项确认反而更麻烦。
      */
     private void pageQq(LinearLayout body) {
-        body.addView(sectionLabel("凭据"));
+        body.addView(sectionLabel(Tr.s("凭据")));
         LinearLayout cred = card();
         cred.addView(fieldLabel("appId"));
-        final EditText etId = fieldInput(com.copfire.flint.kernel.QqConfig.appId(this), false, "在 q.qq.com 创建机器人后获得");
+        final EditText etId = fieldInput(com.copfire.flint.kernel.QqConfig.appId(this), false, Tr.s("在 q.qq.com 创建机器人后获得"));
         cred.addView(etId);
 
-        cred.addView(fieldLabel("clientSecret（已保存时留空表示不修改）"));
-        final EditText etSecret = fieldInput("", true, "只在本机加密保存");
+        cred.addView(fieldLabel(Tr.s("clientSecret（已保存时留空表示不修改）")));
+        final EditText etSecret = fieldInput("", true, Tr.s("只在本机加密保存"));
         cred.addView(etSecret);
 
         cred.addView(divider());
-        cred.addView(actionRow("扫码连接（官方绑定流程）", new View.OnClickListener() {
+        cred.addView(actionRow(Tr.s("扫码连接（官方绑定流程）"), new View.OnClickListener() {
             public void onClick(View v) { startQqBind(); }
         }));
         cred.addView(divider());
-        cred.addView(actionRow("保存凭据", new View.OnClickListener() {
+        cred.addView(actionRow(Tr.s("保存凭据"), new View.OnClickListener() {
             public void onClick(View v) {
                 String id = etId.getText().toString().trim();
                 String secret = etSecret.getText().toString().trim();
@@ -609,23 +611,23 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     secret = com.copfire.flint.kernel.QqConfig.secret(SettingsActivity.this);
                 }
                 if (id.length() == 0 || secret.length() == 0) {
-                    toast("appId 与 clientSecret 都需要填写");
+                    toast(Tr.s("appId 与 clientSecret 都需要填写"));
                     return;
                 }
                 com.copfire.flint.kernel.QqConfig.save(SettingsActivity.this, id, secret);
-                toast("已保存（secret 已加密）");
+                toast(Tr.s("已保存（secret 已加密）"));
                 fillBody();
             }
         }));
         body.addView(cred);
 
-        body.addView(sectionLabel("连接"));
+        body.addView(sectionLabel(Tr.s("连接")));
         LinearLayout conn = card();
 
         // 状态行与启停按钮都留引用：切换时只改文字，不重建整页
         final TextView statusText = new TextView(this);
         qqStatusText = statusText;
-        statusText.setText("状态：" + com.copfire.flint.kernel.QqConfig.status(this));
+        statusText.setText(Tr.s("状态：") + com.copfire.flint.kernel.QqConfig.status(this));
         statusText.setTextSize(13);
         statusText.setTextColor(Theme.text2());
         statusText.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -633,7 +635,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         conn.addView(divider());
 
         final TextView toggleBtn = new TextView(this);
-        toggleBtn.setText(com.copfire.flint.kernel.QqConfig.enabled(this) ? "停用机器人" : "启用机器人");
+        toggleBtn.setText(com.copfire.flint.kernel.QqConfig.enabled(this) ? Tr.s("停用机器人") : Tr.s("启用机器人"));
         toggleBtn.setTextSize(14);
         toggleBtn.setTextColor(Theme.link());
         toggleBtn.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -646,20 +648,20 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         conn.addView(toggleBtn);
         conn.addView(divider());
 
-        conn.addView(actionRow("测试连接", new View.OnClickListener() {
+        conn.addView(actionRow(Tr.s("测试连接"), new View.OnClickListener() {
             public void onClick(View v) { testQq(); }
         }));
         conn.addView(divider());
-        conn.addView(actionRow("QQ 连接日志", new View.OnClickListener() {
+        conn.addView(actionRow(Tr.s("QQ 连接日志"), new View.OnClickListener() {
             public void onClick(View v) { gotoPage(19); }
         }));
         body.addView(conn);
 
-        body.addView(sectionLabel("响应范围"));
+        body.addView(sectionLabel(Tr.s("响应范围")));
         LinearLayout scope = card();
-        scope.addView(segmentRow("名单模式",
+        scope.addView(segmentRow(Tr.s("名单模式"),
                 new HintFn() {
-                    public String get() { return "白名单：只响应名单内；黑名单：除名单外都响应"; }
+                    public String get() { return Tr.s("白名单：只响应名单内；黑名单：除名单外都响应"); }
                 },
                 new ValueIO() {
                     public String get() { return com.copfire.flint.kernel.QqConfig.mode(SettingsActivity.this); }
@@ -669,11 +671,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                 },
                 new String[]{"white", "black", "all"},
-                new String[]{"白名单", "黑名单", "全部"}, null));
+                new String[]{Tr.s("白名单"), Tr.s("黑名单"), Tr.s("全部")}, null));
         scope.addView(divider());
-        scope.addView(segmentRow("群聊",
+        scope.addView(segmentRow(Tr.s("群聊"),
                 new HintFn() {
-                    public String get() { return "关闭后群里 @ 机器人不会得到回应"; }
+                    public String get() { return Tr.s("关闭后群里 @ 机器人不会得到回应"); }
                 },
                 new ValueIO() {
                     public String get() {
@@ -683,11 +685,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         com.copfire.flint.kernel.QqConfig.setAllowGroup(SettingsActivity.this, "on".equals(k));
                     }
                 },
-                new String[]{"on", "off"}, new String[]{"允许", "禁止"}, null));
+                new String[]{"on", "off"}, new String[]{Tr.s("允许"), Tr.s("禁止")}, null));
         scope.addView(divider());
-        scope.addView(segmentRow("私聊",
+        scope.addView(segmentRow(Tr.s("私聊"),
                 new HintFn() {
-                    public String get() { return "关闭后单聊消息不会得到回应"; }
+                    public String get() { return Tr.s("关闭后单聊消息不会得到回应"); }
                 },
                 new ValueIO() {
                     public String get() {
@@ -697,11 +699,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         com.copfire.flint.kernel.QqConfig.setAllowC2c(SettingsActivity.this, "on".equals(k));
                     }
                 },
-                new String[]{"on", "off"}, new String[]{"允许", "禁止"}, null));
+                new String[]{"on", "off"}, new String[]{Tr.s("允许"), Tr.s("禁止")}, null));
         scope.addView(divider());
-        scope.addView(segmentRow("保存聊天记录",
+        scope.addView(segmentRow(Tr.s("保存聊天记录"),
                 new HintFn() {
-                    public String get() { return "QQ 里的对话是否存进本应用的会话记录"; }
+                    public String get() { return Tr.s("QQ 里的对话是否存进本应用的会话记录"); }
                 },
                 new ValueIO() {
                     public String get() {
@@ -711,25 +713,25 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         com.copfire.flint.kernel.QqConfig.setKeepHistory(SettingsActivity.this, "on".equals(k));
                     }
                 },
-                new String[]{"on", "off"}, new String[]{"保留", "不保留"}, null));
+                new String[]{"on", "off"}, new String[]{Tr.s("保留"), Tr.s("不保留")}, null));
         body.addView(scope);
 
-        body.addView(sectionLabel("最近收到的来源"));
+        body.addView(sectionLabel(Tr.s("最近收到的来源")));
         LinearLayout recentCard = card();
         java.util.List<String> recent = com.copfire.flint.kernel.QqConfig.recent(this);
         if (recent.isEmpty()) {
-            recentCard.addView(hintRow("还没有收到过消息。对方发一条消息后，这里会显示它的 openid。"));
+            recentCard.addView(hintRow(Tr.s("还没有收到过消息。对方发一条消息后，这里会显示它的 openid。")));
         } else {
             for (int i = 0; i < recent.size(); i++) {
                 final String entry = recent.get(i);
-                recentCard.addView(actionRow(entry + "  · 点此加入名单", new View.OnClickListener() {
+                recentCard.addView(actionRow(entry + Tr.s("  · 点此加入名单"), new View.OnClickListener() {
                     public void onClick(View v) {
                         java.util.List<String> cur =
                                 com.copfire.flint.kernel.QqConfig.whitelist(SettingsActivity.this);
                         String id = entry.substring(entry.indexOf("  ") + 2).trim();
                         if (!cur.contains(id)) cur.add(id);
                         com.copfire.flint.kernel.QqConfig.setWhitelist(SettingsActivity.this, cur);
-                        toast("已加入名单");
+                        toast(Tr.s("已加入名单"));
                         fillBody();
                     }
                 }));
@@ -737,8 +739,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             }
         }
         recentCard.addView(divider());
-        recentCard.addView(hintRow("今日已回复 " + com.copfire.flint.kernel.QqConfig.todayCount(this)
-                + " 条，上限 " + com.copfire.flint.kernel.QqConfig.dailyLimitText(this)));
+        recentCard.addView(hintRow(Tr.s("今日已回复 ") + com.copfire.flint.kernel.QqConfig.todayCount(this)
+                + Tr.s(" 条，上限 ") + com.copfire.flint.kernel.QqConfig.dailyLimitText(this)));
 
         // 上限可自行设定：填 0 表示不限制
         LinearLayout limitRow = new LinearLayout(this);
@@ -747,7 +749,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         limitRow.setPadding(dp(14), dp(10), dp(14), dp(10));
 
         TextView limitLabel = new TextView(this);
-        limitLabel.setText("每日回复上限");
+        limitLabel.setText(Tr.s("每日回复上限"));
         limitLabel.setTextSize(14);
         limitLabel.setTextColor(Theme.text());
         limitRow.addView(limitLabel, new LinearLayout.LayoutParams(0,
@@ -758,7 +760,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         etLimit.setTextSize(13);
         etLimit.setTextColor(Theme.text());
         etLimit.setHintTextColor(Theme.caption());
-        etLimit.setHint("0 = 不限制");
+        etLimit.setHint(Tr.s("0 = 不限制"));
         etLimit.setSingleLine(true);
         etLimit.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         etLimit.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
@@ -767,7 +769,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         limitRow.addView(etLimit);
 
         TextView limitSave = new TextView(this);
-        limitSave.setText("保存");
+        limitSave.setText(Tr.s("保存"));
         limitSave.setTextSize(13);
         limitSave.setTextColor(Theme.link());
         limitSave.setPadding(dp(12), dp(6), dp(2), dp(6));
@@ -777,12 +779,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 try {
                     n = Integer.parseInt(etLimit.getText().toString().trim());
                 } catch (Throwable t) {
-                    toast("请填数字，0 表示不限制");
+                    toast(Tr.s("请填数字，0 表示不限制"));
                     return;
                 }
                 if (n < 0) n = 0;
                 com.copfire.flint.kernel.QqConfig.setDailyLimit(SettingsActivity.this, n);
-                toast(n <= 0 ? "已设为不限制" : "已设为每天 " + n + " 条");
+                toast(n <= 0 ? Tr.s("已设为不限制") : Tr.s("已设为每天 ") + n + Tr.s(" 条"));
                 fillBody();
             }
         });
@@ -791,7 +793,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         recentCard.addView(limitRow);
         body.addView(recentCard);
 
-        body.addView(sectionLabel("名单"));
+        body.addView(sectionLabel(Tr.s("名单")));
         LinearLayout listCard = card();
         StringBuilder cur = new StringBuilder();
         java.util.List<String> list = com.copfire.flint.kernel.QqConfig.whitelist(this);
@@ -804,14 +806,14 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         etList.setTextSize(13);
         etList.setTextColor(Theme.text());
         etList.setHintTextColor(Theme.caption());
-        etList.setHint("群 openid 或用户 openid，一行一个");
+        etList.setHint(Tr.s("群 openid 或用户 openid，一行一个"));
         etList.setMinLines(4);
         etList.setGravity(Gravity.TOP | Gravity.START);
         etList.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
         etList.setPadding(dp(12), dp(10), dp(12), dp(10));
         listCard.addView(etList);
         listCard.addView(divider());
-        listCard.addView(actionRow("保存名单", new View.OnClickListener() {
+        listCard.addView(actionRow(Tr.s("保存名单"), new View.OnClickListener() {
             public void onClick(View v) {
                 java.util.List<String> out = new java.util.ArrayList<String>();
                 String[] parts = etList.getText().toString().split("\n");
@@ -820,14 +822,14 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 }
                 com.copfire.flint.kernel.QqConfig.setWhitelist(SettingsActivity.this, out);
                 toast(out.isEmpty() && "white".equals(com.copfire.flint.kernel.QqConfig.mode(SettingsActivity.this))
-                        ? "白名单为空：当前不会响应任何人" : "已保存 " + out.size() + " 项");
+                        ? Tr.s("白名单为空：当前不会响应任何人") : Tr.s("已保存 ") + out.size() + Tr.s(" 项"));
                 fillBody();
             }
         }));
         body.addView(listCard);
 
-        body.addView(hintRow("被动回复有 5 分钟窗口，因此机器人会先回「处理中」，"
-                + "再把 Agent 的结果作为第二条发出。仅支持官方平台，不使用任何个人号协议。"));
+        body.addView(hintRow(Tr.s("被动回复有 5 分钟窗口，因此机器人会先回「处理中」，")
+                + Tr.s("再把 Agent 的结果作为第二条发出。仅支持官方平台，不使用任何个人号协议。")));
     }
 
     /** 展示最近收到的原始帧，排查「未连接灵魂」这类问题用。 */
@@ -835,7 +837,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         java.util.List<String> logs = com.copfire.flint.kernel.QqConfig.logs(this);
         StringBuilder sb = new StringBuilder();
         if (logs.isEmpty()) {
-            sb.append("还没有日志。启用机器人后，握手与事件都会记在这里。");
+            sb.append(Tr.s("还没有日志。启用机器人后，握手与事件都会记在这里。"));
         } else {
             for (int i = 0; i < logs.size(); i++) {
                 if (sb.length() > 0) sb.append('\n');
@@ -853,15 +855,15 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         sv.addView(tv);
 
         new AppDialog.Builder(this)
-                .setTitle("连接日志")
+                .setTitle(Tr.s("连接日志"))
                 .setView(sv)
-                .setPositiveButton("清空", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("清空"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         com.copfire.flint.kernel.QqConfig.clearLogs(SettingsActivity.this);
                         fillBody();
                     }
                 })
-                .setNegativeButton("关闭", null)
+                .setNegativeButton(Tr.s("关闭"), null)
                 .show();
     }
 
@@ -873,7 +875,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
      * 官方 connector 的 create_bind_task / poll_bind_result 流程完成绑定。
      */
     private void startQqBind() {
-        toast("正在创建绑定任务…");
+        toast(Tr.s("正在创建绑定任务…"));
         new Thread(new Runnable() {
             public void run() {
                 final com.copfire.flint.kernel.QqBind.Task task =
@@ -900,7 +902,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.setPadding(dp(18), dp(8), dp(18), dp(8));
 
         TextView tip = new TextView(this);
-        tip.setText("用手机 QQ 扫描下方二维码完成绑定；扫码后会自动写入 AppID 与 AppSecret。");
+        tip.setText(Tr.s("用手机 QQ 扫描下方二维码完成绑定；扫码后会自动写入 AppID 与 AppSecret。"));
         tip.setTextSize(13);
         tip.setTextColor(Theme.text2());
         tip.setPadding(0, 0, 0, dp(10));
@@ -917,7 +919,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.addView(qr, qlp);
 
         TextView open = new TextView(this);
-        open.setText("无法扫码？在浏览器打开");
+        open.setText(Tr.s("无法扫码？在浏览器打开"));
         open.setTextSize(13);
         open.setTextColor(Theme.link());
         open.setPadding(0, dp(10), 0, dp(4));
@@ -932,9 +934,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.addView(open);
 
         holder[0] = new AppDialog.Builder(this)
-                .setTitle("扫码绑定机器人")
+                .setTitle(Tr.s("扫码绑定机器人"))
                 .setView(box)
-                .setPositiveButton("关闭", null)
+                .setPositiveButton(Tr.s("关闭"), null)
                 .show();
 
         final boolean[] gone = {false};
@@ -951,7 +953,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 try { if (holder[0] != null) holder[0].dismiss(); } catch (Throwable ignored) {}
-                                toast("绑定成功：AppID " + r.appId);
+                                toast(Tr.s("绑定成功：AppID ") + r.appId);
                                 fillBody();
                             }
                         });
@@ -960,7 +962,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     if (r.status == 3) {
                         gone[0] = true;
                         runOnUiThread(new Runnable() {
-                            public void run() { toast("二维码已过期，请重新点扫码连接"); }
+                            public void run() { toast(Tr.s("二维码已过期，请重新点扫码连接")); }
                         });
                         return;
                     }
@@ -979,10 +981,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         final String id = com.copfire.flint.kernel.QqConfig.appId(this);
         final String secret = com.copfire.flint.kernel.QqConfig.secret(this);
         if (id.length() == 0 || secret.length() == 0) {
-            toast("先填写并保存凭据");
+            toast(Tr.s("先填写并保存凭据"));
             return;
         }
-        toast("测试中：换 token → 取网关 → 建连…");
+        toast(Tr.s("测试中：换 token → 取网关 → 建连…"));
         com.copfire.flint.kernel.QqConfig.clearLogs(this);
         new Thread(new Runnable() {
             public void run() {
@@ -992,20 +994,20 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     com.copfire.flint.kernel.QqApi.Token t =
                             com.copfire.flint.kernel.QqApi.fetchToken(id, secret);
                     if (!t.ok()) {
-                        sb.append("token 失败：").append(t.error);
+                        sb.append(Tr.s("token 失败：")).append(t.error);
                         finishTest(sb.toString());
                         return;
                     }
-                    sb.append("token 成功\n");
+                    sb.append(Tr.s("token 成功\n"));
                     com.copfire.flint.kernel.QqConfig.log(SettingsActivity.this, "token 成功");
 
                     String gw = com.copfire.flint.kernel.QqApi.gateway(t.value);
                     if (gw.length() == 0) {
-                        sb.append("网关获取失败");
+                        sb.append(Tr.s("网关获取失败"));
                         finishTest(sb.toString());
                         return;
                     }
-                    sb.append("网关：").append(gw).append('\n');
+                    sb.append(Tr.s("网关：")).append(gw).append('\n');
                     com.copfire.flint.kernel.QqConfig.log(SettingsActivity.this, "网关 " + gw);
 
                     final boolean[] ready = {false};
@@ -1029,7 +1031,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                                     com.copfire.flint.kernel.QqConfig.log(SettingsActivity.this, "已发送 identify");
                                 } catch (Throwable e) {
                                     com.copfire.flint.kernel.QqConfig.log(SettingsActivity.this,
-                                            "identify 发送失败：" + e.getMessage());
+                                            Tr.s("identify 发送失败：") + e.getMessage());
                                 }
                             }
                             if ("READY".equals(f.type)) ready[0] = true;
@@ -1043,10 +1045,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     for (int i = 0; i < 16 && !ready[0]; i++) {
                         Thread.sleep(500);
                     }
-                    sb.append(ready[0] ? "✅ READY 收到：连接可用"
-                            : "❌ 未收到 READY" + (close.length() > 0 ? "（" + close + "）" : ""));
+                    sb.append(ready[0] ? Tr.s("✅ READY 收到：连接可用")
+                            : Tr.s("❌ 未收到 READY") + (close.length() > 0 ? "（" + close + "）" : ""));
                 } catch (Throwable e) {
-                    sb.append("失败：").append(e.getMessage());
+                    sb.append(Tr.s("失败：")).append(e.getMessage());
                 } finally {
                     try { if (sock != null) sock.close(); } catch (Throwable ignored) {}
                 }
@@ -1080,20 +1082,20 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             if (on) {
                 if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
                 else startService(svc);
-                result = "已启用，正在连接…";
+                result = Tr.s("已启用，正在连接…");
             } else {
                 stopService(svc);
-                result = "已停用";
+                result = Tr.s("已停用");
             }
             com.copfire.flint.kernel.QqConfig.setStatus(this, result);
         } catch (Throwable t) {
-            result = "操作失败：" + t.getMessage();
+            result = Tr.s("操作失败：") + t.getMessage();
         }
         if (toggleBtn != null) {
-            toggleBtn.setText(on ? "停用机器人" : "启用机器人");
+            toggleBtn.setText(on ? Tr.s("停用机器人") : Tr.s("启用机器人"));
         }
         if (statusText != null) {
-            statusText.setText("状态：" + com.copfire.flint.kernel.QqConfig.status(this));
+            statusText.setText(Tr.s("状态：") + com.copfire.flint.kernel.QqConfig.status(this));
         }
         toast(result);
     }
@@ -1110,63 +1112,63 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         final com.copfire.flint.kernel.SessionStore st =
                 new com.copfire.flint.kernel.SessionStore(this);
 
-        body.addView(sectionLabel("对话记录"));
+        body.addView(sectionLabel(Tr.s("对话记录")));
         LinearLayout importCard = card();
-        importCard.addView(actionRow("导入对话记录", new View.OnClickListener() {
+        importCard.addView(actionRow(Tr.s("导入对话记录"), new View.OnClickListener() {
             public void onClick(View v) { pickImport(); }
         }));
         importCard.addView(divider());
-        importCard.addView(hintRow("直接选导出的 zip 即可，不用先解压。\n"
-                + "已支持：DeepSeek 导出（chat_sessions 内的会话文件）、ChatGPT、"
-                + "Claude、本应用的导出包，以及任何「带角色与正文的消息列表」的 JSON。\n"
-                + "思考过程会一并保留；工具调用记录与免责声明不会导入。\n"
-                + "导入总是新建会话，不会覆盖现有记录。"));
+        importCard.addView(hintRow(Tr.s("直接选导出的 zip 即可，不用先解压。\n")
+                + Tr.s("已支持：DeepSeek 导出（chat_sessions 内的会话文件）、ChatGPT、")
+                + Tr.s("Claude、本应用的导出包，以及任何「带角色与正文的消息列表」的 JSON。\n")
+                + Tr.s("思考过程会一并保留；工具调用记录与免责声明不会导入。\n")
+                + Tr.s("导入总是新建会话，不会覆盖现有记录。")));
         importCard.addView(divider());
-        importCard.addView(actionRow("导出全部对话记录", new View.OnClickListener() {
+        importCard.addView(actionRow(Tr.s("导出全部对话记录"), new View.OnClickListener() {
             public void onClick(View v) { pickExport(); }
         }));
         importCard.addView(divider());
-        importCard.addView(hintRow("导出的是一个 json 文件，含所有会话、分支与分组；"
-                + "换设备时导入它即可完整搬过去。"));
+        importCard.addView(hintRow(Tr.s("导出的是一个 json 文件，含所有会话、分支与分组；")
+                + Tr.s("换设备时导入它即可完整搬过去。")));
         body.addView(importCard);
 
-        body.addView(sectionLabel("清空"));
+        body.addView(sectionLabel(Tr.s("清空")));
         LinearLayout dangerCard = card();
-        dangerCard.addView(actionRow("删除所有历史对话", Theme.danger(), new View.OnClickListener() {
+        dangerCard.addView(actionRow(Tr.s("删除所有历史对话"), Theme.danger(), new View.OnClickListener() {
             public void onClick(View v) {
                 new AppDialog.Builder(SettingsActivity.this)
-                        .setTitle("删除所有历史对话")
-                        .setMessage("所有会话、分支和分组都会被删除，无法恢复。"
-                                + "建议先导出一份备份。确定吗？")
-                        .setPositiveButton("全部删除", Theme.danger(),
+                        .setTitle(Tr.s("删除所有历史对话"))
+                        .setMessage(Tr.s("所有会话、分支和分组都会被删除，无法恢复。")
+                                + Tr.s("建议先导出一份备份。确定吗？"))
+                        .setPositiveButton(Tr.s("全部删除"), Theme.danger(),
                                 new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int w) {
                                 st.deleteAll();
-                                toast("已删除全部历史，并新建了一个空会话");
+                                toast(Tr.s("已删除全部历史，并新建了一个空会话"));
                             }
                         })
-                        .setNegativeButton("取消", null)
+                        .setNegativeButton(Tr.s("取消"), null)
                         .show();
             }
         }));
         dangerCard.addView(divider());
-        dangerCard.addView(hintRow("只影响本机的会话记录，不影响 API Key、插件与凭据库。"));
+        dangerCard.addView(hintRow(Tr.s("只影响本机的会话记录，不影响 API Key、插件与凭据库。")));
         body.addView(dangerCard);
 
-        body.addView(sectionLabel("应用设置备份"));
+        body.addView(sectionLabel(Tr.s("应用设置备份")));
         LinearLayout backupCard = card();
-        backupCard.addView(actionRow("导出应用设置", new View.OnClickListener() {
+        backupCard.addView(actionRow(Tr.s("导出应用设置"), new View.OnClickListener() {
             public void onClick(View v) { pickSettingsExport(); }
         }));
         backupCard.addView(divider());
-        backupCard.addView(actionRow("导入应用设置", new View.OnClickListener() {
+        backupCard.addView(actionRow(Tr.s("导入应用设置"), new View.OnClickListener() {
             public void onClick(View v) { pickSettingsImport(); }
         }));
         backupCard.addView(divider());
-        backupCard.addView(hintRow("备份包含：设置参数、API Key、各套接口配置、QQ 机器人、"
-                + "MCP 与定时任务。\n"
-                + "注意：为便于跨设备恢复，API Key 与 QQ AppSecret 在备份文件中是明文，"
-                + "请妥善保管该文件。导入会覆盖当前同名设置。"));
+        backupCard.addView(hintRow(Tr.s("备份包含：设置参数、API Key、各套接口配置、QQ 机器人、")
+                + Tr.s("MCP 与定时任务。\n")
+                + Tr.s("注意：为便于跨设备恢复，API Key 与 QQ AppSecret 在备份文件中是明文，")
+                + Tr.s("请妥善保管该文件。导入会覆盖当前同名设置。")));
         body.addView(backupCard);
     }
 
@@ -1180,7 +1182,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_SETTINGS_EXPORT);
         } catch (Throwable t) {
-            toast("没有可用的文件保存位置");
+            toast(Tr.s("没有可用的文件保存位置"));
         }
     }
 
@@ -1193,7 +1195,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_SETTINGS_IMPORT);
         } catch (Throwable t) {
-            toast("没有可用的文件选择器");
+            toast(Tr.s("没有可用的文件选择器"));
         }
     }
 
@@ -1204,7 +1206,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 try {
                     org.json.JSONObject all = com.copfire.flint.kernel.AppBackup.exportAll(SettingsActivity.this);
                     java.io.OutputStream os = getContentResolver().openOutputStream(uri);
-                    if (os == null) throw new Exception("无法写入");
+                    if (os == null) throw new Exception(Tr.s("无法写入"));
                     os.write(all.toString().getBytes("UTF-8"));
                     os.flush();
                     os.close();
@@ -1212,8 +1214,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 final String e2 = err;
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        if (e2 != null) toast("导出失败：" + e2);
-                        else toast("已导出应用设置");
+                        if (e2 != null) toast(Tr.s("导出失败：") + e2);
+                        else toast(Tr.s("已导出应用设置"));
                     }
                 });
             }
@@ -1225,7 +1227,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             public void run() {
                 byte[] data = null;
                 try { data = readBytes(uri); } catch (Throwable ignored) {}
-                String err = (data == null) ? "读不到这个文件"
+                String err = (data == null) ? Tr.s("读不到这个文件")
                         : com.copfire.flint.kernel.AppBackup.importAll(SettingsActivity.this,
                                 new String(data, java.nio.charset.StandardCharsets.UTF_8));
                 // 导入后刷新主题与字号
@@ -1233,9 +1235,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (ferr != null) {
-                            toast("导入失败：" + ferr);
+                            toast(Tr.s("导入失败：") + ferr);
                         } else {
-                            toast("已导入应用设置");
+                            toast(Tr.s("已导入应用设置"));
                             fillBody();
                         }
                     }
@@ -1254,7 +1256,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_IMPORT);
         } catch (Throwable t) {
-            toast("没有可用的文件选择器");
+            toast(Tr.s("没有可用的文件选择器"));
         }
     }
 
@@ -1268,7 +1270,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_EXPORT);
         } catch (Throwable t) {
-            toast("没有可用的文件保存位置");
+            toast(Tr.s("没有可用的文件保存位置"));
         }
     }
 
@@ -1292,7 +1294,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     data = readBytes(uri);
                 } catch (Throwable ignored) {}
                 if (data == null) {
-                    final String msg = "读不到这个文件";
+                    final String msg = Tr.s("读不到这个文件");
                     runOnUiThread(new Runnable() {
                         public void run() { toast(msg); }
                     });
@@ -1323,18 +1325,18 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     public void run() {
                         if (err != null) {
                             new AppDialog.Builder(SettingsActivity.this)
-                                    .setTitle("导入失败")
-                                    .setMessage(err + "\n\n能识别的格式：DeepSeek 导出、ChatGPT 导出、"
-                                            + "Claude 导出（zip 直读）、本应用的导出包，以及含 role/content 的 JSON 或 JSONL。")
-                                    .setPositiveButton("知道了", null)
+                                    .setTitle(Tr.s("导入失败"))
+                                    .setMessage(err + Tr.s("\n\n能识别的格式：DeepSeek 导出、ChatGPT 导出、")
+                                            + Tr.s("Claude 导出（zip 直读）、本应用的导出包，以及含 role/content 的 JSON 或 JSONL。"))
+                                    .setPositiveButton(Tr.s("知道了"), null)
                                     .show();
                             return;
                         }
                         new AppDialog.Builder(SettingsActivity.this)
-                                .setTitle("导入完成")
-                                .setMessage("来源：" + f + "\n会话 " + sa + " 个，消息 " + ms + " 条。"
-                                        + "\n\n回到聊天页，打开会话列表就能看到。")
-                                .setPositiveButton("知道了", null)
+                                .setTitle(Tr.s("导入完成"))
+                                .setMessage(Tr.s("来源：") + f + Tr.s("\n会话 ") + sa + Tr.s(" 个，消息 ") + ms + Tr.s(" 条。")
+                                        + Tr.s("\n\n回到聊天页，打开会话列表就能看到。"))
+                                .setPositiveButton(Tr.s("知道了"), null)
                                 .show();
                     }
                 });
@@ -1353,7 +1355,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     org.json.JSONObject all = st.exportAll();
                     n = all.optJSONArray("sessions") == null ? 0 : all.optJSONArray("sessions").length();
                     java.io.OutputStream os = getContentResolver().openOutputStream(uri);
-                    if (os == null) throw new Exception("无法写入");
+                    if (os == null) throw new Exception(Tr.s("无法写入"));
                     os.write(all.toString().getBytes("UTF-8"));
                     os.flush();
                     os.close();
@@ -1366,10 +1368,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     public void run() {
                         if (e != null) {
                             new AppDialog.Builder(SettingsActivity.this)
-                                    .setTitle("导出失败").setMessage(e)
-                                    .setPositiveButton("知道了", null).show();
+                                    .setTitle(Tr.s("导出失败")).setMessage(e)
+                                    .setPositiveButton(Tr.s("知道了"), null).show();
                         } else {
-                            toast("已导出 " + count + " 个会话");
+                            toast(Tr.s("已导出 ") + count + Tr.s(" 个会话"));
                         }
                     }
                 });
@@ -1464,7 +1466,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         LinearLayout c = card();
         c.addView(menuRow(IconView.KEY, Texts.t(this, "endpoint"), Texts.t(this, "sub_endpoint"), 1));
         c.addView(divider());
-        c.addView(menuRow(IconView.WRENCH, "功能设置", "悬浮窗、无障碍、上下文记忆", 2));
+        c.addView(menuRow(IconView.WRENCH, Tr.s("功能设置"), Tr.s("悬浮窗、无障碍、上下文记忆"), 2));
         c.addView(divider());
         c.addView(menuRow(IconView.PLUGIN, Texts.t(this, "plugins"), Texts.t(this, "sub_plugins"), 3));
         c.addView(divider());
@@ -1472,21 +1474,21 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         c.addView(divider());
         c.addView(menuRow(IconView.GLOBE, Texts.t(this, "language"), Texts.t(this, "sub_language"), 7));
         c.addView(divider());
-        c.addView(menuRow(IconView.LOCK, Texts.t(this, "vault"), "给 AI 用的凭据，不进聊天记录", 8));
+        c.addView(menuRow(IconView.LOCK, Texts.t(this, "vault"), Tr.s("给 AI 用的凭据，不进聊天记录"), 8));
         c.addView(divider());
-        c.addView(menuRow(IconView.DOC, Texts.t(this, "presets"), "提前交代工作环境与背景", 9));
+        c.addView(menuRow(IconView.DOC, Texts.t(this, "presets"), Tr.s("提前交代工作环境与背景"), 9));
         c.addView(divider());
-        c.addView(menuRow(IconView.TERMINAL, Texts.t(this, "terminal"), "在应用内执行系统命令", 10));
+        c.addView(menuRow(IconView.TERMINAL, Texts.t(this, "terminal"), Tr.s("在应用内执行系统命令"), 10));
         c.addView(divider());
-        c.addView(menuRow(IconView.WINDOW, "内置虚拟机", "实时画面与截图", 12));
+        c.addView(menuRow(IconView.WINDOW, Tr.s("内置虚拟机"), Tr.s("实时画面与截图"), 12));
         c.addView(divider());
-        c.addView(menuRow(IconView.BAG, Texts.t(this, "browser"), "查看 AI 正在访问的页面", 11));
+        c.addView(menuRow(IconView.BAG, Texts.t(this, "browser"), Tr.s("查看 AI 正在访问的页面"), 11));
         c.addView(divider());
-        c.addView(menuRow(IconView.BOOKMARK, "长期记忆", "AI 跨对话记住的事实，可查看与编辑", 14));
-        c.addView(menuRow(IconView.REFRESH, "定时任务", "到点自动执行一条提示词", 15));
-        c.addView(menuRow(IconView.PLUGIN, "MCP 服务器", "接入外部工具服务器（HTTP）", 16));
-        c.addView(menuRow(IconView.GLOBE, "QQ 机器人", "接入官方 QQ 机器人", 17));
-        c.addView(menuRow(IconView.BOOKMARK, "数据管理", "导入 / 导出对话记录、清空历史", 13));
+        c.addView(menuRow(IconView.BOOKMARK, Tr.s("长期记忆"), Tr.s("AI 跨对话记住的事实，可查看与编辑"), 14));
+        c.addView(menuRow(IconView.REFRESH, Tr.s("定时任务"), Tr.s("到点自动执行一条提示词"), 15));
+        c.addView(menuRow(IconView.PLUGIN, Tr.s("MCP 服务器"), Tr.s("接入外部工具服务器（HTTP）"), 16));
+        c.addView(menuRow(IconView.GLOBE, Tr.s("QQ 机器人"), Tr.s("接入官方 QQ 机器人"), 17));
+        c.addView(menuRow(IconView.BOOKMARK, Tr.s("数据管理"), Tr.s("导入 / 导出对话记录、清空历史"), 13));
         c.addView(divider());
         c.addView(menuRow(IconView.INFO, Texts.t(this, "about"), Texts.t(this, "sub_about"), 5));
         body.addView(c);
@@ -1501,7 +1503,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         rlp.setMargins(0, dp(12), 0, 0);
         row.setLayoutParams(rlp);
 
-        LinearLayout left = statCard("账户余额", balanceText(), new View.OnClickListener() {
+        LinearLayout left = statCard(Tr.s("账户余额"), balanceText(), new View.OnClickListener() {
             public void onClick(View v) { refreshBalance(); }
         });
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
@@ -1509,7 +1511,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         llp.setMargins(0, 0, dp(8), 0);
         row.addView(left, llp);
 
-        LinearLayout right = statCard("API 请求数",
+        LinearLayout right = statCard(Tr.s("API 请求数"),
                 String.valueOf(com.copfire.flint.kernel.UsageStats.requests(this)), null);
         row.addView(right, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -1518,9 +1520,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         long total = com.copfire.flint.kernel.UsageStats.totalTokens(this);
         long p = com.copfire.flint.kernel.UsageStats.promptTokens(this);
         long c = com.copfire.flint.kernel.UsageStats.completionTokens(this);
-        LinearLayout tok = statCard("累计消耗 token", formatNum(total), null);
+        LinearLayout tok = statCard(Tr.s("累计消耗 token"), formatNum(total), null);
         TextView sub = new TextView(this);
-        sub.setText("输入 " + formatNum(p) + " · 输出 " + formatNum(c));
+        sub.setText(Tr.s("输入 ") + formatNum(p) + Tr.s(" · 输出 ") + formatNum(c));
         sub.setTextSize(11);
         sub.setTextColor(Theme.caption());
         sub.setPadding(dp(16), 0, dp(16), dp(12));
@@ -1562,12 +1564,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     /** 余额：先显示缓存，点一下重新查。 */
     private String balanceText() {
         String cached = sp.getString("balance_cache", "");
-        if (cached == null || cached.length() == 0) return "点此查询";
+        if (cached == null || cached.length() == 0) return Tr.s("点此查询");
         return cached;
     }
 
     private void refreshBalance() {
-        Snack.show(this, "正在查询余额…");
+        Snack.show(this, Tr.s("正在查询余额…"));
         new Thread(new Runnable() {
             public void run() {
                 final com.copfire.flint.kernel.Balance.Info info =
@@ -1575,7 +1577,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (info.error != null) {
-                            Snack.show(SettingsActivity.this, "查询失败：" + info.error);
+                            Snack.show(SettingsActivity.this, Tr.s("查询失败：") + info.error);
                             return;
                         }
                         String text = info.amount + " " + info.currency;
@@ -1671,9 +1673,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
         presetDialog = new AppDialog.Builder(this)
-                .setTitle("选择服务商")
+                .setTitle(Tr.s("选择服务商"))
                 .setView(sv)
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -1691,35 +1693,35 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(18), dp(6), dp(18), dp(6));
 
-        final EditText etName = fieldInput(src.name, false, "配置名称");
+        final EditText etName = fieldInput(src.name, false, Tr.s("配置名称"));
         final EditText etBase = fieldInput(src.baseUrl, false, C.DEFAULT_BASE_URL);
         final EditText etKey = fieldInput("", true, "sk-...");
-        box.addView(fieldLabel("名称"));
+        box.addView(fieldLabel(Tr.s("名称")));
         box.addView(etName);
-        box.addView(fieldLabel("接口地址"));
+        box.addView(fieldLabel(Tr.s("接口地址")));
         box.addView(etBase);
         box.addView(fieldLabel("API Key"));
         box.addView(etKey);
-        box.addView(hintRow("模型不用在这里填，聊天页的模型弹层会按这套接口读取的列表里直接选。"));
+        box.addView(hintRow(Tr.s("模型不用在这里填，聊天页的模型弹层会按这套接口读取的列表里直接选。")));
 
         new AppDialog.Builder(this)
-                .setTitle("新增配置 · " + name)
+                .setTitle(Tr.s("新增配置 · ") + name)
                 .setView(box)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String n = etName.getText().toString().trim();
                         String b = etBase.getText().toString().trim();
                         String k = etKey.getText().toString().trim();
-                        if (n.length() == 0) n = "未命名";
+                        if (n.length() == 0) n = Tr.s("未命名");
                         if (b.length() == 0) b = C.DEFAULT_BASE_URL;
-                        if (profiles.nameTaken(n, idx)) { toast("已有同名配置"); return; }
+                        if (profiles.nameTaken(n, idx)) { toast(Tr.s("已有同名配置")); return; }
                         profiles.add(new com.copfire.flint.kernel.Profiles.Profile(n, b, k, "", src.level));
                         store.saveProfiles(profiles);
-                        toast("已新增配置");
+                        toast(Tr.s("已新增配置"));
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -1740,14 +1742,14 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(18), dp(6), dp(18), dp(6));
 
-        final EditText etName = fieldInput(src.name, false, "配置名称，例如「官方」「中转」");
+        final EditText etName = fieldInput(src.name, false, Tr.s("配置名称，例如「官方」「中转」"));
         final EditText etBase = fieldInput(src.baseUrl, false, C.DEFAULT_BASE_URL);
         final EditText etKey = fieldInput(src.apiKey, true, "sk-...");
 
 
-        box.addView(fieldLabel("名称"));
+        box.addView(fieldLabel(Tr.s("名称")));
         box.addView(etName);
-        box.addView(fieldLabel("接口地址"));
+        box.addView(fieldLabel(Tr.s("接口地址")));
         box.addView(etBase);
 
         // 预设地址：点一下填进地址框，仍可继续改
@@ -1782,20 +1784,20 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         box.addView(fieldLabel("API Key"));
         box.addView(etKey);
-        box.addView(hintRow("模型不需要在这里填：聊天页的模型弹层会按这套接口读取的列表里直接选。"));
+        box.addView(hintRow(Tr.s("模型不需要在这里填：聊天页的模型弹层会按这套接口读取的列表里直接选。")));
 
         new AppDialog.Builder(this)
-                .setTitle(isNew ? "新增配置" : "编辑配置")
+                .setTitle(isNew ? Tr.s("新增配置") : Tr.s("编辑配置"))
                 .setView(box)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String name = etName.getText().toString().trim();
                         String base = etBase.getText().toString().trim();
                         String key = etKey.getText().toString().trim();
                         String model = src.model;   // 上次在该接口用过的模型，换接口时保留
-                        if (name.length() == 0) name = "未命名";
+                        if (name.length() == 0) name = Tr.s("未命名");
                         if (profiles.nameTaken(name, idx)) {
-                            toast("已有同名配置");
+                            toast(Tr.s("已有同名配置"));
                             return;
                         }
                         com.copfire.flint.kernel.Profiles.Profile p =
@@ -1807,11 +1809,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         if (isNew) profiles.add(p);
                         else profiles.update(idx, p);
                         store.saveProfiles(profiles);
-                        toast(isNew ? "已新增配置" : "已保存");
+                        toast(isNew ? Tr.s("已新增配置") : Tr.s("已保存"));
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -1879,17 +1881,17 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
     /** 常用接口地址；选中后填进「地址」输入框，仍可继续改。 */
     static final String[][] ENDPOINT_PRESETS = {
-            {"DeepSeek 官方", "https://api.deepseek.com"},
+            {Tr.s("DeepSeek 官方"), "https://api.deepseek.com"},
             {"OpenAI", "https://api.openai.com/v1"},
-            {"Anthropic（OpenAI 兼容）", "https://api.anthropic.com/v1"},
-            {"Google Gemini（OpenAI 兼容）", "https://generativelanguage.googleapis.com/v1beta/openai/"},
+            {Tr.s("Anthropic（OpenAI 兼容）"), "https://api.anthropic.com/v1"},
+            {Tr.s("Google Gemini（OpenAI 兼容）"), "https://generativelanguage.googleapis.com/v1beta/openai/"},
             {"xAI Grok", "https://api.x.ai/v1"},
             {"Kimi（Moonshot）", "https://api.moonshot.cn/v1"},
-            {"智谱 GLM", "https://open.bigmodel.cn/api/paas/v4"},
-            {"通义千问（兼容模式）", "https://dashscope.aliyuncs.com/compatible-mode/v1"},
+            {Tr.s("智谱 GLM"), "https://open.bigmodel.cn/api/paas/v4"},
+            {Tr.s("通义千问（兼容模式）"), "https://dashscope.aliyuncs.com/compatible-mode/v1"},
             {"OpenRouter", "https://openrouter.ai/api/v1"},
-            {"硅基流动", "https://api.siliconflow.cn/v1"},
-            {"本地 Ollama", "http://127.0.0.1:11434/v1"},
+            {Tr.s("硅基流动"), "https://api.siliconflow.cn/v1"},
+            {Tr.s("本地 Ollama"), "http://127.0.0.1:11434/v1"},
     };
 
     /**
@@ -1903,7 +1905,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 new com.copfire.flint.kernel.SessionStore(this);
         final com.copfire.flint.kernel.Profiles profiles = store.profiles();
 
-        body.addView(sectionLabel("配置档案"));
+        body.addView(sectionLabel(Tr.s("配置档案")));
         LinearLayout listCard = card();
         for (int i = 0; i < profiles.items().size(); i++) {
             final int idx = i;
@@ -1920,21 +1922,21 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             titleRow.setGravity(Gravity.CENTER_VERTICAL);
 
             TextView name = new TextView(this);
-            name.setText(pf.name == null || pf.name.length() == 0 ? "未命名" : pf.name);
+            name.setText(pf.name == null || pf.name.length() == 0 ? Tr.s("未命名") : pf.name);
             name.setTextSize(14);
             name.setTextColor(Theme.text());
             titleRow.addView(name, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView mark = new TextView(this);
-            mark.setText(activeNow ? "使用中" : "切换");
+            mark.setText(activeNow ? Tr.s("使用中") : Tr.s("切换"));
             mark.setTextSize(12);
             mark.setTextColor(activeNow ? Theme.accent() : Theme.link());
             titleRow.addView(mark);
             row.addView(titleRow);
 
             TextView sub = new TextView(this);
-            sub.setText((pf.baseUrl == null || pf.baseUrl.length() == 0 ? "未填地址" : pf.baseUrl)
+            sub.setText((pf.baseUrl == null || pf.baseUrl.length() == 0 ? Tr.s("未填地址") : pf.baseUrl)
                     + (pf.model == null || pf.model.length() == 0 ? "" : "  ·  " + pf.model));
             sub.setTextSize(11);
             sub.setTextColor(Theme.caption());
@@ -1949,23 +1951,23 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                     profiles.setActive(idx);
                     store.saveProfiles(profiles);
-                    toast("已切换到「" + profiles.active().name + "」");
+                    toast(Tr.s("已切换到「") + profiles.active().name + "」");
                     fillBody();
                 }
             });
             row.setOnLongClickListener(new View.OnLongClickListener() {
                 public boolean onLongClick(View v) {
                     List<MiniMenu.Item> items = new java.util.ArrayList<MiniMenu.Item>();
-                    items.add(MiniMenu.Item.of("编辑", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("编辑"), new Runnable() {
                         public void run() { openConfigPage(idx); }
                     }));
-                    items.add(MiniMenu.Item.of("删除", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("删除"), new Runnable() {
                         public void run() {
                             String nm = profiles.get(idx) == null ? "" : profiles.get(idx).name;
                             profiles.remove(idx);
                             store.saveProfiles(profiles);
-                            toast("已删除「" + nm + "」"
-                                    + (profiles.items().isEmpty() ? "，当前没有配置" : ""));
+                            toast(Tr.s("已删除「") + nm + "」"
+                                    + (profiles.items().isEmpty() ? Tr.s("，当前没有配置") : ""));
                             fillBody();
                         }
                     }));
@@ -1977,35 +1979,35 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             if (i < profiles.items().size() - 1) listCard.addView(divider());
         }
         listCard.addView(divider());
-        listCard.addView(actionRow("＋ 添加 AI 服务商", new View.OnClickListener() {
+        listCard.addView(actionRow(Tr.s("＋ 添加 AI 服务商"), new View.OnClickListener() {
             public void onClick(View v) { gotoPage(20); }
         }));
         body.addView(listCard);
-        body.addView(hintRow("每份配置各自保存地址、密钥与模型。聊天页标题下方的模型弹层里也能直接切换。"));
+        body.addView(hintRow(Tr.s("每份配置各自保存地址、密钥与模型。聊天页标题下方的模型弹层里也能直接切换。")));
 
-        body.addView(sectionLabel("模型"));
+        body.addView(sectionLabel(Tr.s("模型")));
         LinearLayout modelCard = card();
         modelHost = new LinearLayout(this);
         modelHost.setOrientation(LinearLayout.VERTICAL);
         modelCard.addView(modelHost);
         modelCard.addView(divider());
-        modelCard.addView(actionRow("重新读取模型列表", new View.OnClickListener() {
+        modelCard.addView(actionRow(Tr.s("重新读取模型列表"), new View.OnClickListener() {
             public void onClick(View v) { fetchModels(true); }
         }));
         body.addView(modelCard);
         rebuildModelHost(false);
 
-        body.addView(hintRow("模型与推理强度在聊天页标题下方切换。"));
+        body.addView(hintRow(Tr.s("模型与推理强度在聊天页标题下方切换。")));
 
-        body.addView(sectionLabel("网络"));
+        body.addView(sectionLabel(Tr.s("网络")));
         LinearLayout netCard = card();
         String uaNow = sp.getString(C.KEY_USER_AGENT, "");
-        netCard.addView(actionRow("User-Agent" + (uaNow.trim().length() == 0 ? "（默认）" : "：" + uaNow),
+        netCard.addView(actionRow("User-Agent" + (uaNow.trim().length() == 0 ? Tr.s("（默认）") : "：" + uaNow),
                 new View.OnClickListener() {
                     public void onClick(View v) { showUaDialog(); }
                 }));
         body.addView(netCard);
-        body.addView(hintRow("自定义请求的 User-Agent，留空使用默认 Flint/" + C.VERSION + "。仅作用于对话请求。"));
+        body.addView(hintRow(Tr.s("自定义请求的 User-Agent，留空使用默认 Flint/") + C.VERSION + Tr.s("。仅作用于对话请求。")));
     }
 
     /** 自定义 User-Agent 弹窗。 */
@@ -2015,25 +2017,25 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.setPadding(dp(18), dp(6), dp(18), dp(6));
 
         final EditText et = fieldInput(sp.getString(C.KEY_USER_AGENT, ""), false,
-                "留空使用默认 Flint/" + C.VERSION);
+                Tr.s("留空使用默认 Flint/") + C.VERSION);
         box.addView(fieldLabel("User-Agent"));
         box.addView(et);
-        box.addView(hintRow("发送给模型接口的 User-Agent 头。留空恢复默认。"));
+        box.addView(hintRow(Tr.s("发送给模型接口的 User-Agent 头。留空恢复默认。")));
 
         new AppDialog.Builder(this)
                 .setTitle("User-Agent")
                 .setView(box)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String v = et.getText().toString().trim();
                         sp.edit().putString(C.KEY_USER_AGENT, v).apply();
                         com.copfire.flint.kernel.AppLog.i(SettingsActivity.this, "设置",
-                                "User-Agent = " + (v.length() == 0 ? "默认" : v));
-                        toast(v.length() == 0 ? "已恢复默认 User-Agent" : "已保存 User-Agent");
+                                "User-Agent = " + (v.length() == 0 ? Tr.s("默认") : v));
+                        toast(v.length() == 0 ? Tr.s("已恢复默认 User-Agent") : Tr.s("已保存 User-Agent"));
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -2089,9 +2091,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
      */
     private void pageFeatures(LinearLayout body) {
         // ---- 联网搜索 ----
-        body.addView(sectionLabel("联网搜索"));
+        body.addView(sectionLabel(Tr.s("联网搜索")));
         LinearLayout webCard = card();
-        webCard.addView(switchRow("联网搜索", "开启后模型可用本地 web__search / web__fetch 查资料",
+        webCard.addView(switchRow(Tr.s("联网搜索"), Tr.s("开启后模型可用本地 web__search / web__fetch 查资料"),
                 sp.getBoolean("web_search", false),
                 new CompoundCallback() {
                     public void onChanged(boolean checked) {
@@ -2099,13 +2101,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                 }));
         body.addView(webCard);
-        body.addView(hintRow("开启时，工具表里会带上本地 web__search（搜索）与 web__fetch（读网页）；"
-                + "关闭时这两个工具不声明，模型不能联网。终端、文件、屏幕等本地工具不受影响。"));
+        body.addView(hintRow(Tr.s("开启时，工具表里会带上本地 web__search（搜索）与 web__fetch（读网页）；")
+                + Tr.s("关闭时这两个工具不声明，模型不能联网。终端、文件、屏幕等本地工具不受影响。")));
 
         // ---- 屏幕操作 ----
-        body.addView(sectionLabel("屏幕操作"));
+        body.addView(sectionLabel(Tr.s("屏幕操作")));
         LinearLayout a11yCard = card();
-        a11yCard.addView(switchRow("屏幕操作（无障碍）", "允许 Agent 读取和操作屏幕",
+        a11yCard.addView(switchRow(Tr.s("屏幕操作（无障碍）"), Tr.s("允许 Agent 读取和操作屏幕"),
                 sp.getBoolean(C.KEY_A11Y_ENABLED, true),
                 new CompoundCallback() {
                     public void onChanged(boolean checked) {
@@ -2113,7 +2115,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                 }));
         a11yCard.addView(divider());
-        a11yCard.addView(row("开启屏幕操作", "__a11y",
+        a11yCard.addView(row(Tr.s("开启屏幕操作"), "__a11y",
                 new Fmt() {
                     public String get() {
                         return com.copfire.flint.a11y.A11yState.describe(SettingsActivity.this);
@@ -2128,7 +2130,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             return;
                         }
                         if (!A11yGuide.openSettings(SettingsActivity.this)) {
-                            toast("无法打开系统设置，请手动进入 设置 → 无障碍");
+                            toast(Tr.s("无法打开系统设置，请手动进入 设置 → 无障碍"));
                         }
                     }
                 }, true));
@@ -2138,12 +2140,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(a11yCard);
 
         // ---- 悬浮窗 ----
-        body.addView(sectionLabel("悬浮窗"));
+        body.addView(sectionLabel(Tr.s("悬浮窗")));
         LinearLayout floatCard = card();
         final boolean can = FloatService.canOverlay(this);
         floatCard.addView(hintRow(can
-                ? "已获得「显示在其他应用上层」权限。"
-                : "需要先在系统设置里允许「显示在其他应用上层」，否则气泡不会出现。"));
+                ? Tr.s("已获得「显示在其他应用上层」权限。")
+                : Tr.s("需要先在系统设置里允许「显示在其他应用上层」，否则气泡不会出现。")));
 
         floatCard.addView(divider());
         LinearLayout floatRow = new LinearLayout(this);
@@ -2154,12 +2156,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         LinearLayout floatCol = new LinearLayout(this);
         floatCol.setOrientation(LinearLayout.VERTICAL);
         TextView floatTitle = new TextView(this);
-        floatTitle.setText("显示悬浮窗");
+        floatTitle.setText(Tr.s("显示悬浮窗"));
         floatTitle.setTextSize(15);
         floatTitle.setTextColor(Theme.text());
         floatCol.addView(floatTitle);
         TextView floatSub = new TextView(this);
-        floatSub.setText("任务运行时显示一个贴边胶囊：在干什么、多久、可暂停");
+        floatSub.setText(Tr.s("任务运行时显示一个贴边胶囊：在干什么、多久、可暂停"));
         floatSub.setTextSize(12);
         floatSub.setTextColor(Theme.caption());
         floatSub.setPadding(0, dp(3), 0, 0);
@@ -2193,7 +2195,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         floatCard.addView(floatRow);
 
         floatCard.addView(divider());
-        floatCard.addView(switchRow("后台常驻", "挂一条常驻通知吊住进程，避免系统把无障碍服务一起回收",
+        floatCard.addView(switchRow(Tr.s("后台常驻"), Tr.s("挂一条常驻通知吊住进程，避免系统把无障碍服务一起回收"),
                 sp.getBoolean(C.KEY_KEEPALIVE, false),
                 new CompoundCallback() {
                     public void onChanged(boolean on) {
@@ -2207,15 +2209,15 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 }));
 
         floatCard.addView(divider());
-        floatCard.addView(actionRow("授予悬浮窗权限", new View.OnClickListener() {
+        floatCard.addView(actionRow(Tr.s("授予悬浮窗权限"), new View.OnClickListener() {
             public void onClick(View v) { openOverlayPermission(); }
         }));
         body.addView(floatCard);
 
         // ---- 上下文记忆 ----
-        body.addView(sectionLabel("上下文记忆"));
+        body.addView(sectionLabel(Tr.s("上下文记忆")));
         LinearLayout memCard = card();
-        memCard.addView(switchRow("自动压缩上下文", "接近上限时把较早的对话压成摘要，避免请求被拒",
+        memCard.addView(switchRow(Tr.s("自动压缩上下文"), Tr.s("接近上限时把较早的对话压成摘要，避免请求被拒"),
                 sp.getBoolean(C.KEY_AUTO_COMPACT, true),
                 new CompoundCallback() {
                     public void onChanged(boolean on) {
@@ -2223,7 +2225,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                 }));
         memCard.addView(divider());
-        memCard.addView(row("当前会话", "__ctx",
+        memCard.addView(row(Tr.s("当前会话"), "__ctx",
                 new Fmt() {
                     public String get() {
                         try {
@@ -2231,17 +2233,17 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             org.json.JSONArray hist = st.loadCurrentHistory();
                             int n = hist.length();
                             int tok = com.copfire.flint.llm.HistoryCompactor.estimate(hist);
-                            return n + " 条消息 · 约 " + tok + " token";
+                            return n + Tr.s(" 条消息 · 约 ") + tok + " token";
                         } catch (Throwable t) {
                             return "—";
                         }
                     }
                 },
                 new View.OnClickListener() {
-                    public void onClick(View v) { toast("这是当前会话的上下文占用估算"); }
+                    public void onClick(View v) { toast(Tr.s("这是当前会话的上下文占用估算")); }
                 }, true));
         memCard.addView(divider());
-        memCard.addView(actionRow("立即压缩当前会话", new View.OnClickListener() {
+        memCard.addView(actionRow(Tr.s("立即压缩当前会话"), new View.OnClickListener() {
             public void onClick(View v) {
                 try {
                     com.copfire.flint.kernel.SessionStore st =
@@ -2251,10 +2253,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             com.copfire.flint.llm.HistoryCompactor.fit(hist, 1, 14000);
                     st.saveHistory(st.currentId(), hist);
                     toast(rep.changed
-                            ? "已压缩：" + rep.tokensBefore + " → " + rep.tokensAfter + " token"
-                            : "当前不需要压缩");
+                            ? Tr.s("已压缩：") + rep.tokensBefore + " → " + rep.tokensAfter + " token"
+                            : Tr.s("当前不需要压缩"));
                 } catch (Throwable t) {
-                    toast("压缩失败：" + t.getMessage());
+                    toast(Tr.s("压缩失败：") + t.getMessage());
                 }
             }
         }));
@@ -2265,36 +2267,36 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
     private void pagePlugins(LinearLayout body) {
         // ---- 插件 ----
-        body.addView(sectionLabel("插件"));
+        body.addView(sectionLabel(Tr.s("插件")));
         LinearLayout pluginCard = card();
-        pluginCard.addView(hintRow("把 plugin.json 放进下面这个目录，工具就会出现在对话里。"
-                + "一个插件一个文件夹，或者直接放单个 .json 文件都可以。"));
+        pluginCard.addView(hintRow(Tr.s("把 plugin.json 放进下面这个目录，工具就会出现在对话里。")
+                + Tr.s("一个插件一个文件夹，或者直接放单个 .json 文件都可以。")));
         pluginCard.addView(divider());
-        pluginCard.addView(actionRow("插件目录 · 点击复制路径", new View.OnClickListener() {
+        pluginCard.addView(actionRow(Tr.s("插件目录 · 点击复制路径"), new View.OnClickListener() {
             public void onClick(View v) {
                 String p = pluginMgr().store().primaryPath();
                 android.content.ClipboardManager cm =
                         (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 cm.setPrimaryClip(android.content.ClipData.newPlainText("path", p));
-                toast("已复制：" + p);
+                toast(Tr.s("已复制：") + p);
             }
         }));
         pluginCard.addView(divider());
-        pluginCard.addView(actionRow("重新扫描插件", new View.OnClickListener() {
+        pluginCard.addView(actionRow(Tr.s("重新扫描插件"), new View.OnClickListener() {
             public void onClick(View v) { rescanPlugins(); }
         }));
         pluginCard.addView(divider());
-        pluginCard.addView(actionRow("打开插件市场", new View.OnClickListener() {
+        pluginCard.addView(actionRow(Tr.s("打开插件市场"), new View.OnClickListener() {
             public void onClick(View v) {
                 try {
                     startActivity(new Intent(SettingsActivity.this, MarketActivity.class));
                 } catch (Exception e) {
-                    toast("无法打开插件市场");
+                    toast(Tr.s("无法打开插件市场"));
                 }
             }
         }));
         pluginCard.addView(divider());
-        pluginCard.addView(actionRow("查看插件格式示例", new View.OnClickListener() {
+        pluginCard.addView(actionRow(Tr.s("查看插件格式示例"), new View.OnClickListener() {
             public void onClick(View v) { showPluginSample(); }
         }));
         pluginHost = new LinearLayout(this);
@@ -2309,11 +2311,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
     private void pageAppearance(LinearLayout body) {
         // ---- 外观 ----
-        body.addView(sectionLabel("外观"));
+        body.addView(sectionLabel(Tr.s("外观")));
         LinearLayout uiCard = card();
-        uiCard.addView(segmentRow("主题",
+        uiCard.addView(segmentRow(Tr.s("主题"),
                 new HintFn() {
-                    public String get() { return "跟随系统时随系统深色模式自动切换"; }
+                    public String get() { return Tr.s("跟随系统时随系统深色模式自动切换"); }
                 },
                 new ValueIO() {
                     public String get() { return Theme.mode(SettingsActivity.this); }
@@ -2327,20 +2329,20 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                 },
                 new String[]{Theme.MODE_SYSTEM, Theme.MODE_LIGHT, Theme.MODE_DARK},
-                new String[]{"跟随系统", "浅色", "深色"}, null));
+                new String[]{Tr.s("跟随系统"), Tr.s("浅色"), Tr.s("深色")}, null));
 
         // 字体大小：独立页面（实时预览 + 拖动滑块）
         uiCard.addView(divider());
-        uiCard.addView(actionRow("字体大小", new View.OnClickListener() {
+        uiCard.addView(actionRow(Tr.s("字体大小"), new View.OnClickListener() {
             public void onClick(View v) { gotoPage(23); }
         }));
 
         // Android 12+ 才有效：从系统壁纸取色
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             uiCard.addView(divider());
-            uiCard.addView(segmentRow("动态取色",
+            uiCard.addView(segmentRow(Tr.s("动态取色"),
                     new HintFn() {
-                        public String get() { return "跟随系统壁纸的强调色（Android 12+）"; }
+                        public String get() { return Tr.s("跟随系统壁纸的强调色（Android 12+）"); }
                     },
                     new ValueIO() {
                         public String get() {
@@ -2357,7 +2359,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         }
                     },
                     new String[]{"on", "off"},
-                    new String[]{"开启", "关闭"}, null));
+                    new String[]{Tr.s("开启"), Tr.s("关闭")}, null));
         }
         body.addView(uiCard);
     }
@@ -2365,18 +2367,18 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     private void checkUpdate() {
         if (checking) return;
         checking = true;
-        setUpdateStatus("正在检查…");
+        setUpdateStatus(Tr.s("正在检查…"));
         Updater.checkAsync(this, new Updater.Callback() {
             public void onResult(Updater.Release r, String error) {
                 checking = false;
-                setUpdateStatus(error != null ? ("检查失败：" + error)
-                        : (r == null ? "已是最新版本" : "有新版本：" + r.version));
+                setUpdateStatus(error != null ? (Tr.s("检查失败：") + error)
+                        : (r == null ? Tr.s("已是最新版本") : Tr.s("有新版本：") + r.version));
                 if (error != null) {
                     toast(error);
                 } else if (r != null) {
                     showUpdate(r);
                 } else {
-                    toast("已是最新版本");
+                    toast(Tr.s("已是最新版本"));
                 }
             }
         });
@@ -2392,7 +2394,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
         } catch (Exception e) {
-            toast("没有可用的浏览器");
+            toast(Tr.s("没有可用的浏览器"));
         }
     }
 
@@ -2401,7 +2403,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     /** 显示运行日志：最近 300 行，可复制、可清空。 */
     private void showRunLog() {
         String log = com.copfire.flint.kernel.AppLog.tail(this, 300);
-        if (log.trim().length() == 0) log = "（暂无运行日志）";
+        if (log.trim().length() == 0) log = Tr.s("（暂无运行日志）");
         android.widget.TextView tv = new android.widget.TextView(this);
         tv.setText(log);
         tv.setTextSize(11);
@@ -2413,15 +2415,15 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         sv.addView(tv);
 
         new AppDialog.Builder(this)
-                .setTitle("运行日志")
+                .setTitle(Tr.s("运行日志"))
                 .setView(sv)
-                .setPositiveButton("清空", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("清空"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         com.copfire.flint.kernel.AppLog.clear(SettingsActivity.this);
-                        toast("已清空运行日志");
+                        toast(Tr.s("已清空运行日志"));
                     }
                 })
-                .setNegativeButton("关闭", null)
+                .setNegativeButton(Tr.s("关闭"), null)
                 .show();
     }
 
@@ -2442,32 +2444,32 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_LOG_EXPORT);
         } catch (Throwable t) {
-            toast("没有可用的文件保存位置");
+            toast(Tr.s("没有可用的文件保存位置"));
         }
     }
 
     /** 运行日志（独立页面）。 */
     private void pageRunLog(LinearLayout body) {
         String log = com.copfire.flint.kernel.AppLog.read(this);
-        body.addView(sectionLabel("运行日志"));
+        body.addView(sectionLabel(Tr.s("运行日志")));
         LinearLayout card = card();
-        card.addView(actionRow("导出日志", new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("导出日志"), new View.OnClickListener() {
             public void onClick(View v) {
                 exportLog(com.copfire.flint.kernel.AppLog.read(SettingsActivity.this), "dshandroid-run-log");
             }
         }));
         card.addView(divider());
-        card.addView(actionRow("清空日志", Theme.danger(), new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("清空日志"), Theme.danger(), new View.OnClickListener() {
             public void onClick(View v) {
                 com.copfire.flint.kernel.AppLog.clear(SettingsActivity.this);
-                toast("已清空运行日志");
+                toast(Tr.s("已清空运行日志"));
                 fillBody();
             }
         }));
         body.addView(card);
 
         TextView tv = new TextView(this);
-        tv.setText(log.trim().length() == 0 ? "（暂无运行日志）" : log);
+        tv.setText(log.trim().length() == 0 ? Tr.s("（暂无运行日志）") : log);
         tv.setTextSize(11);
         tv.setTextColor(Theme.text2());
         tv.setTextIsSelectable(true);
@@ -2483,9 +2485,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             if (sb.length() > 0) sb.append('\n');
             sb.append(logs.get(i));
         }
-        body.addView(sectionLabel("QQ 连接日志"));
+        body.addView(sectionLabel(Tr.s("QQ 连接日志")));
         LinearLayout card = card();
-        card.addView(actionRow("导出日志", new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("导出日志"), new View.OnClickListener() {
             public void onClick(View v) {
                 StringBuilder b = new StringBuilder();
                 java.util.List<String> l = com.copfire.flint.kernel.QqConfig.logs(SettingsActivity.this);
@@ -2497,17 +2499,17 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             }
         }));
         card.addView(divider());
-        card.addView(actionRow("清空日志", Theme.danger(), new View.OnClickListener() {
+        card.addView(actionRow(Tr.s("清空日志"), Theme.danger(), new View.OnClickListener() {
             public void onClick(View v) {
                 com.copfire.flint.kernel.QqConfig.clearLogs(SettingsActivity.this);
-                toast("已清空 QQ 连接日志");
+                toast(Tr.s("已清空 QQ 连接日志"));
                 fillBody();
             }
         }));
         body.addView(card);
 
         TextView tv = new TextView(this);
-        tv.setText(sb.length() == 0 ? "（暂无连接日志）" : sb.toString());
+        tv.setText(sb.length() == 0 ? Tr.s("（暂无连接日志）") : sb.toString());
         tv.setTextSize(11);
         tv.setTextColor(Theme.text2());
         tv.setTextIsSelectable(true);
@@ -2521,7 +2523,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 String err = null;
                 try {
                     java.io.OutputStream os = getContentResolver().openOutputStream(uri);
-                    if (os == null) throw new Exception("无法写入");
+                    if (os == null) throw new Exception(Tr.s("无法写入"));
                     os.write(pendingLogText.getBytes("UTF-8"));
                     os.flush();
                     os.close();
@@ -2529,7 +2531,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 final String e2 = err;
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        toast(e2 != null ? "导出失败：" + e2 : "已导出日志");
+                        toast(e2 != null ? Tr.s("导出失败：") + e2 : Tr.s("已导出日志"));
                     }
                 });
             }
@@ -2541,25 +2543,25 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     /** id, 名称, 说明, 默认地址, 自动追加 /v1, 图标色, 图标字符, 短名 */
     private static final String[][] AI_PROVIDERS = {
             {"deepseek", "DeepSeek",
-                    "DeepSeek 官方 API（deepseek-chat / deepseek-flash）",
+                    Tr.s("DeepSeek 官方 API（deepseek-chat / deepseek-flash）"),
                     "https://api.deepseek.com", "1", "#4D6BFE", "D", "DeepSeek"},
             {"openai", "OpenAI / Compatible API",
-                    "支持 Codex、DeepSeek、Moonshot、Groq 等兼容厂商",
+                    Tr.s("支持 Codex、DeepSeek、Moonshot、Groq 等兼容厂商"),
                     "https://api.openai.com", "1", "#0EA5E9", "O", "OpenAI"},
             {"anthropic", "Anthropic / Compatible API",
-                    "支持 Claude 及兼容 Anthropic 协议的服务商",
+                    Tr.s("支持 Claude 及兼容 Anthropic 协议的服务商"),
                     "https://api.anthropic.com", "1", "#D97757", "A", "Anthropic"},
             {"gemini", "Google Gemini",
-                    "支持 Gemini 系列及 Google AI Studio",
+                    Tr.s("支持 Gemini 系列及 Google AI Studio"),
                     "https://generativelanguage.googleapis.com/v1beta/openai", "0", "#4E8DF5", "G", "Gemini"},
             {"xai", "xAI (Grok)",
-                    "支持 Grok 系列模型",
+                    Tr.s("支持 Grok 系列模型"),
                     "https://api.x.ai", "1", "#111827", "x", "Grok"},
             {"kimi", "Kimi（Moonshot）",
-                    "支持 Kimi K2 等 moonshot 系列模型",
+                    Tr.s("支持 Kimi K2 等 moonshot 系列模型"),
                     "https://api.moonshot.cn", "1", "#5B5BD6", "K", "Kimi"},
             {"openrouter", "OpenRouter",
-                    "聚合 GPT、Claude、Gemini、Llama 等主流模型",
+                    Tr.s("聚合 GPT、Claude、Gemini、Llama 等主流模型"),
                     "https://openrouter.ai/api", "1", "#22C55E", "R", "OpenRouter"},
     };
 
@@ -2645,7 +2647,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
     /** 第 20 页：添加 AI 服务商（选服务商）。 */
     private void pageAddProvider(LinearLayout body) {
-        body.addView(sectionLabel("选择 AI 服务商"));
+        body.addView(sectionLabel(Tr.s("选择 AI 服务商")));
         LinearLayout c = card();
         for (int i = 0; i < AI_PROVIDERS.length; i++) {
             final String[] p = AI_PROVIDERS[i];
@@ -2662,14 +2664,14 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             if (i < AI_PROVIDERS.length - 1) c.addView(divider());
         }
         body.addView(c);
-        body.addView(hintRow("你可以添加同一服务商的多个实例（例如工作和个人账户）。"
-                + "OpenAI 和 Anthropic 也支持兼容的第三方端点——选择匹配的协议后再设置自定义 API Base URL。"));
+        body.addView(hintRow(Tr.s("你可以添加同一服务商的多个实例（例如工作和个人账户）。")
+                + Tr.s("OpenAI 和 Anthropic 也支持兼容的第三方端点——选择匹配的协议后再设置自定义 API Base URL。")));
 
         LinearLayout c2 = card();
-        c2.addView(providerRow("新增配置", "手动填写名称、地址与 API Key，设置与其他服务商相同",
+        c2.addView(providerRow(Tr.s("新增配置"), Tr.s("手动填写名称、地址与 API Key，设置与其他服务商相同"),
                 "＋", "#64748B", new View.OnClickListener() {
                     public void onClick(View v) {
-                        addProvShort = "自定义";
+                        addProvShort = Tr.s("自定义");
                         addProvHost = "";
                         addProvAutoV1 = true;
                         addProvFormat = "chat";
@@ -2682,39 +2684,39 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
     /** 第 21 页：选择身份验证方式（API Key / OAuth）。 */
     private void pageAuthMethod(LinearLayout body) {
-        body.addView(sectionLabel("选择身份验证方式"));
+        body.addView(sectionLabel(Tr.s("选择身份验证方式")));
         LinearLayout c = card();
         c.addView(providerRow("API Key",
-                "支持 OpenAI 官方 API 与兼容的第三方端点",
+                Tr.s("支持 OpenAI 官方 API 与兼容的第三方端点"),
                 "⚿", "#64748B", new View.OnClickListener() {
                     public void onClick(View v) { gotoPage(22); }
                 }));
         c.addView(divider());
-        c.addView(providerRow("OAuth", "使用 " + addProvShort + " 账号登录",
+        c.addView(providerRow("OAuth", Tr.s("使用 ") + addProvShort + Tr.s(" 账号登录"),
                 "◉", "#64748B", new View.OnClickListener() {
                     public void onClick(View v) {
-                        toast("OAuth 登录暂未接入，请先用 API Key");
+                        toast(Tr.s("OAuth 登录暂未接入，请先用 API Key"));
                     }
                 }));
         body.addView(c);
-        body.addView(hintRow("选择与你账户匹配的身份验证方式。OAuth 通过服务商的网页流程登录；"
-                + "API Key 使用账户面板里的密钥。"));
+        body.addView(hintRow(Tr.s("选择与你账户匹配的身份验证方式。OAuth 通过服务商的网页流程登录；")
+                + Tr.s("API Key 使用账户面板里的密钥。")));
     }
 
     /** 第 22 页：配置服务商（标识 / 凭证 / 端点 / API FORMAT）。 */
     private void pageProviderConfig(LinearLayout body) {
         // ---- 标识 ----
-        body.addView(sectionLabel("标识"));
+        body.addView(sectionLabel(Tr.s("标识")));
         LinearLayout c1 = card();
-        c1.addView(fieldLabel("标签"));
-        final EditText etTag = fieldInput(addProvShort, false, "例如 OpenAI");
+        c1.addView(fieldLabel(Tr.s("标签")));
+        final EditText etTag = fieldInput(addProvShort, false, Tr.s("例如 OpenAI"));
         c1.addView(etTag);
         c1.addView(divider());
-        c1.addView(hintRow("标签会显示在服务商列表和模型选择器里。"));
+        c1.addView(hintRow(Tr.s("标签会显示在服务商列表和模型选择器里。")));
         body.addView(c1);
 
         // ---- 凭证 ----
-        body.addView(sectionLabel("凭证"));
+        body.addView(sectionLabel(Tr.s("凭证")));
         LinearLayout c2 = card();
         c2.addView(fieldLabel("API Key"));
         LinearLayout keyRow = new LinearLayout(this);
@@ -2756,13 +2758,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         keyRow.addView(eye, new LinearLayout.LayoutParams(dp(34), dp(34)));
         c2.addView(keyRow);
         c2.addView(divider());
-        c2.addView(hintRow("密钥只保存在本机的配置档案里。"));
+        c2.addView(hintRow(Tr.s("密钥只保存在本机的配置档案里。")));
         body.addView(c2);
 
         // ---- 端点 ----
-        body.addView(sectionLabel("端点"));
+        body.addView(sectionLabel(Tr.s("端点")));
         LinearLayout c3 = card();
-        c3.addView(fieldLabel("自定义 API 地址（可选）"));
+        c3.addView(fieldLabel(Tr.s("自定义 API 地址（可选）")));
         final EditText etHost = fieldInput(addProvHost, false, "https://api.example.com");
         c3.addView(etHost);
         c3.addView(divider());
@@ -2774,12 +2776,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         LinearLayout v1col = new LinearLayout(this);
         v1col.setOrientation(LinearLayout.VERTICAL);
         TextView v1t = new TextView(this);
-        v1t.setText("自动追加 \"/v1\"");
+        v1t.setText(Tr.s("自动追加 \"/v1\""));
         v1t.setTextSize(15);
         v1t.setTextColor(Theme.text());
         v1col.addView(v1t);
         TextView v1s = new TextView(this);
-        v1s.setText("\"/v1\" 会自动追加 —— 只填主机部分即可。");
+        v1s.setText(Tr.s("\"/v1\" 会自动追加 —— 只填主机部分即可。"));
         v1s.setTextSize(12);
         v1s.setTextColor(Theme.caption());
         v1s.setPadding(0, dp(3), 0, 0);
@@ -2792,13 +2794,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         v1row.addView(v1sw);
         c3.addView(v1row);
         c3.addView(divider());
-        c3.addView(hintRow("留空使用默认端点。\"/v1\" 会自动追加 —— 只填主机部分。"));
+        c3.addView(hintRow(Tr.s("留空使用默认端点。\"/v1\" 会自动追加 —— 只填主机部分。")));
         body.addView(c3);
 
         // ---- API FORMAT ----
         body.addView(sectionLabel("API FORMAT"));
         LinearLayout c4 = card();
-        c4.addView(fieldLabel("接口格式"));
+        c4.addView(fieldLabel(Tr.s("接口格式")));
         LinearLayout seg = new LinearLayout(this);
         seg.setOrientation(LinearLayout.HORIZONTAL);
         seg.setPadding(dp(14), dp(6), dp(14), dp(10));
@@ -2832,13 +2834,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         c4.addView(seg);
         c4.addView(divider());
         c4.addView(hintRow(isResp
-                ? "POST /responses 格式：input / instructions / 流式事件按 OpenAI Responses API 解析。"
-                : "标准的 /v1/chat/completions 格式，兼容大多数 OpenAI 兼容服务。"));
+                ? Tr.s("POST /responses 格式：input / instructions / 流式事件按 OpenAI Responses API 解析。")
+                : Tr.s("标准的 /v1/chat/completions 格式，兼容大多数 OpenAI 兼容服务。")));
         body.addView(c4);
 
         // ---- 添加按钮 ----
         TextView add = new TextView(this);
-        add.setText(editIdx >= 0 ? "保存修改" : "添加 AI 服务商");
+        add.setText(editIdx >= 0 ? Tr.s("保存修改") : Tr.s("添加 AI 服务商"));
         add.setTextSize(15);
         add.setGravity(Gravity.CENTER);
         add.setPadding(dp(16), dp(15), dp(16), dp(15));
@@ -2857,12 +2859,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 while (host.endsWith("/")) host = host.substring(0, host.length() - 1);
                 if (v1sw.isChecked() && !host.endsWith("/v1")) host = host + "/v1";
                 String key = etKey.getText().toString().trim();
-                if (key.length() == 0) { toast("请先填写 API Key"); return; }
+                if (key.length() == 0) { toast(Tr.s("请先填写 API Key")); return; }
 
                 com.copfire.flint.kernel.SessionStore store =
                         new com.copfire.flint.kernel.SessionStore(SettingsActivity.this);
                 com.copfire.flint.kernel.Profiles profiles = store.profiles();
-                if (profiles.nameTaken(tag, editIdx)) { toast("已有同名配置"); return; }
+                if (profiles.nameTaken(tag, editIdx)) { toast(Tr.s("已有同名配置")); return; }
                 if (editIdx >= 0) {
                     com.copfire.flint.kernel.Profiles.Profile old = profiles.get(editIdx);
                     com.copfire.flint.kernel.Profiles.Profile np =
@@ -2872,8 +2874,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     profiles.update(editIdx, np);
                     store.saveProfiles(profiles);
                     com.copfire.flint.kernel.AppLog.i(SettingsActivity.this, "配置",
-                            "修改配置：" + tag + " → " + host + " · " + np.format);
-                    toast("已保存：" + tag);
+                            Tr.s("修改配置：") + tag + " → " + host + " · " + np.format);
+                    toast(Tr.s("已保存：") + tag);
                 } else {
                     com.copfire.flint.kernel.Profiles.Profile np =
                             new com.copfire.flint.kernel.Profiles.Profile(tag, host, key, "", "medium");
@@ -2881,8 +2883,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     profiles.add(np);
                     store.saveProfiles(profiles);
                     com.copfire.flint.kernel.AppLog.i(SettingsActivity.this, "配置",
-                            "添加 AI 服务商：" + tag + " → " + host + " · " + np.format);
-                    toast("已添加服务商：" + tag);
+                            Tr.s("添加 AI 服务商：") + tag + " → " + host + " · " + np.format);
+                    toast(Tr.s("已添加服务商：") + tag);
                 }
                 editIdx = -1;
                 gotoPageReset(1);
@@ -2905,7 +2907,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         bubbleRow.setOrientation(LinearLayout.HORIZONTAL);
         bubbleRow.setGravity(Gravity.END);
         final TextView bubble = new TextView(this);
-        bubble.setText("预览文字大小");
+        bubble.setText(Tr.s("预览文字大小"));
         bubble.setTextColor(Theme.text());
         bubble.setBackground(Theme.round(Theme.surface2(), 18f, this));
         bubble.setPadding(dp(16), dp(12), dp(16), dp(12));
@@ -2913,13 +2915,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         pv.addView(bubbleRow);
 
         final TextView p1 = new TextView(this);
-        p1.setText("你可以拖动滑块来调整字体大小。");
+        p1.setText(Tr.s("你可以拖动滑块来调整字体大小。"));
         p1.setTextColor(Theme.text());
         p1.setPadding(0, dp(20), 0, 0);
         pv.addView(p1);
 
         final TextView p2 = new TextView(this);
-        p2.setText("如果在使用过程中存在问题或建议，可到 Copfire工作室 的 GitHub 项目页反馈。");
+        p2.setText(Tr.s("如果在使用过程中存在问题或建议，可到 Copfire工作室 的 GitHub 项目页反馈。"));
         p2.setTextColor(Theme.text());
         p2.setPadding(0, dp(14), 0, 0);
         pv.addView(p2);
@@ -2933,7 +2935,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         sysRow.setGravity(Gravity.CENTER_VERTICAL);
         sysRow.setPadding(dp(16), dp(13), dp(14), dp(13));
         TextView sysT = new TextView(this);
-        sysT.setText("跟随系统");
+        sysT.setText(Tr.s("跟随系统"));
         sysT.setTextSize(15);
         sysT.setTextColor(Theme.text());
         sysRow.addView(sysT, new LinearLayout.LayoutParams(0,
@@ -3062,19 +3064,19 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         addBanner(body, "about_flint.jpg");
 
         // ---- 版本 ----
-        body.addView(sectionLabel("版本"));
+        body.addView(sectionLabel(Tr.s("版本")));
         LinearLayout verCard = card();
-        verCard.addView(row("当前版本", null, new Fmt() {
+        verCard.addView(row(Tr.s("当前版本"), null, new Fmt() {
             public String get() { return C.VERSION; }
         }, null, false));
         verCard.addView(divider());
-        verCard.addView(actionRow("运行日志", new View.OnClickListener() {
+        verCard.addView(actionRow(Tr.s("运行日志"), new View.OnClickListener() {
             public void onClick(View v) { gotoPage(18); }
         }));
         body.addView(verCard);
 
         // ---- 更新 ----
-        body.addView(sectionLabel("更新"));
+        body.addView(sectionLabel(Tr.s("更新")));
         LinearLayout upCard = card();
         updateStatusView = new TextView(this);
         updateStatusView.setTextSize(13);
@@ -3083,18 +3085,18 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         updateStatusView.setText(Updater.lastCheckedText(this));
         upCard.addView(updateStatusView);
         upCard.addView(divider());
-        upCard.addView(actionRow("检查更新", new View.OnClickListener() {
+        upCard.addView(actionRow(Tr.s("检查更新"), new View.OnClickListener() {
             public void onClick(View v) { checkUpdate(); }
         }));
         upCard.addView(divider());
-        upCard.addView(switchRow("自动检查更新", "每次打开应用时查一次，每天最多一次",
+        upCard.addView(switchRow(Tr.s("自动检查更新"), Tr.s("每次打开应用时查一次，每天最多一次"),
                 Updater.autoEnabled(this), new CompoundCallback() {
                     public void onChanged(boolean checked) {
                         Updater.setAutoEnabled(SettingsActivity.this, checked);
                     }
                 }));
         upCard.addView(divider());
-        upCard.addView(switchRow("接收 Beta 版本", "开启后，测试版本也会提示更新",
+        upCard.addView(switchRow(Tr.s("接收 Beta 版本"), Tr.s("开启后，测试版本也会提示更新"),
                 Updater.betaEnabled(this), new CompoundCallback() {
                     public void onChanged(boolean checked) {
                         Updater.setBetaEnabled(SettingsActivity.this, checked);
@@ -3103,32 +3105,32 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(upCard);
 
         // ---- 开源 ----
-        body.addView(sectionLabel("开源"));
+        body.addView(sectionLabel(Tr.s("开源")));
         LinearLayout osCard = card();
-        osCard.addView(hintRow("本项目以 MIT 协议开源，构建脚本随源码一起提供，可以自己跑一遍再签名。"));
+        osCard.addView(hintRow(Tr.s("本项目以 MIT 协议开源，构建脚本随源码一起提供，可以自己跑一遍再签名。")));
         osCard.addView(divider());
-        osCard.addView(actionRow("源码仓库", new View.OnClickListener() {
+        osCard.addView(actionRow(Tr.s("源码仓库"), new View.OnClickListener() {
             public void onClick(View v) { open(com.copfire.flint.kernel.About.REPO); }
         }));
         osCard.addView(divider());
-        osCard.addView(actionRow("开源许可", new View.OnClickListener() {
+        osCard.addView(actionRow(Tr.s("开源许可"), new View.OnClickListener() {
             public void onClick(View v) { gotoPage(6); }
         }));
         body.addView(osCard);
 
         // ---- 开发者团队 ----
-        body.addView(sectionLabel("开发者团队"));
+        body.addView(sectionLabel(Tr.s("开发者团队")));
         addBanner(body, "about_team.jpg");
         LinearLayout auCard = card();
-        auCard.addView(hintRow("Copfire工作室"));
+        auCard.addView(hintRow(Tr.s("Copfire工作室")));
         auCard.addView(divider());
-        auCard.addView(hintRow("问题反馈与建议请走仓库 issue，能最快被看到。"));
+        auCard.addView(hintRow(Tr.s("问题反馈与建议请走仓库 issue，能最快被看到。")));
         auCard.addView(divider());
         auCard.addView(actionRow("GitHub", new View.OnClickListener() {
             public void onClick(View v) { open(com.copfire.flint.kernel.About.GITHUB); }
         }));
         auCard.addView(divider());
-        auCard.addView(actionRow("提交 issue", new View.OnClickListener() {
+        auCard.addView(actionRow(Tr.s("提交 issue"), new View.OnClickListener() {
             public void onClick(View v) { open(com.copfire.flint.kernel.About.ISSUES); }
         }));
         body.addView(auCard);
@@ -3186,16 +3188,16 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(packs);
 
         LinearLayout acts = card();
-        acts.addView(actionRow("更新已下载的语言包", new View.OnClickListener() {
+        acts.addView(actionRow(Tr.s("更新已下载的语言包"), new View.OnClickListener() {
             public void onClick(View v) {
-                Snack.show(SettingsActivity.this, "正在更新语言包…");
+                Snack.show(SettingsActivity.this, Tr.s("正在更新语言包…"));
                 new Thread(new Runnable() {
                     public void run() {
                         final int failed = com.copfire.flint.kernel.LangPack.updateInstalled(SettingsActivity.this);
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 Snack.show(SettingsActivity.this,
-                                        failed == 0 ? "语言包已是最新" : ("有 " + failed + " 个更新失败"));
+                                        failed == 0 ? Tr.s("语言包已是最新") : (Tr.s("有 ") + failed + Tr.s(" 个更新失败")));
                                 fillBody();
                             }
                         });
@@ -3287,18 +3289,18 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         java.util.List<com.copfire.flint.kernel.Vault.Item> items =
                 com.copfire.flint.kernel.Vault.list(this);
 
-        body.addView(sectionLabel("记忆库"));
-        body.addView(hintRow("这里的值加密保存在本机，AI 只能把值直接填进屏幕输入框，"
-                + "不会读到内容，也不会出现在聊天记录里。"));
+        body.addView(sectionLabel(Tr.s("记忆库")));
+        body.addView(hintRow(Tr.s("这里的值加密保存在本机，AI 只能把值直接填进屏幕输入框，")
+                + Tr.s("不会读到内容，也不会出现在聊天记录里。")));
 
         LinearLayout c = card();
-        c.addView(actionRow("新增条目", new View.OnClickListener() {
+        c.addView(actionRow(Tr.s("新增条目"), new View.OnClickListener() {
             public void onClick(View v) { editVault(null); }
         }));
         body.addView(c);
 
         if (items.isEmpty()) {
-            body.addView(hintRow("还没有条目。可以把常用网站的账号密码放进来。"));
+            body.addView(hintRow(Tr.s("还没有条目。可以把常用网站的账号密码放进来。")));
             return;
         }
 
@@ -3317,7 +3319,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             row.addView(name);
 
             TextView note = new TextView(this);
-            note.setText(it.note == null || it.note.length() == 0 ? "（无说明）" : it.note);
+            note.setText(it.note == null || it.note.length() == 0 ? Tr.s("（无说明）") : it.note);
             note.setTextSize(12);
             note.setTextColor(Theme.caption());
             note.setPadding(0, dp(3), 0, 0);
@@ -3343,28 +3345,28 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
 
-        final EditText etName = fieldInput(existing == null ? "" : existing.name, false, "名称，例如 GitHub");
-        final EditText etNote = fieldInput(existing == null ? "" : existing.note, false, "用途，例如 登录网页版");
-        final EditText etValue = fieldInput("", true, existing == null ? "密码或密钥" : "留空表示不修改");
+        final EditText etName = fieldInput(existing == null ? "" : existing.name, false, Tr.s("名称，例如 GitHub"));
+        final EditText etNote = fieldInput(existing == null ? "" : existing.note, false, Tr.s("用途，例如 登录网页版"));
+        final EditText etValue = fieldInput("", true, existing == null ? Tr.s("密码或密钥") : Tr.s("留空表示不修改"));
 
-        box.addView(fieldLabel("名称"));
+        box.addView(fieldLabel(Tr.s("名称")));
         box.addView(etName);
-        box.addView(fieldLabel("用途"));
+        box.addView(fieldLabel(Tr.s("用途")));
         box.addView(etNote);
-        box.addView(fieldLabel("内容（加密保存）"));
+        box.addView(fieldLabel(Tr.s("内容（加密保存）")));
         box.addView(etValue);
 
         new AppDialog.Builder(this)
-                .setTitle(existing == null ? "新增条目" : "编辑条目")
+                .setTitle(existing == null ? Tr.s("新增条目") : Tr.s("编辑条目"))
                 .setView(box)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String name = etName.getText().toString().trim();
                         String note = etNote.getText().toString().trim();
                         String value = etValue.getText().toString();
-                        if (name.length() == 0) { Snack.show(SettingsActivity.this, "名称不能为空"); return; }
+                        if (name.length() == 0) { Snack.show(SettingsActivity.this, Tr.s("名称不能为空")); return; }
                         if (existing == null && value.length() == 0) {
-                            Snack.show(SettingsActivity.this, "内容不能为空");
+                            Snack.show(SettingsActivity.this, Tr.s("内容不能为空"));
                             return;
                         }
                         String finalValue = value;
@@ -3377,24 +3379,24 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             com.copfire.flint.kernel.Vault.remove(SettingsActivity.this, existing.name);
                         }
                         fillBody();
-                        Snack.show(SettingsActivity.this, "已保存");
+                        Snack.show(SettingsActivity.this, Tr.s("已保存"));
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
     private void confirmDelete(final com.copfire.flint.kernel.Vault.Item it) {
         new AppDialog.Builder(this)
-                .setTitle("删除条目")
-                .setMessage("确定删除「" + it.name + "」？")
-                .setPositiveButton("删除", new android.content.DialogInterface.OnClickListener() {
+                .setTitle(Tr.s("删除条目"))
+                .setMessage(Tr.s("确定删除「") + it.name + "」？")
+                .setPositiveButton(Tr.s("删除"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         com.copfire.flint.kernel.Vault.remove(SettingsActivity.this, it.name);
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -3404,18 +3406,18 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         java.util.List<com.copfire.flint.kernel.Presets.Item> items =
                 com.copfire.flint.kernel.Presets.all(this);
 
-        body.addView(sectionLabel("提示词预设"));
-        body.addView(hintRow("启用中的条目会拼进系统提示词，模型每轮都能看到。"
-                + "适合写工作环境、项目约定、回答风格这类不用每次重复交代的事。"));
+        body.addView(sectionLabel(Tr.s("提示词预设")));
+        body.addView(hintRow(Tr.s("启用中的条目会拼进系统提示词，模型每轮都能看到。")
+                + Tr.s("适合写工作环境、项目约定、回答风格这类不用每次重复交代的事。")));
 
         LinearLayout c = card();
-        c.addView(actionRow("新增预设", new View.OnClickListener() {
+        c.addView(actionRow(Tr.s("新增预设"), new View.OnClickListener() {
             public void onClick(View v) { editPreset(null); }
         }));
         body.addView(c);
 
         if (items.isEmpty()) {
-            body.addView(hintRow("还没有预设。可以写一条比如「我在做一个 Android 项目，用纯 Java」。")); 
+            body.addView(hintRow(Tr.s("还没有预设。可以写一条比如「我在做一个 Android 项目，用纯 Java」。"))); 
             return;
         }
 
@@ -3432,7 +3434,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             TextView title = new TextView(this);
-            title.setText(it.title.length() == 0 ? "（未命名）" : it.title);
+            title.setText(it.title.length() == 0 ? Tr.s("（未命名）") : it.title);
             title.setTextSize(15);
             title.setTextColor(it.enabled ? Theme.text() : Theme.caption());
             col.addView(title);
@@ -3475,67 +3477,67 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
 
-        final EditText etTitle = fieldInput(existing == null ? "" : existing.title, false, "标题，例如 我的工作环境");
-        final EditText etContent = fieldInput(existing == null ? "" : existing.content, false, "内容");
+        final EditText etTitle = fieldInput(existing == null ? "" : existing.title, false, Tr.s("标题，例如 我的工作环境"));
+        final EditText etContent = fieldInput(existing == null ? "" : existing.content, false, Tr.s("内容"));
         etContent.setSingleLine(false);
         etContent.setMinLines(4);
         etContent.setGravity(Gravity.TOP | Gravity.START);
 
-        box.addView(fieldLabel("标题"));
+        box.addView(fieldLabel(Tr.s("标题")));
         box.addView(etTitle);
-        box.addView(fieldLabel("内容"));
+        box.addView(fieldLabel(Tr.s("内容")));
         box.addView(etContent);
 
         new AppDialog.Builder(this)
-                .setTitle(existing == null ? "新增预设" : "编辑预设")
+                .setTitle(existing == null ? Tr.s("新增预设") : Tr.s("编辑预设"))
                 .setView(box)
-                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String title = etTitle.getText().toString().trim();
                         String content = etContent.getText().toString().trim();
                         if (content.length() == 0) {
-                            Snack.show(SettingsActivity.this, "内容不能为空");
+                            Snack.show(SettingsActivity.this, Tr.s("内容不能为空"));
                             return;
                         }
                         com.copfire.flint.kernel.Presets.put(SettingsActivity.this,
                                 existing == null ? null : existing.id,
                                 title, content, existing == null || existing.enabled);
                         fillBody();
-                        Snack.show(SettingsActivity.this, "已保存");
+                        Snack.show(SettingsActivity.this, Tr.s("已保存"));
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
     private void confirmDeletePreset(final com.copfire.flint.kernel.Presets.Item it) {
         new AppDialog.Builder(this)
-                .setTitle("删除预设")
-                .setMessage("确定删除「" + it.title + "」？")
-                .setPositiveButton("删除", new android.content.DialogInterface.OnClickListener() {
+                .setTitle(Tr.s("删除预设"))
+                .setMessage(Tr.s("确定删除「") + it.title + "」？")
+                .setPositiveButton(Tr.s("删除"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         com.copfire.flint.kernel.Presets.remove(SettingsActivity.this, it.id);
                         fillBody();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
     // ------------------------------------------------------------ 终端
 
     private void pageTerminal(LinearLayout body) {
-        body.addView(sectionLabel("终端"));
-        body.addView(hintRow("在应用内执行系统命令，和 AI 用的 shell.run 是同一套执行器。"
-                + "以本应用身份运行：没有 root 就做不了需要 root 的事，也读不到别的应用私有目录。"));
+        body.addView(sectionLabel(Tr.s("终端")));
+        body.addView(hintRow(Tr.s("在应用内执行系统命令，和 AI 用的 shell.run 是同一套执行器。")
+                + Tr.s("以本应用身份运行：没有 root 就做不了需要 root 的事，也读不到别的应用私有目录。")));
 
         LinearLayout c = card();
-        c.addView(actionRow("打开终端", new View.OnClickListener() {
+        c.addView(actionRow(Tr.s("打开终端"), new View.OnClickListener() {
             public void onClick(View v) {
                 try {
                     startActivity(new Intent(SettingsActivity.this, TerminalActivity.class));
                 } catch (Exception e) {
-                    Snack.show(SettingsActivity.this, "无法打开终端");
+                    Snack.show(SettingsActivity.this, Tr.s("无法打开终端"));
                 }
             }
         }));
@@ -3545,16 +3547,16 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     // ------------------------------------------------------------ 浏览器
 
     private void pageBrowser(LinearLayout body) {
-        body.addView(sectionLabel("内置浏览器"));
-        body.addView(hintRow("AI 访问过的页面会在内置浏览器里渲染，你可以接着看、接着点。"
-                + "浏览器与 AI 共用同一份 Cookie，登录状态一致。"));
+        body.addView(sectionLabel(Tr.s("内置浏览器")));
+        body.addView(hintRow(Tr.s("AI 访问过的页面会在内置浏览器里渲染，你可以接着看、接着点。")
+                + Tr.s("浏览器与 AI 共用同一份 Cookie，登录状态一致。")));
         LinearLayout c = card();
-        c.addView(actionRow("打开浏览器", new View.OnClickListener() {
+        c.addView(actionRow(Tr.s("打开浏览器"), new View.OnClickListener() {
             public void onClick(View v) {
                 try {
                     startActivity(new Intent(SettingsActivity.this, BrowserActivity.class));
                 } catch (Exception e) {
-                    Snack.show(SettingsActivity.this, "无法打开浏览器");
+                    Snack.show(SettingsActivity.this, Tr.s("无法打开浏览器"));
                 }
             }
         }));
@@ -3564,11 +3566,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     // ------------------------------------------------------------ 电脑
 
     private void pageComputer(LinearLayout body) {
-        body.addView(sectionLabel("内置虚拟机"));
-        body.addView(hintRow("把内置浏览器的渲染画面实时显示出来——AI 在看什么，这里就能看到什么。"
-                + "画面来自浏览器自身的绘制结果，不需要录屏权限。"));
+        body.addView(sectionLabel(Tr.s("内置虚拟机")));
+        body.addView(hintRow(Tr.s("把内置浏览器的渲染画面实时显示出来——AI 在看什么，这里就能看到什么。")
+                + Tr.s("画面来自浏览器自身的绘制结果，不需要录屏权限。")));
         LinearLayout c = card();
-        c.addView(actionRow("打开电脑面板", new View.OnClickListener() {
+        c.addView(actionRow(Tr.s("打开电脑面板"), new View.OnClickListener() {
             public void onClick(View v) { ComputerActivity.open(SettingsActivity.this); }
         }));
         body.addView(c);
@@ -3590,39 +3592,39 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         c.addView(t);
         body.addView(c);
 
-        body.addView(sectionLabel("第三方组件"));
+        body.addView(sectionLabel(Tr.s("第三方组件")));
         LinearLayout d = card();
-        d.addView(hintRow("org.json —— JSON 解析，仅用于桌面单元测试"));
+        d.addView(hintRow(Tr.s("org.json —— JSON 解析，仅用于桌面单元测试")));
         d.addView(divider());
-        d.addView(hintRow("Android SDK 与系统 WebView —— 由设备系统提供，随系统许可"));
+        d.addView(hintRow(Tr.s("Android SDK 与系统 WebView —— 由设备系统提供，随系统许可")));
         body.addView(d);
 
-        body.addView(sectionLabel("参考与致谢"));
+        body.addView(sectionLabel(Tr.s("参考与致谢")));
         LinearLayout r = card();
-        r.addView(hintRow("以下项目只参考了设计与算法思路，本仓库不包含它们的源代码。"));
+        r.addView(hintRow(Tr.s("以下项目只参考了设计与算法思路，本仓库不包含它们的源代码。")));
         r.addView(divider());
         TextView a1 = attribution(
                 "DeepSeek Harness（MIT）",
-                "Agent 循环的并发工具调度上限、请求失败重试、上下文溢出后的压缩重试，"
-                        + "按其公开实现（packages/core/agent-loop）的思路用 Java 重写。");
+                Tr.s("Agent 循环的并发工具调度上限、请求失败重试、上下文溢出后的压缩重试，")
+                        + Tr.s("按其公开实现（packages/core/agent-loop）的思路用 Java 重写。"));
         r.addView(a1);
         r.addView(divider());
         TextView a4 = attribution(
                 "Lucide（ISC）",
-                "界面图标的路径取自 Lucide，24×24 网格、2px 圆头描边，绘制时按比例缩放。");
+                Tr.s("界面图标的路径取自 Lucide，24×24 网格、2px 圆头描边，绘制时按比例缩放。"));
         r.addView(a4);
         r.addView(divider());
         TextView a3 = attribution(
                 "OpenMinis（GPL-3.0）",
-                "内置浏览器的动作划分（navigate / click / type / find / get_text / cookies 等）"
-                        + "参考其公开设计，用 Java 对 Android WebView 重新实现；"
-                        + "本项目未复制其源代码。若需直接移植其代码，本项目须整体改为 GPL-3.0。");
+                Tr.s("内置浏览器的动作划分（navigate / click / type / find / get_text / cookies 等）")
+                        + Tr.s("参考其公开设计，用 Java 对 Android WebView 重新实现；")
+                        + Tr.s("本项目未复制其源代码。若需直接移植其代码，本项目须整体改为 GPL-3.0。"));
         r.addView(a3);
         r.addView(divider());
         TextView a2 = attribution(
                 "dsh-effort-switcher",
-                "推理强度滑块的视觉参数（轨道与滑块尺寸、渐变配色、过渡时长）参考该项目；"
-                        + "该项目未附许可证文件。");
+                Tr.s("推理强度滑块的视觉参数（轨道与滑块尺寸、渐变配色、过渡时长）参考该项目；")
+                        + Tr.s("该项目未附许可证文件。"));
         r.addView(a2);
         body.addView(r);
     }
@@ -3687,17 +3689,17 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 5) return Texts.t(this, "about");
         if (page == 6) return Texts.t(this, "license");
         if (page == 7) return Texts.t(this, "language");
-        if (page == 8) return "记忆库";
-        if (page == 9) return "提示词预设";
-        if (page == 10) return "终端";
-        if (page == 11) return "浏览器";
-        if (page == 12) return "内置虚拟机";
-        if (page == 18) return "运行日志";
-        if (page == 19) return "QQ 连接日志";
-        if (page == 20) return "添加 AI 服务商";
-        if (page == 21) return "认证方式";
-        if (page == 22) return editIdx >= 0 ? "编辑配置" : "配置 " + addProvShort;
-        if (page == 23) return "字体大小";
+        if (page == 8) return Tr.s("记忆库");
+        if (page == 9) return Tr.s("提示词预设");
+        if (page == 10) return Tr.s("终端");
+        if (page == 11) return Tr.s("浏览器");
+        if (page == 12) return Tr.s("内置虚拟机");
+        if (page == 18) return Tr.s("运行日志");
+        if (page == 19) return Tr.s("QQ 连接日志");
+        if (page == 20) return Tr.s("添加 AI 服务商");
+        if (page == 21) return Tr.s("认证方式");
+        if (page == 22) return editIdx >= 0 ? Tr.s("编辑配置") : Tr.s("配置 ") + addProvShort;
+        if (page == 23) return Tr.s("字体大小");
         return Texts.t(this, "settings");
     }
 
@@ -3943,9 +3945,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         if (key.length() == 0) {
             // 没有 Key：不给任何模型选项，只提示
-            modelHost.addView(hintRow("填写 API Key 后自动读取该账号可用的模型"));
+            modelHost.addView(hintRow(Tr.s("填写 API Key 后自动读取该账号可用的模型")));
         } else if (fetching) {
-            modelHost.addView(hintRow("正在读取模型列表\u2026"));
+            modelHost.addView(hintRow(Tr.s("正在读取模型列表\u2026")));
         } else if (!models.isEmpty()) {
             // 没选过模型（或旧值失效）就先落到第一个，保证主界面有值可用
             if (currentModel().length() == 0) {
@@ -3954,7 +3956,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             modelHost.addView(modelDropRow(models));
         } else {
             modelHost.addView(hintRow(fetchError == null
-                    ? "尚未读取到模型" : "读取失败：" + fetchError));
+                    ? Tr.s("尚未读取到模型") : Tr.s("读取失败：") + fetchError));
         }
 
         if (animate) {
@@ -3981,7 +3983,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         r.setPadding(dp(16), dp(13), dp(16), dp(13));
 
         TextView t = new TextView(this);
-        t.setText("模型");
+        t.setText(Tr.s("模型"));
         t.setTextSize(15);
         t.setTextColor(Theme.text());
         r.addView(t, new LinearLayout.LayoutParams(0,
@@ -4092,7 +4094,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     private void fetchModels(final boolean byUser) {
         final String key = keyValue();
         if (key.length() == 0) {
-            if (byUser) toast("请先填写 API Key");
+            if (byUser) toast(Tr.s("请先填写 API Key"));
             rebuildModelHost(true);
             return;
         }
@@ -4127,10 +4129,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                                 sp.edit().putString(C.KEY_MODEL, fm.get(0)).apply();
                             }
                             fetchError = null;
-                            if (byUser) toast("读取到 " + fm.size() + " 个模型");
+                            if (byUser) toast(Tr.s("读取到 ") + fm.size() + Tr.s(" 个模型"));
                         } else {
-                            fetchError = fe == null ? "接口没有返回模型" : fe;
-                            if (byUser) toast("读取失败");
+                            fetchError = fe == null ? Tr.s("接口没有返回模型") : fe;
+                            if (byUser) toast(Tr.s("读取失败"));
                         }
                         rebuildModelHost(true);
                         refreshValue("__a11y", false);
@@ -4200,7 +4202,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     }
 
     private void fillScope(LinearLayout shell) {
-        shell.addView(segmentRow("文件作用域",
+        shell.addView(segmentRow(Tr.s("文件作用域"),
                 new HintFn() { public String get() { return scopeHintText(); } },
                 new ValueIO() {
                     public String get() { return sp.getString(C.KEY_FS_SCOPE, C.SCOPE_WORKSPACE); }
@@ -4209,7 +4211,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                 },
                 new String[]{C.SCOPE_WORKSPACE, C.SCOPE_DEVICE},
-                new String[]{"工作区", "全局"},
+                new String[]{Tr.s("工作区"), Tr.s("全局")},
                 new SegmentGuard() {
                     public boolean onPick(String k) {
                         if (C.SCOPE_DEVICE.equals(k) && !hasStorage()) {
@@ -4234,10 +4236,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     private String scopeHintText() {
         if (C.SCOPE_DEVICE.equals(sp.getString(C.KEY_FS_SCOPE, C.SCOPE_WORKSPACE))) {
             return hasStorage()
-                    ? "可读写整个设备：/sdcard、/storage 及系统路径"
-                    : "未获得存储权限，实际仍只能读写工作区";
+                    ? Tr.s("可读写整个设备：/sdcard、/storage 及系统路径")
+                    : Tr.s("未获得存储权限，实际仍只能读写工作区");
         }
-        return "仅限应用私有目录 workspace，越界路径会被直接拒绝";
+        return Tr.s("仅限应用私有目录 workspace，越界路径会被直接拒绝");
     }
 
     private boolean hasStorage() {
@@ -4261,12 +4263,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (ok && pendingDeviceScope) {
             pendingDeviceScope = false;
             sp.edit().putString(C.KEY_FS_SCOPE, C.SCOPE_DEVICE).apply();
-            toast("已切换到全局模式");
+            toast(Tr.s("已切换到全局模式"));
             rebuildScopeRow();
         } else {
             pendingDeviceScope = false;
             sp.edit().putString(C.KEY_FS_SCOPE, C.SCOPE_WORKSPACE).apply();
-            if (!ok) toast("未获得存储权限，已保持工作区模式");
+            if (!ok) toast(Tr.s("未获得存储权限，已保持工作区模式"));
             rebuildScopeRow();
         }
     }
@@ -4361,7 +4363,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         new AppDialog.Builder(this)
                 .setTitle(label)
                 .setView(et)
-                .setPositiveButton("保存", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("保存"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         String v = et.getText().toString().trim();
                         if (v.length() == 0) sp.edit().remove(key).apply();
@@ -4380,7 +4382,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         }
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -4398,7 +4400,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
 
     private static String maskKey(String k) {
-        if (k == null || k.length() == 0) return "未设置";
+        if (k == null || k.length() == 0) return Tr.s("未设置");
         if (k.length() <= 8) return "\u2022\u2022\u2022\u2022";
         return k.substring(0, 4) + "\u2022\u2022\u2022\u2022" + k.substring(k.length() - 4);
     }
@@ -4414,7 +4416,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
         } catch (Exception e) {
-            toast("没有可用的浏览器");
+            toast(Tr.s("没有可用的浏览器"));
         }
     }
 
@@ -4425,13 +4427,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
     /** 在后台线程尝试用 root 开启，回来刷新界面。 */
     private void tryRootEnable() {
-        toast("正在尝试…");
+        toast(Tr.s("正在尝试…"));
         final Context app = getApplicationContext();
         new Thread(new Runnable() {
             public void run() {
                 String err;
                 if (!com.copfire.flint.a11y.A11yAdmin.hasRoot()) {
-                    err = "设备没有 root，这条路走不通。请用系统设置或 ADB 打开。";
+                    err = Tr.s("设备没有 root，这条路走不通。请用系统设置或 ADB 打开。");
                 } else {
                     err = com.copfire.flint.a11y.A11yAdmin.enableWithRoot(app);
                 }
@@ -4440,7 +4442,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     public void run() {
                         refreshValue("__a11y", true);
                         refreshA11yHint();
-                        toast(fe == null ? "已尝试开启，请回到应用看看状态" : fe);
+                        toast(fe == null ? Tr.s("已尝试开启，请回到应用看看状态") : fe);
                     }
                 });
             }
@@ -4472,10 +4474,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         PluginManager.Reload r = pluginMgr().rescan();
         rebuildPlugins(false);
         StringBuilder sb = new StringBuilder();
-        sb.append("已加载 ").append(r.enabledCount).append(" 个插件 · ")
-          .append(r.toolCount).append(" 个工具");
-        if (r.newCount > 0) sb.append("（新发现 ").append(r.newCount).append(" 个）");
-        if (!r.errors.isEmpty()) sb.append(" · ").append(r.errors.size()).append(" 个有问题");
+        sb.append(Tr.s("已加载 ")).append(r.enabledCount).append(Tr.s(" 个插件 · "))
+          .append(r.toolCount).append(Tr.s(" 个工具"));
+        if (r.newCount > 0) sb.append(Tr.s("（新发现 ")).append(r.newCount).append(Tr.s(" 个）"));
+        if (!r.errors.isEmpty()) sb.append(" · ").append(r.errors.size()).append(Tr.s(" 个有问题"));
         toast(sb.toString());
     }
 

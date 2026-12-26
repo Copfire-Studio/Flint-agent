@@ -171,7 +171,7 @@ public final class MainActivity extends Activity {
                 try {
                     boolean ok = com.copfire.flint.tools.ShellEngine.prepareAlpine(MainActivity.this);
                     com.copfire.flint.kernel.AppLog.i(MainActivity.this, "终端",
-                            ok ? "Alpine 沙箱就绪（proot）" : "Alpine 沙箱不可用，退回 busybox 终端");
+                            ok ? Tr.s("Alpine 沙箱就绪（proot）") : Tr.s("Alpine 沙箱不可用，退回 busybox 终端"));
                 } catch (Throwable ignored) {}
             }
         }, "alpine-prep").start();
@@ -202,7 +202,7 @@ public final class MainActivity extends Activity {
                     fadeInContent();
                     resumeWork();
                     com.copfire.flint.kernel.AppLog.i(MainActivity.this, "启动",
-                            "初始化用时 " + (System.currentTimeMillis() - t0) + " ms");
+                            Tr.s("初始化用时 ") + (System.currentTimeMillis() - t0) + " ms");
                 } catch (Throwable t) {
                     showFatal(t);
                 }
@@ -292,7 +292,7 @@ public final class MainActivity extends Activity {
     private void showUpdateNotice(final Updater.Release r) {
         if (isFinishing()) return;
         StringBuilder sb = new StringBuilder();
-        sb.append("当前 ").append(C.VERSION).append(" → ").append(r.version);
+        sb.append(Tr.s("当前 ")).append(C.VERSION).append(" → ").append(r.version);
         String notes = r.notes == null ? "" : r.notes.trim();
         if (notes.length() > 0) {
             String[] lines = notes.split("\n");
@@ -310,7 +310,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
         } catch (Exception e) {
-            addNotice("没有可用的浏览器打开下载页");
+            addNotice(Tr.s("没有可用的浏览器打开下载页"));
         }
     }
 
@@ -351,13 +351,13 @@ public final class MainActivity extends Activity {
     private void startVoiceInput() {
         try {
             if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
-                Snack.show(this, "这台设备没有可用的语音识别服务");
+                Snack.show(this, Tr.s("这台设备没有可用的语音识别服务"));
                 return;
             }
             if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 9002);
-                Snack.show(this, "允许录音后再点一次麦克风");
+                Snack.show(this, Tr.s("允许录音后再点一次麦克风"));
                 return;
             }
             if (recognizer != null) {
@@ -366,14 +366,14 @@ public final class MainActivity extends Activity {
             recognizer = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
             recognizer.setRecognitionListener(new android.speech.RecognitionListener() {
                 public void onReadyForSpeech(android.os.Bundle b) {
-                    Snack.show(MainActivity.this, "请说话…");
+                    Snack.show(MainActivity.this, Tr.s("请说话…"));
                 }
                 public void onBeginningOfSpeech() {}
                 public void onRmsChanged(float v) {}
                 public void onBufferReceived(byte[] b) {}
                 public void onEndOfSpeech() {}
                 public void onError(int code) {
-                    Snack.show(MainActivity.this, "没听清，再试一次");
+                    Snack.show(MainActivity.this, Tr.s("没听清，再试一次"));
                 }
                 public void onResults(android.os.Bundle b) {
                     String text = firstResult(b);
@@ -394,7 +394,7 @@ public final class MainActivity extends Activity {
             i.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
             recognizer.startListening(i);
         } catch (Throwable t) {
-            Snack.show(this, "语音输入不可用");
+            Snack.show(this, Tr.s("语音输入不可用"));
         }
     }
 
@@ -468,14 +468,14 @@ public final class MainActivity extends Activity {
             new AppDialog.Builder(this)
                     .setTitle(com.copfire.flint.kernel.CareCheck.careTitle())
                     .setMessage(com.copfire.flint.kernel.CareCheck.careText())
-                    .setPositiveButton("一小时内不触发报警",
+                    .setPositiveButton(Tr.s("一小时内不触发报警"),
                             new android.content.DialogInterface.OnClickListener() {
                                 public void onClick(android.content.DialogInterface d, int w) {
                                     prefs().edit().putLong("care_muted_until",
                                             System.currentTimeMillis() + 3600L * 1000).apply();
                                 }
                             })
-                    .setNegativeButton("知道了", null)
+                    .setNegativeButton(Tr.s("知道了"), null)
                     .show();
         } catch (Throwable ignored) {}
     }
@@ -511,9 +511,9 @@ public final class MainActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         public void run() {
                             if (err == null) {
-                                Snack.show(MainActivity.this, "无障碍已用 root 自动恢复");
+                                Snack.show(MainActivity.this, Tr.s("无障碍已用 root 自动恢复"));
                             } else {
-                                addIconNotice(IconView.WRENCH, "无障碍没能自动恢复 · 点此手动开启",
+                                addIconNotice(IconView.WRENCH, Tr.s("无障碍没能自动恢复 · 点此手动开启"),
                                         manualA11yFix());
                             }
                         }
@@ -526,8 +526,8 @@ public final class MainActivity extends Activity {
         // 没 root：弹出说明，比聊天里一行小字更容易被看见
         addIconNotice(IconView.WRENCH,
                 state == com.copfire.flint.a11y.A11yState.ON_NOT_CONNECTED
-                        ? "无障碍服务没连上 · 点此重试"
-                        : "无障碍被系统关掉了 · 点此重新开启",
+                        ? Tr.s("无障碍服务没连上 · 点此重试")
+                        : Tr.s("无障碍被系统关掉了 · 点此重新开启"),
                 manualA11yFix());
         scrollBottom();
     }
@@ -544,7 +544,7 @@ public final class MainActivity extends Activity {
         if (p.contains(C.KEY_KEEPALIVE)) return;      // 用户已经表过态
         p.edit().putBoolean(C.KEY_KEEPALIVE, true).apply();
         if (!FloatService.isRunning()) FloatService.start(this, false);
-        Snack.show(this, "已开启后台常驻，用来保住无障碍连接（设置 → 悬浮窗 可关）", 2600);
+        Snack.show(this, Tr.s("已开启后台常驻，用来保住无障碍连接（设置 → 悬浮窗 可关）"), 2600);
     }
 
     private View.OnClickListener manualA11yFix() {
@@ -625,8 +625,8 @@ public final class MainActivity extends Activity {
         if (running) {
             // 正在生成时，返回先停掉生成，而不是把页面退掉
             loop.cancel();
-            AskBridge.cancelPending("用户已停止");
-            Snack.show(this, "已停止生成，再按一次返回");
+            AskBridge.cancelPending(Tr.s("用户已停止"));
+            Snack.show(this, Tr.s("已停止生成，再按一次返回"));
             return;
         }
         super.onBackPressed();
@@ -731,7 +731,7 @@ public final class MainActivity extends Activity {
                 try {
                     ComputerSheet.show(MainActivity.this);
                 } catch (Throwable t) {
-                    Snack.show(MainActivity.this, "无法打开面板");
+                    Snack.show(MainActivity.this, Tr.s("无法打开面板"));
                 }
             }
         });
@@ -785,7 +785,7 @@ public final class MainActivity extends Activity {
         toolRow.addView(cmdBtn, cmdLp2);
 
         input = new EditText(this);
-        input.setHint("给 Flint 发消息");
+        input.setHint(Tr.s("给 Flint 发消息"));
         input.setHintTextColor(Theme.caption());
         input.setTextColor(Theme.text());
         input.setTextSize(15);
@@ -835,8 +835,8 @@ public final class MainActivity extends Activity {
             public boolean onLongClick(View v) {
                 if (!running) return false;
                 loop.cancel();
-                AskBridge.cancelPending("用户已停止");
-                Snack.show(MainActivity.this, "已停止");
+                AskBridge.cancelPending(Tr.s("用户已停止"));
+                Snack.show(MainActivity.this, Tr.s("已停止"));
                 return true;
             }
         });
@@ -984,7 +984,7 @@ public final class MainActivity extends Activity {
         com.copfire.flint.kernel.Profiles.Profile cur = ps.active();
         boolean hasProvider = cur != null && cur.baseUrl != null && cur.baseUrl.trim().length() > 0;
         if (!hasProvider) {
-            modelPill.setText("未添加 API   \u25BE");
+            modelPill.setText(Tr.s("未添加 API   \u25BE"));
             return;
         }
         String lvl = prefs().getString(C.KEY_REASONING, C.LEVEL_BALANCED);
@@ -1040,7 +1040,7 @@ public final class MainActivity extends Activity {
         modelList.setOrientation(LinearLayout.VERTICAL);
 
         if (ps.items().isEmpty()) {
-            TextView empty = popupHint("还没有配置 AI 服务商 · 点此添加");
+            TextView empty = popupHint(Tr.s("还没有配置 AI 服务商 · 点此添加"));
             empty.setTextColor(Theme.link());
             empty.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -1060,7 +1060,7 @@ public final class MainActivity extends Activity {
             final com.copfire.flint.kernel.Profiles.Profile pf = ps.items().get(i);
             final boolean activeProfile = i == activeIdx;
 
-            TextView head = popupLabel(pf.name == null || pf.name.length() == 0 ? "未命名" : pf.name);
+            TextView head = popupLabel(pf.name == null || pf.name.length() == 0 ? Tr.s("未命名") : pf.name);
             if (activeProfile) head.setTextColor(Theme.accent());
             modelList.addView(head);
 
@@ -1069,8 +1069,8 @@ public final class MainActivity extends Activity {
                 missingCache = true;
                 String err = modelsErrorByBase.get(pf.baseUrl == null ? "" : pf.baseUrl);
                 TextView pending = popupHint(err != null
-                        ? ("读取失败：" + err + " · 点此重试")
-                        : (activeProfile ? "读取中…" : "点这里读取该接口的模型"));
+                        ? (Tr.s("读取失败：") + err + Tr.s(" · 点此重试"))
+                        : (activeProfile ? Tr.s("读取中…") : Tr.s("点这里读取该接口的模型")));
                 pending.setTextColor(err != null ? Theme.danger() : Theme.link());
                 pending.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) { fetchModelsFor(idx); }
@@ -1101,7 +1101,7 @@ public final class MainActivity extends Activity {
         modelScroll.addView(modelList);
         box.addView(modelScroll);
 
-        box.addView(popupRow("管理配置…", false, new View.OnClickListener() {
+        box.addView(popupRow(Tr.s("管理配置…"), false, new View.OnClickListener() {
             public void onClick(View v) {
                 if (modelPopup != null) modelPopup.dismiss();
                 android.content.Intent it =
@@ -1155,7 +1155,7 @@ public final class MainActivity extends Activity {
         desc.setTextColor(Theme.text3());
         desc.setPadding(dp(14), dp(2), dp(14), dp(8));
         desc.setText(com.copfire.flint.ui.ReasoningSlider.descOf(curLevel)
-                + "\u3000强度 " + effortLabel(curLevel));
+                + Tr.s("\u3000强度 ") + effortLabel(curLevel));
         box.addView(slider);
         box.addView(desc);
 
@@ -1207,7 +1207,7 @@ public final class MainActivity extends Activity {
                 refreshModelPill();
                 headValue.setText(com.copfire.flint.ui.ReasoningSlider.labelOf(key));
                 desc.setText(com.copfire.flint.ui.ReasoningSlider.descOf(key)
-                        + "\u3000强度 " + effortLabel(key));
+                        + Tr.s("\u3000强度 ") + effortLabel(key));
                 desc.setAlpha(0f);
                 desc.animate().alpha(1f).setDuration(180).start();
             }
@@ -1243,20 +1243,20 @@ public final class MainActivity extends Activity {
             pendingDeviceScope = false;
             if (ok) {
                 prefs().edit().putString(C.KEY_FS_SCOPE, C.SCOPE_DEVICE).apply();
-                Snack.show(this, "已切换到全局作用域");
+                Snack.show(this, Tr.s("已切换到全局作用域"));
             } else {
-                Snack.show(this, "没有存储权限，保持工作区");
+                Snack.show(this, Tr.s("没有存储权限，保持工作区"));
             }
         }
     }
 
     /** 内置指令：不依赖插件，随应用提供。 */
     private static final String[][] BUILTIN_CMDS = {
-            {"/clear", "清空当前会话的所有消息"},
-            {"/compact", "压缩对话历史并生成摘要"},
-            {"/thinking", "切换深度思考（推理等级 off ↔ high）"},
-            {"/memory", "切换提示词预设是否注入"},
-            {"/help", "列出所有可用指令"},
+            {"/clear", Tr.s("清空当前会话的所有消息")},
+            {"/compact", Tr.s("压缩对话历史并生成摘要")},
+            {"/thinking", Tr.s("切换深度思考（推理等级 off ↔ high）")},
+            {"/memory", Tr.s("切换提示词预设是否注入")},
+            {"/help", Tr.s("列出所有可用指令")},
     };
 
     /** 执行内置指令；返回 false 表示不是内置指令。 */
@@ -1277,31 +1277,31 @@ public final class MainActivity extends Activity {
             String arg = sp < 0 ? "" : body.substring(sp + 1).trim();
             String cur = C.normalizeLevel(prefs().getString(C.KEY_REASONING, C.LEVEL_MEDIUM));
             if (arg.length() == 0) {
-                Snack.show(this, "当前 " + cur + "。用法：/thinking 0-5（0 off，5 max）");
+                Snack.show(this, Tr.s("当前 ") + cur + Tr.s("。用法：/thinking 0-5（0 off，5 max）"));
                 return true;
             }
             int level;
             try {
                 level = Integer.parseInt(arg);
             } catch (Exception e) {
-                Snack.show(this, "参数要是 0-5 的数字");
+                Snack.show(this, Tr.s("参数要是 0-5 的数字"));
                 return true;
             }
             if (level < 0 || level > 5) {
-                Snack.show(this, "参数超出范围，只接受 0-5");
+                Snack.show(this, Tr.s("参数超出范围，只接受 0-5"));
                 return true;
             }
             String next = C.LEVELS[level][0];
             prefs().edit().putString(C.KEY_REASONING, next).apply();
             reloadClient();
             refreshModelPill();
-            Snack.show(this, "推理强度：" + next + "（" + C.LEVELS[level][1] + "）");
+            Snack.show(this, Tr.s("推理强度：") + next + "（" + Tr.s(C.LEVELS[level][1]) + "）");
             return true;
         }
         if ("memory".equals(name)) {
             boolean on = prefs().getBoolean("presets_on", true);
             prefs().edit().putBoolean("presets_on", !on).apply();
-            Snack.show(this, on ? "提示词预设：已停用" : "提示词预设：已启用");
+            Snack.show(this, on ? Tr.s("提示词预设：已停用") : Tr.s("提示词预设：已启用"));
             return true;
         }
         if ("help".equals(name)) {
@@ -1316,18 +1316,18 @@ public final class MainActivity extends Activity {
         sessions.saveHistory(id, new JSONArray());
         messages.removeAllViews();
         addWelcome();
-        Snack.show(this, "已清空当前会话");
+        Snack.show(this, Tr.s("已清空当前会话"));
     }
 
     private void doCompact() {
         JSONArray hist = sessions.loadCurrentHistory();
         if (hist.length() == 0) {
-            Snack.show(this, "当前会话还没有内容");
+            Snack.show(this, Tr.s("当前会话还没有内容"));
             return;
         }
         String sessId = sessions.currentId();
         if (com.copfire.flint.kernel.Conversation.forkCount(sessions.loadHistory(sessId)) > 0) {
-            Snack.show(this, "这个会话有分支，暂不压缩：压缩会删掉较早的消息，分支会跟着丢");
+            Snack.show(this, Tr.s("这个会话有分支，暂不压缩：压缩会删掉较早的消息，分支会跟着丢"));
             return;
         }
         HistoryCompactor.Report rep = HistoryCompactor.fit(hist, 24000, 14000);
@@ -1335,9 +1335,9 @@ public final class MainActivity extends Activity {
         closeTextSegment();
         if (rep.changed) {
             addNotice("↻ " + rep.describe());
-            Snack.show(this, "已压缩对话历史");
+            Snack.show(this, Tr.s("已压缩对话历史"));
         } else {
-            Snack.show(this, "历史还没到需要压缩的长度");
+            Snack.show(this, Tr.s("历史还没到需要压缩的长度"));
         }
         scrollBottom();
     }
@@ -1406,11 +1406,11 @@ public final class MainActivity extends Activity {
         cmdStateViews.clear();
         // {图标, 命令, 说明, 是否显示开关状态}
         Object[][] builtin = {
-                {Integer.valueOf(IconView.TRASH), "/clear", "清空当前会话的所有消息", "0"},
-                {Integer.valueOf(IconView.COMPACT), "/compact", "压缩对话历史为摘要", "0"},
-                {Integer.valueOf(IconView.THINKING), "/thinking", "输入 0-5 调整强度", "0"},
-                {Integer.valueOf(IconView.BOOKMARK), "/memory", "提示词预设", "1"},
-                {Integer.valueOf(IconView.HELP), "/help", "查看全部指令", "0"},
+                {Integer.valueOf(IconView.TRASH), "/clear", Tr.s("清空当前会话的所有消息"), "0"},
+                {Integer.valueOf(IconView.COMPACT), "/compact", Tr.s("压缩对话历史为摘要"), "0"},
+                {Integer.valueOf(IconView.THINKING), "/thinking", Tr.s("输入 0-5 调整强度"), "0"},
+                {Integer.valueOf(IconView.BOOKMARK), "/memory", Tr.s("提示词预设"), "1"},
+                {Integer.valueOf(IconView.HELP), "/help", Tr.s("查看全部指令"), "0"},
         };
         for (int i = 0; i < builtin.length; i++) {
             View row = cmdRow(((Integer) builtin[i][0]).intValue(), (String) builtin[i][1],
@@ -1446,11 +1446,11 @@ public final class MainActivity extends Activity {
         }
         TextView thinkSub = cmdStateViews.get("/thinking");
         if (thinkSub != null) {
-            thinkSub.setText("当前 " + level + "（" + idx + "）· 输入 0-5 调整");
+            thinkSub.setText(Tr.s("当前 ") + level + "（" + idx + Tr.s("）· 输入 0-5 调整"));
         }
 
         boolean presets = prefs().getBoolean("presets_on", true);
-        setCmdState("/memory", presets ? "已开启 · 点击切换" : "已关闭 · 点击切换", presets);
+        setCmdState("/memory", presets ? Tr.s("已开启 · 点击切换") : Tr.s("已关闭 · 点击切换"), presets);
     }
 
     private void setCmdState(String name, String text, boolean on) {
@@ -1473,7 +1473,7 @@ public final class MainActivity extends Activity {
             if (name.length() == 0) continue;
             String desc = c.optString("desc", "");
             String plugin = c.optString("plugin", "");
-            String sub = desc.length() > 0 ? desc : "插件指令";
+            String sub = desc.length() > 0 ? desc : Tr.s("插件指令");
             if (plugin.length() > 0) sub = sub + "　·　" + plugin;
             cmdPluginHost.addView(cmdRow(IconView.PLUGIN, "/" + name, sub, false));
         }
@@ -1556,9 +1556,9 @@ public final class MainActivity extends Activity {
             sb.append(BUILTIN_CMDS[i][0]).append("\n    ").append(BUILTIN_CMDS[i][1]).append('\n');
         }
         new AppDialog.Builder(this)
-                .setTitle("可用指令")
+                .setTitle(Tr.s("可用指令"))
                 .setMessage(sb.toString().trim())
-                .setPositiveButton("知道了", null)
+                .setPositiveButton(Tr.s("知道了"), null)
                 .show();
     }
 
@@ -1595,11 +1595,11 @@ public final class MainActivity extends Activity {
                 String out;
                 try {
                     org.json.JSONObject o = new org.json.JSONObject(res);
-                    out = o.optBoolean("ok") ? o.optString("value", "") : ("命令失败：" + o.optString("error"));
+                    out = o.optBoolean("ok") ? o.optString("value", "") : (Tr.s("命令失败：") + o.optString("error"));
                 } catch (Exception e) {
                     out = res;
                 }
-                final String show = out.length() == 0 ? "（命令没有输出）" : out;
+                final String show = out.length() == 0 ? Tr.s("（命令没有输出）") : out;
                 runOnUiThread(new Runnable() {
                     public void run() {
                         addAssistantBubble(show);
@@ -1663,7 +1663,7 @@ public final class MainActivity extends Activity {
                     err = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
                 }
                 if (got == null || got.isEmpty()) {
-                    final String fe = err == null ? "空列表" : err;
+                    final String fe = err == null ? Tr.s("空列表") : err;
                     modelsErrorByBase.put(base == null ? "" : base, fe);
                     runOnUiThread(new Runnable() {
                         public void run() { refillModelPopup(); }
@@ -1687,7 +1687,7 @@ public final class MainActivity extends Activity {
         modelsErrorByBase.remove(base == null ? "" : base);
         prefetchModels(idx);
         refillModelPopup();
-        Snack.show(this, "正在读取模型列表…");
+        Snack.show(this, Tr.s("正在读取模型列表…"));
     }
 
     /** 弹层还开着就重绘它。 */
@@ -1705,10 +1705,10 @@ public final class MainActivity extends Activity {
         final String base = st.activeBase();
         final String key = st.activeKey();
         if (key.length() == 0) {
-            Snack.show(this, "先在设置里填写 API Key");
+            Snack.show(this, Tr.s("先在设置里填写 API Key"));
             return;
         }
-        Snack.show(this, "正在读取模型列表…");
+        Snack.show(this, Tr.s("正在读取模型列表…"));
         new Thread(new Runnable() {
             public void run() {
                 List<String> got = null;
@@ -1735,7 +1735,7 @@ public final class MainActivity extends Activity {
                                         modelPopup.getContentView()).getChildAt(0));
                             }
                         } else {
-                            Snack.show(MainActivity.this, "读取失败：" + (fe == null ? "空列表" : fe));
+                            Snack.show(MainActivity.this, Tr.s("读取失败：") + (fe == null ? Tr.s("空列表") : fe));
                         }
                     }
                 });
@@ -1863,7 +1863,7 @@ public final class MainActivity extends Activity {
 
         // 标题：一行大字 + 一行小字，避免顶部只有一个 13sp 的「会话」显得空
         TextView head = new TextView(this);
-        head.setText("对话");
+        head.setText(Tr.s("对话"));
         head.setTextSize(20);
         head.setTypeface(null, Typeface.BOLD);
         head.setTextColor(Theme.text());
@@ -1871,7 +1871,7 @@ public final class MainActivity extends Activity {
         d.addView(head);
 
         TextView sub = new TextView(this);
-        sub.setText("按分组整理，长按会话可移动");
+        sub.setText(Tr.s("按分组整理，长按会话可移动"));
         sub.setTextSize(11);
         sub.setTextColor(Theme.caption());
         sub.setPadding(dp(10), dp(2), 0, dp(12));
@@ -1894,7 +1894,7 @@ public final class MainActivity extends Activity {
         add.addView(plus, new LinearLayout.LayoutParams(dp(14), dp(14)));
 
         TextView addText = new TextView(this);
-        addText.setText("新建会话");
+        addText.setText(Tr.s("新建会话"));
         addText.setTextSize(14);
         addText.setTextColor(Theme.text());
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
@@ -1931,7 +1931,7 @@ public final class MainActivity extends Activity {
         searchRow.setPadding(0, dp(10), 0, 0);
 
         TextView manageBtn = new TextView(this);
-        manageBtn.setText("多选");
+        manageBtn.setText(Tr.s("多选"));
         manageBtn.setTextSize(12);
         manageBtn.setTextColor(Theme.link());
         manageBtn.setPadding(dp(12), dp(9), dp(4), dp(9));
@@ -1957,7 +1957,7 @@ public final class MainActivity extends Activity {
         selectBar.setVisibility(View.GONE);
 
         TextView pinBtn = new TextView(this);
-        pinBtn.setText("置顶");
+        pinBtn.setText(Tr.s("置顶"));
         pinBtn.setTextSize(13);
         pinBtn.setTextColor(Theme.link());
         pinBtn.setPadding(dp(10), dp(8), dp(10), dp(8));
@@ -1967,7 +1967,7 @@ public final class MainActivity extends Activity {
         selectBar.addView(pinBtn);
 
         TextView delBtn = new TextView(this);
-        delBtn.setText("删除");
+        delBtn.setText(Tr.s("删除"));
         delBtn.setTextSize(13);
         delBtn.setTextColor(Theme.danger());
         delBtn.setPadding(dp(10), dp(8), dp(10), dp(8));
@@ -1977,7 +1977,7 @@ public final class MainActivity extends Activity {
         selectBar.addView(delBtn);
 
         TextView cancelBtn = new TextView(this);
-        cancelBtn.setText("取消");
+        cancelBtn.setText(Tr.s("取消"));
         cancelBtn.setTextSize(13);
         cancelBtn.setTextColor(Theme.caption());
         cancelBtn.setPadding(dp(10), dp(8), dp(4), dp(8));
@@ -2056,7 +2056,7 @@ public final class MainActivity extends Activity {
                 }
 
                 TextView name = new TextView(this);
-                name.setText(named ? groupName : "未分组");
+                name.setText(named ? groupName : Tr.s("未分组"));
                 name.setTextSize(11);
                 name.setTextColor(Theme.caption());
                 name.setLetterSpacing(0.04f);
@@ -2089,7 +2089,7 @@ public final class MainActivity extends Activity {
 
             if (bucket.sessions.isEmpty()) {
                 TextView empty = new TextView(this);
-                empty.setText("空文件夹 · 长按会话可移入");
+                empty.setText(Tr.s("空文件夹 · 长按会话可移入"));
                 empty.setTextSize(11);
                 empty.setTextColor(Theme.caption());
                 empty.setPadding(dp(36), dp(4), dp(8), dp(10));
@@ -2126,7 +2126,7 @@ public final class MainActivity extends Activity {
                 }
 
                 TextView t = new TextView(this);
-                t.setText(m.title == null || m.title.length() == 0 ? "新对话" : m.title);
+                t.setText(m.title == null || m.title.length() == 0 ? Tr.s("新对话") : m.title);
                 t.setTextSize(14);
                 t.setTextColor(sel ? Theme.text() : Theme.text2());
                 t.setMaxLines(1);
@@ -2181,7 +2181,7 @@ public final class MainActivity extends Activity {
             }
             if (!forkIds.isEmpty()) {
                 TextView bh = new TextView(this);
-                bh.setText("分支");
+                bh.setText(Tr.s("分支"));
                 bh.setTextSize(11);
                 bh.setTextColor(Theme.caption());
                 bh.setLetterSpacing(0.04f);
@@ -2259,7 +2259,7 @@ public final class MainActivity extends Activity {
 
         // 底部入口保持轻量，只作补充（顶部已有文件夹按钮）
         TextView add = new TextView(this);
-        add.setText("\uFF0B  新建分组");
+        add.setText(Tr.s("\uFF0B  新建分组"));
         add.setTextSize(12);
         add.setTextColor(Theme.caption());
         add.setPadding(dp(12), dp(18), dp(8), dp(10));
@@ -2297,9 +2297,9 @@ public final class MainActivity extends Activity {
     /** 长按分组：右键式小菜单。 */
     private void showFolderMenu(final String group, final View anchor) {
         List<MiniMenu.Item> items = new java.util.ArrayList<MiniMenu.Item>();
-        items.add(MiniMenu.Item.of("重命名分组", new Runnable() {
+        items.add(MiniMenu.Item.of(Tr.s("重命名分组"), new Runnable() {
             public void run() {
-                promptForName("重命名分组", group, new NameSink() {
+                promptForName(Tr.s("重命名分组"), group, new NameSink() {
                     public void done(String name) {
                         sessions.renameGroup(group, name);
                         refreshDrawer();
@@ -2307,7 +2307,7 @@ public final class MainActivity extends Activity {
                 });
             }
         }));
-        items.add(MiniMenu.Item.of("删除分组", new Runnable() {
+        items.add(MiniMenu.Item.of(Tr.s("删除分组"), new Runnable() {
             public void run() {
                 confirmDeleteGroup(group);
             }
@@ -2325,33 +2325,33 @@ public final class MainActivity extends Activity {
 
     /** 批量置顶。 */
     private void batchPin() {
-        if (selectedIds.isEmpty()) { Snack.show(this, "先勾选会话"); return; }
+        if (selectedIds.isEmpty()) { Snack.show(this, Tr.s("先勾选会话")); return; }
         for (String id : new java.util.ArrayList<String>(selectedIds)) {
             sessions.setPinned(id, true);
         }
-        Snack.show(this, "已置顶 " + selectedIds.size() + " 个会话");
+        Snack.show(this, Tr.s("已置顶 ") + selectedIds.size() + Tr.s(" 个会话"));
         toggleSelectMode();
     }
 
     /** 批量删除。 */
     private void batchDelete() {
-        if (selectedIds.isEmpty()) { Snack.show(this, "先勾选会话"); return; }
+        if (selectedIds.isEmpty()) { Snack.show(this, Tr.s("先勾选会话")); return; }
         final int n = selectedIds.size();
         new AppDialog.Builder(this)
-                .setTitle("删除 " + n + " 个会话")
-                .setMessage("删除后无法恢复。")
-                .setPositiveButton("删除", Theme.danger(), new android.content.DialogInterface.OnClickListener() {
+                .setTitle(Tr.s("删除 ") + n + Tr.s(" 个会话"))
+                .setMessage(Tr.s("删除后无法恢复。"))
+                .setPositiveButton(Tr.s("删除"), Theme.danger(), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         for (String id : new java.util.ArrayList<String>(selectedIds)) {
                             sessions.deleteSession(id);
                         }
-                        Snack.show(MainActivity.this, "已删除 " + n + " 个会话");
+                        Snack.show(MainActivity.this, Tr.s("已删除 ") + n + Tr.s(" 个会话"));
                         toggleSelectMode();
                         renderHistory();
                         updateTitle(currentTitle());
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -2359,15 +2359,15 @@ public final class MainActivity extends Activity {
     private void showGroupMenu(final SessionMeta m, final View anchor) {
         final List<String> groups = sessions.listGroups();
         List<MiniMenu.Item> items = new java.util.ArrayList<MiniMenu.Item>();
-        items.add(MiniMenu.Item.of(m.pinned ? "取消置顶" : "置顶", new Runnable() {
+        items.add(MiniMenu.Item.of(m.pinned ? Tr.s("取消置顶") : Tr.s("置顶"), new Runnable() {
             public void run() {
                 sessions.setPinned(m.id, !m.pinned);
                 refreshDrawer();
             }
         }));
-        items.add(MiniMenu.Item.of("重命名", new Runnable() {
+        items.add(MiniMenu.Item.of(Tr.s("重命名"), new Runnable() {
             public void run() {
-                promptForName("重命名会话", m.title, new NameSink() {
+                promptForName(Tr.s("重命名会话"), m.title, new NameSink() {
                     public void done(String name) {
                         sessions.renameSession(m.id, name);
                         refreshDrawer();
@@ -2375,13 +2375,13 @@ public final class MainActivity extends Activity {
                 });
             }
         }));
-        items.add(MiniMenu.Item.sub("移到分组  \u203A", new Runnable() {
+        items.add(MiniMenu.Item.sub(Tr.s("移到分组  \u203A"), new Runnable() {
             public void run() {
                 showMoveToGroup(m, groups, anchor);
             }
         }));
         if (m.group != null && m.group.length() > 0) {
-            items.add(MiniMenu.Item.of("移出分组", new Runnable() {
+            items.add(MiniMenu.Item.of(Tr.s("移出分组"), new Runnable() {
                 public void run() {
                     sessions.setGroup(m.id, "");
                     refreshDrawer();
@@ -2389,7 +2389,7 @@ public final class MainActivity extends Activity {
             }));
         }
         items.add(MiniMenu.Item.sep());
-        items.add(MiniMenu.Item.of("删除会话", new Runnable() {
+        items.add(MiniMenu.Item.of(Tr.s("删除会话"), new Runnable() {
             public void run() {
                 confirmDelete(m);
             }
@@ -2414,9 +2414,9 @@ public final class MainActivity extends Activity {
             }
         }
         if (!items.isEmpty()) items.add(MiniMenu.Item.sep());
-        items.add(MiniMenu.Item.of("新建分组并移入…", new Runnable() {
+        items.add(MiniMenu.Item.of(Tr.s("新建分组并移入…"), new Runnable() {
             public void run() {
-                promptForName("新建分组", "", new NameSink() {
+                promptForName(Tr.s("新建分组"), "", new NameSink() {
                     public void done(String name) {
                         sessions.addGroup(name);
                         sessions.setGroup(m.id, name);
@@ -2425,11 +2425,11 @@ public final class MainActivity extends Activity {
                 });
             }
         }));
-        lastMenu = MiniMenu.show(this, anchor, "移到分组", items);
+        lastMenu = MiniMenu.show(this, anchor, Tr.s("移到分组"), items);
     }
 
     private void promptNewGroup() {
-        promptForName("新建分组", "", new NameSink() {
+        promptForName(Tr.s("新建分组"), "", new NameSink() {
             public void done(String name) {
                 sessions.addGroup(name);
                 refreshDrawer();
@@ -2438,7 +2438,7 @@ public final class MainActivity extends Activity {
     }
 
     private void promptNewGroupFor(final SessionMeta m) {
-        promptForName("新建分组", "", new NameSink() {
+        promptForName(Tr.s("新建分组"), "", new NameSink() {
             public void done(String name) {
                 sessions.addGroup(name);
                 sessions.setGroup(m.id, name);
@@ -2449,15 +2449,15 @@ public final class MainActivity extends Activity {
 
     private void confirmDeleteGroup(final String group) {
         new AppDialog.Builder(this)
-                .setTitle("删除分组「" + group + "」")
-                .setMessage("组里的会话会回到「未分组」，不会被删除。")
-                .setPositiveButton("删除分组", new android.content.DialogInterface.OnClickListener() {
+                .setTitle(Tr.s("删除分组「") + group + "」")
+                .setMessage(Tr.s("组里的会话会回到「未分组」，不会被删除。"))
+                .setPositiveButton(Tr.s("删除分组"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         sessions.removeGroup(group);
                         refreshDrawer();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -2470,7 +2470,7 @@ public final class MainActivity extends Activity {
         final android.widget.EditText et = new android.widget.EditText(this);
         et.setText(preset);
         et.setSingleLine(true);
-        et.setHint("分组名");
+        et.setHint(Tr.s("分组名"));
         // 不显式设颜色的话，EditText 用系统默认的深色字，深色模式下就是黑底黑字
         et.setTextColor(Theme.text());
         et.setHintTextColor(Theme.caption());
@@ -2480,24 +2480,24 @@ public final class MainActivity extends Activity {
         new AppDialog.Builder(this)
                 .setTitle(title)
                 .setView(et)
-                .setPositiveButton("确定", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("确定"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String name = et.getText() == null ? "" : et.getText().toString().trim();
                         if (name.length() == 0) {
-                            Snack.show(MainActivity.this, "名字不能为空");
+                            Snack.show(MainActivity.this, Tr.s("名字不能为空"));
                             return;
                         }
                         sink.done(name);
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
     private void newSession() {
         if (running) loop.cancel();
         AskBridge.cancelPending();   // 卡片会随界面重建消失，别让工具线程干等
-        sessions.newSession("新对话");
+        sessions.newSession(Tr.s("新对话"));
         closeDrawer();
         renderHistory();
         updateTitle(currentTitle());
@@ -2514,16 +2514,16 @@ public final class MainActivity extends Activity {
 
     private void confirmDelete(final SessionMeta m) {
         new AppDialog.Builder(this)
-                .setTitle("删除会话")
-                .setMessage("删除后无法恢复，确定吗？")
-                .setPositiveButton("删除", new android.content.DialogInterface.OnClickListener() {
+                .setTitle(Tr.s("删除会话"))
+                .setMessage(Tr.s("删除后无法恢复，确定吗？"))
+                .setPositiveButton(Tr.s("删除"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         if (m.id.equals(sessions.currentId()) && running) loop.cancel();
                         sessions.deleteSession(m.id);
                         refreshDrawer();
                         renderHistory();
                         updateTitle(currentTitle());
-                        Snack.show(MainActivity.this, "已删除会话");
+                        Snack.show(MainActivity.this, Tr.s("已删除会话"));
                         if (drawerList != null) {
                             drawerList.post(new Runnable() {
                                 public void run() { refreshDrawer(); }
@@ -2531,14 +2531,14 @@ public final class MainActivity extends Activity {
                         }
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
     /** 更新顶栏标题（带淡入，避免生硬跳动）。 */
     private void updateTitle(String t) {
         if (titleView == null) return;
-        titleView.setText(t == null || t.length() == 0 ? "新对话" : t);
+        titleView.setText(t == null || t.length() == 0 ? Tr.s("新对话") : t);
         titleView.setAlpha(0f);
         titleView.animate().alpha(1f).setDuration(160).start();
     }
@@ -2634,7 +2634,7 @@ public final class MainActivity extends Activity {
                 replayToolCalls(o, hist, i);
                 if (content.length() > 0) addAssistantBubble(content);
                 if (o.optBoolean("interrupted", false)) {
-                    addIconNotice(IconView.PAUSE, "这段回答被暂停过 · 点下方「继续思考」接着写");
+                    addIconNotice(IconView.PAUSE, Tr.s("这段回答被暂停过 · 点下方「继续思考」接着写"));
                 }
                 shown++;
             }
@@ -2671,7 +2671,7 @@ public final class MainActivity extends Activity {
     /** 聊天区里的「继续思考」胶囊：最后一条回答被暂停过时追加在它下面。 */
     private void addContinuePill() {
         continuePill = new TextView(this);
-        continuePill.setText("\u25B8 继续思考");
+        continuePill.setText(Tr.s("\u25B8 继续思考"));
         continuePill.setTextSize(13);
         continuePill.setTextColor(Theme.link());
         continuePill.setPadding(dp(14), dp(8), dp(14), dp(8));
@@ -2691,7 +2691,7 @@ public final class MainActivity extends Activity {
         String one = text.replace("\n", " ").replace("\r", " ").trim();
         if (one.length() > 70) one = one.substring(0, 70) + "…";
         TextView tv = new TextView(this);
-        tv.setText("\u26A0 " + one + "\n点击复制");
+        tv.setText("\u26A0 " + one + Tr.s("\n点击复制"));
         tv.setTextSize(13);
         tv.setTextColor(Theme.danger());
         tv.setPadding(dp(14), dp(8), dp(14), dp(8));
@@ -2702,7 +2702,7 @@ public final class MainActivity extends Activity {
                     android.content.ClipboardManager cm = (android.content.ClipboardManager)
                             getSystemService(CLIPBOARD_SERVICE);
                     cm.setPrimaryClip(android.content.ClipData.newPlainText("dshandroid-notice", text));
-                    Snack.show(MainActivity.this, "已复制提示信息");
+                    Snack.show(MainActivity.this, Tr.s("已复制提示信息"));
                 } catch (Throwable ignored) {}
             }
         });
@@ -2732,7 +2732,7 @@ public final class MainActivity extends Activity {
         String one = lastErrorText.replace("\n", " ").replace("\r", " ").trim();
         if (one.length() > 70) one = one.substring(0, 70) + "…";
         errorCapsule = new TextView(this);
-        errorCapsule.setText("\u26A0 请求失败：" + one + "\n点击复制完整报错");
+        errorCapsule.setText(Tr.s("\u26A0 请求失败：") + one + Tr.s("\n点击复制完整报错"));
         errorCapsule.setTextSize(13);
         errorCapsule.setTextColor(Theme.danger());
         errorCapsule.setPadding(dp(14), dp(8), dp(14), dp(8));
@@ -2744,7 +2744,7 @@ public final class MainActivity extends Activity {
                             getSystemService(CLIPBOARD_SERVICE);
                     cm.setPrimaryClip(android.content.ClipData.newPlainText(
                             "dshandroid-error", lastErrorText));
-                    Snack.show(MainActivity.this, "已复制报错信息");
+                    Snack.show(MainActivity.this, Tr.s("已复制报错信息"));
                 } catch (Throwable ignored) {}
             }
         });
@@ -2865,13 +2865,13 @@ public final class MainActivity extends Activity {
         View root = nodeViews.get(nodeId);
         final android.widget.TextView tv = findTextView(root);
         if (tv == null) {
-            Snack.show(this, "这条消息没有可选择的文字");
+            Snack.show(this, Tr.s("这条消息没有可选择的文字"));
             return;
         }
         final CharSequence text = tv.getText();
         final int len = text == null ? 0 : text.length();
         if (len == 0) {
-            Snack.show(this, "这条消息没有可选择的文字");
+            Snack.show(this, Tr.s("这条消息没有可选择的文字"));
             return;
         }
 
@@ -2917,7 +2917,7 @@ public final class MainActivity extends Activity {
                 }
             });
         } catch (Throwable t) {
-            Snack.show(this, "无法进入选择模式");
+            Snack.show(this, Tr.s("无法进入选择模式"));
         }
     }
 
@@ -2959,7 +2959,7 @@ public final class MainActivity extends Activity {
     /** 切到某条分支：leaf 移到它的末端后整页重绘。 */
     private void jumpBranch(String targetNodeId) {
         if (running) {
-            Snack.show(this, "正在生成，先停止再切换分支");
+            Snack.show(this, Tr.s("正在生成，先停止再切换分支"));
             return;
         }
         String sessId = sessions.currentId();
@@ -2978,7 +2978,7 @@ public final class MainActivity extends Activity {
      */
     private void regenerateNode(String nodeId) {
         if (running) {
-            Snack.show(this, "正在生成，先停止");
+            Snack.show(this, Tr.s("正在生成，先停止"));
             return;
         }
         final String sessId = sessions.currentId();
@@ -2988,7 +2988,7 @@ public final class MainActivity extends Activity {
         JSONObject node = all.optJSONObject(i);
         String parent = node == null ? "" : node.optString("parent", "");
         if (parent.length() == 0) {
-            Snack.show(this, "这条没有对应的提问，无法重新生成");
+            Snack.show(this, Tr.s("这条没有对应的提问，无法重新生成"));
             return;
         }
         final String startLeaf = parent;
@@ -3012,10 +3012,10 @@ public final class MainActivity extends Activity {
                     loop.run(hist, null, sink(), false, true);
                     commitPath(sessId, all, hist, pathFrom, startLeaf);
                 } catch (final Throwable t) {
-                    saveNotice(sessId, all, hist, pathFrom, startLeaf, "请求失败：" + t.getMessage());
+                    saveNotice(sessId, all, hist, pathFrom, startLeaf, Tr.s("请求失败：") + t.getMessage());
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            addErrorCapsule("请求失败：" + t.getMessage());
+                            addErrorCapsule(Tr.s("请求失败：") + t.getMessage());
                         }
                     });
                 } finally {
@@ -3040,22 +3040,22 @@ public final class MainActivity extends Activity {
 
                 List<MiniMenu.Item> items = new java.util.ArrayList<MiniMenu.Item>();
                 if (content.length() > 0) {
-                    items.add(MiniMenu.Item.of("选择文本", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("选择文本"), new Runnable() {
                         public void run() { selectText(nodeId); }
                     }));
-                    items.add(MiniMenu.Item.of("复制", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("复制"), new Runnable() {
                         public void run() { copyNode(nodeId); }
                     }));
                 }
                 if ("assistant".equals(role)) {
-                    items.add(MiniMenu.Item.of("重新生成", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("重新生成"), new Runnable() {
                         public void run() { regenerateNode(nodeId); }
                     }));
-                    items.add(MiniMenu.Item.of("朗读", new Runnable() {
+                    items.add(MiniMenu.Item.of(Tr.s("朗读"), new Runnable() {
                         public void run() { speakNode(nodeId); }
                     }));
                 }
-                items.add(MiniMenu.Item.of("从这里继续（分支）", new Runnable() {
+                items.add(MiniMenu.Item.of(Tr.s("从这里继续（分支）"), new Runnable() {
                     public void run() { startBranchFrom(nodeId); }
                 }));
                 if (items.isEmpty()) return false;
@@ -3075,7 +3075,7 @@ public final class MainActivity extends Activity {
      */
     private void startBranchFrom(final String nodeId) {
         if (running) {
-            Snack.show(this, "正在生成，先停止再分支");
+            Snack.show(this, Tr.s("正在生成，先停止再分支"));
             return;
         }
         String sessId = sessions.currentId();
@@ -3095,10 +3095,10 @@ public final class MainActivity extends Activity {
         }
 
         String base = currentTitle();
-        if (base == null || base.length() == 0) base = "新对话";
-        String id = sessions.importSession(base + " · 分支", "", copy);
+        if (base == null || base.length() == 0) base = Tr.s("新对话");
+        String id = sessions.importSession(base + Tr.s(" · 分支"), "", copy);
         switchTo(id);
-        Snack.show(this, "已在新会话中打开这条分支，原会话保持不变");
+        Snack.show(this, Tr.s("已在新会话中打开这条分支，原会话保持不变"));
     }
 
     private void dismissDialog() {
@@ -3111,7 +3111,7 @@ public final class MainActivity extends Activity {
     /** 朗读某条回答：已在该条朗读中则停止。 */
     private void speakNode(String nodeId) {
         if (!Speaker.available()) {
-            Snack.show(this, "这台设备没有可用的语音引擎");
+            Snack.show(this, Tr.s("这台设备没有可用的语音引擎"));
             return;
         }
         JSONArray all = sessions.loadHistory(sessions.currentId());
@@ -3122,7 +3122,7 @@ public final class MainActivity extends Activity {
         if (nodeId.equals(speakingNode)) {
             Speaker.stop();
             speakingNode = null;
-            Snack.show(this, "已停止朗读");
+            Snack.show(this, Tr.s("已停止朗读"));
             return;
         }
         speakingNode = nodeId;
@@ -3137,7 +3137,7 @@ public final class MainActivity extends Activity {
         android.content.ClipboardManager cm =
                 (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         cm.setPrimaryClip(android.content.ClipData.newPlainText("msg", content));
-        Snack.show(this, "已复制");
+        Snack.show(this, Tr.s("已复制"));
     }
 
     /** 历史里的选择题：只读回放（选项和答案都来自历史本身）。 */
@@ -3258,7 +3258,7 @@ public final class MainActivity extends Activity {
         texts.addView(name);
         TextView meta = new TextView(this);
         meta.setText(humanSize(a.bytes) + " · " + typeLabel(a.name)
-                + (a.content.startsWith("[二进制文件") ? " · 二进制" : " · 文本 " + a.content.length() + " 字"));
+                + (a.content.startsWith("[二进制文件") ? Tr.s(" · 二进制") : Tr.s(" · 文本 ") + a.content.length() + Tr.s(" 字")));
         meta.setTextSize(11);
         meta.setTextColor(Theme.caption());
         meta.setPadding(0, dp(2), 0, 0);
@@ -3391,7 +3391,7 @@ public final class MainActivity extends Activity {
         boolean isSearch = kind.contains("search") || type.contains("web_search")
                 || "search".equals(actionType) || action.optJSONArray("queries") != null;
 
-        String label = isSearch ? "联网搜索" : "读取网页";
+        String label = isSearch ? Tr.s("联网搜索") : Tr.s("读取网页");
         String summary = "";
         if (isSearch) {
             org.json.JSONArray qs = action.optJSONArray("queries");
@@ -3422,10 +3422,10 @@ public final class MainActivity extends Activity {
         }
         if (!ok) {
             org.json.JSONObject err = call.optJSONObject("error");
-            if (detail.length() == 0) detail.append("失败");
+            if (detail.length() == 0) detail.append(Tr.s("失败"));
             if (err != null) detail.append("\n").append(err.optString("code", ""));
         }
-        if (detail.length() == 0) detail.append(ok ? "完成" : "失败");
+        if (detail.length() == 0) detail.append(ok ? Tr.s("完成") : Tr.s("失败"));
         return new String[]{label, summary, detail.toString(), ok ? "1" : "0"};
     }
 
@@ -3478,7 +3478,7 @@ public final class MainActivity extends Activity {
             pill.setLayoutParams(lp);
             messages.addView(pill);
             boolean ok = result == null || !result.contains("\"ok\":false");
-            pill.finish(ok, result == null ? "（无结果）" : result);
+            pill.finish(ok, result == null ? Tr.s("（无结果）") : result);
         }
     }
 
@@ -3545,7 +3545,7 @@ public final class MainActivity extends Activity {
                 Theme.R_SM, okFlag ? Theme.border() : Theme.danger(), this));
 
         String mark = okFlag ? "\u2713" : "\u2715";
-        String label = okFlag ? "完成" : "失败";
+        String label = okFlag ? Tr.s("完成") : Tr.s("失败");
         final TextView head = new TextView(this);
         head.setText(mark + " " + friendlyTool(name) + "\u2003" + label);
         head.setTextSize(12);
@@ -3630,35 +3630,35 @@ public final class MainActivity extends Activity {
     }
 
     private static String friendlyTool(String name) {
-        if (name == null) return "工具";
+        if (name == null) return Tr.s("工具");
         name = name.replace("__", ".");
         if (name.startsWith("a11y.")) {
             String a = name.substring(5);
-            if (a.equals("dump")) return "读取屏幕";
-            if (a.equals("click")) return "点击";
-            if (a.equals("settext")) return "输入文字";
-            if (a.equals("scroll")) return "滚动";
-            if (a.equals("back")) return "返回";
-            if (a.equals("home")) return "回到桌面";
-            if (a.equals("tap")) return "点击坐标";
-            if (a.equals("swipe")) return "滑动";
-            if (a.equals("longclick")) return "长按";
-            if (a.equals("findtext")) return "查找文字";
+            if (a.equals("dump")) return Tr.s("读取屏幕");
+            if (a.equals("click")) return Tr.s("点击");
+            if (a.equals("settext")) return Tr.s("输入文字");
+            if (a.equals("scroll")) return Tr.s("滚动");
+            if (a.equals("back")) return Tr.s("返回");
+            if (a.equals("home")) return Tr.s("回到桌面");
+            if (a.equals("tap")) return Tr.s("点击坐标");
+            if (a.equals("swipe")) return Tr.s("滑动");
+            if (a.equals("longclick")) return Tr.s("长按");
+            if (a.equals("findtext")) return Tr.s("查找文字");
             return a;
         }
         if (name.startsWith("fs.")) {
             String a = name.substring(3);
-            if (a.equals("list")) return "列目录";
-            if (a.equals("read")) return "读文件";
-            if (a.equals("write")) return "写文件";
-            if (a.equals("mkdir")) return "建目录";
-            if (a.equals("delete")) return "删除";
-            if (a.equals("info")) return "文件信息";
+            if (a.equals("list")) return Tr.s("列目录");
+            if (a.equals("read")) return Tr.s("读文件");
+            if (a.equals("write")) return Tr.s("写文件");
+            if (a.equals("mkdir")) return Tr.s("建目录");
+            if (a.equals("delete")) return Tr.s("删除");
+            if (a.equals("info")) return Tr.s("文件信息");
             return a;
         }
-        if (name.startsWith("web.search")) return "联网搜索";
-        if (name.startsWith("web.fetch")) return "读取网页";
-        if (name.startsWith("notify.")) return "发送通知";
+        if (name.startsWith("web.search")) return Tr.s("联网搜索");
+        if (name.startsWith("web.fetch")) return Tr.s("读取网页");
+        if (name.startsWith("notify.")) return Tr.s("发送通知");
         return name;
     }
 
@@ -3688,7 +3688,7 @@ public final class MainActivity extends Activity {
         public void run() {
             if (!running || taskBar == null) return;
             long sec = (System.currentTimeMillis() - runStartMs) / 1000;
-            taskBar.setText("运行中 · " + runToolCount + " 个工具 · " + sec + "s");
+            taskBar.setText(Tr.s("运行中 · ") + runToolCount + Tr.s(" 个工具 · ") + sec + "s");
             ticker.postDelayed(this, 1000);
         }
     };
@@ -3742,9 +3742,9 @@ public final class MainActivity extends Activity {
      */
     private static String effortLabel(String level) {
         String l = C.normalizeLevel(level);
-        if (C.LEVEL_OFF.equals(l)) return "关闭思考";
+        if (C.LEVEL_OFF.equals(l)) return Tr.s("关闭思考");
         String e = C.reasoningEffortFor(l);
-        return e == null ? "默认" : e;
+        return e == null ? Tr.s("默认") : e;
     }
 
     private void reloadClient() {
@@ -3860,8 +3860,8 @@ public final class MainActivity extends Activity {
         com.copfire.flint.kernel.RunStatus.pause();
         loop.pause();
         // 工具线程可能正卡在「等你选」上，一并放行，否则会干等到超时
-        AskBridge.cancelPending("已暂停");
-        Snack.show(this, "已暂停，点「继续思考」接着写");
+        AskBridge.cancelPending(Tr.s("已暂停"));
+        Snack.show(this, Tr.s("已暂停，点「继续思考」接着写"));
     }
 
     /** 历史里最后一条 assistant 是不是被暂停中断的（中间没有新提问就算）。 */
@@ -3895,7 +3895,7 @@ public final class MainActivity extends Activity {
         if (!interrupted) {
             dropContinuePill();
             setSendMode(MODE_SEND);
-            Snack.show(this, "没有可继续的回答");
+            Snack.show(this, Tr.s("没有可继续的回答"));
             return;
         }
 
@@ -3930,10 +3930,10 @@ public final class MainActivity extends Activity {
                     loop.run(hist, CONTINUE_NOTE, sink(), true);
                     commitPath(sessId, allHist, hist, pathFrom, startLeaf);
                 } catch (final Throwable t) {
-                    saveNotice(sessId, allHist, hist, pathFrom, startLeaf, "请求失败：" + t.getMessage());
+                    saveNotice(sessId, allHist, hist, pathFrom, startLeaf, Tr.s("请求失败：") + t.getMessage());
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            addErrorCapsule("请求失败：" + t.getMessage());
+                            addErrorCapsule(Tr.s("请求失败：") + t.getMessage());
                             scrollBottom();
                         }
                     });
@@ -3953,9 +3953,9 @@ public final class MainActivity extends Activity {
         com.copfire.flint.kernel.Profiles.Profile cur = ps.active();
         if (cur != null && cur.baseUrl != null && cur.baseUrl.trim().length() > 0) return true;
         new AppDialog.Builder(this)
-                .setTitle("还没有配置 AI 服务商")
-                .setMessage("先添加一个服务商（地址与 API Key）才能开始对话。")
-                .setPositiveButton("去添加", new DialogInterface.OnClickListener() {
+                .setTitle(Tr.s("还没有配置 AI 服务商"))
+                .setMessage(Tr.s("先添加一个服务商（地址与 API Key）才能开始对话。"))
+                .setPositiveButton(Tr.s("去添加"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         android.content.Intent it = new android.content.Intent(
                                 MainActivity.this, SettingsActivity.class);
@@ -3963,7 +3963,7 @@ public final class MainActivity extends Activity {
                         startActivity(it);
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
         return false;
     }
@@ -3992,7 +3992,7 @@ public final class MainActivity extends Activity {
                 input.setText("");
                 return;
             }
-            Snack.show(this, "没有这条指令，输入 /help 看可用列表");
+            Snack.show(this, Tr.s("没有这条指令，输入 /help 看可用列表"));
             return;
         }
 
@@ -4079,15 +4079,15 @@ public final class MainActivity extends Activity {
                 try {
                     com.copfire.flint.kernel.AppLog.i(MainActivity.this, "发送",
                             oneLine(text, 200) + (sentImages != null && sentImages.length() > 0
-                                    ? "（+" + sentImages.length() + " 张图片）" : ""));
+                                    ? "（+" + sentImages.length() + Tr.s(" 张图片）") : ""));
                     loop.run(hist, text, sink(), false, false, sentImages);
                     commitPath(sessId, allHist, hist, pathFrom, startLeaf);
                 } catch (final Throwable t) {
                     com.copfire.flint.kernel.AppLog.i(MainActivity.this, "错误", "请求失败：" + t);
-                    saveNotice(sessId, allHist, hist, pathFrom, startLeaf, "请求失败：" + t.getMessage());
+                    saveNotice(sessId, allHist, hist, pathFrom, startLeaf, Tr.s("请求失败：") + t.getMessage());
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            addErrorCapsule("请求失败：" + t.getMessage());
+                            addErrorCapsule(Tr.s("请求失败：") + t.getMessage());
                             scrollBottom();
                         }
                     });
@@ -4133,9 +4133,9 @@ public final class MainActivity extends Activity {
             Intent it = new Intent(Intent.ACTION_GET_CONTENT);
             it.setType("image/*");
             it.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-            startActivityForResult(Intent.createChooser(it, "选择图片"), REQ_PICK_IMAGE);
+            startActivityForResult(Intent.createChooser(it, Tr.s("选择图片")), REQ_PICK_IMAGE);
         } catch (Throwable t) {
-            Snack.show(this, "无法打开图片选择器");
+            Snack.show(this, Tr.s("无法打开图片选择器"));
         }
     }
 
@@ -4208,7 +4208,7 @@ public final class MainActivity extends Activity {
             return;
         }
         imageChip.setVisibility(View.VISIBLE);
-        imageChip.setText("已选 " + images.size() + " 张图片 · 点此清除");
+        imageChip.setText(Tr.s("已选 ") + images.size() + Tr.s(" 张图片 · 点此清除"));
     }
 
     private void pickFile() {
@@ -4223,9 +4223,9 @@ public final class MainActivity extends Activity {
                 Intent it = new Intent(Intent.ACTION_GET_CONTENT);
                 it.setType("*/*");
                 it.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                startActivityForResult(Intent.createChooser(it, "选择文件"), REQ_PICK_FILE);
+                startActivityForResult(Intent.createChooser(it, Tr.s("选择文件")), REQ_PICK_FILE);
             } catch (Exception e2) {
-                Snack.show(this, "无法打开文件选择器");
+                Snack.show(this, Tr.s("无法打开文件选择器"));
             }
         }
     }
@@ -4253,11 +4253,11 @@ public final class MainActivity extends Activity {
             }
         }
         if (added == 0) {
-            Snack.show(this, "图片读取失败");
+            Snack.show(this, Tr.s("图片读取失败"));
             return;
         }
         refreshImageChip();
-        Snack.show(this, "已添加 " + added + " 张图片（已压缩）");
+        Snack.show(this, Tr.s("已添加 ") + added + Tr.s(" 张图片（已压缩）"));
     }
 
     @Override
@@ -4295,7 +4295,7 @@ public final class MainActivity extends Activity {
         String firstError = null;
         for (int i = 0; i < uris.size(); i++) {
             if (attaches.size() >= MAX_FILES) {
-                Snack.show(this, "最多附带 " + MAX_FILES + " 个文件");
+                Snack.show(this, Tr.s("最多附带 ") + MAX_FILES + Tr.s(" 个文件"));
                 break;
             }
             String err = addAttach(uris.get(i));
@@ -4306,7 +4306,7 @@ public final class MainActivity extends Activity {
         if (added > 0) {
             showAttachment();
             if (added > 1) {
-                Snack.show(this, "已添加 " + added + " 个文件");
+                Snack.show(this, Tr.s("已添加 ") + added + Tr.s(" 个文件"));
             }
         } else if (firstError != null) {
             Snack.show(this, firstError);
@@ -4319,7 +4319,7 @@ public final class MainActivity extends Activity {
         byte[] raw;
         try {
             java.io.InputStream in = getContentResolver().openInputStream(uri);
-            if (in == null) return "无法打开 " + name;
+            if (in == null) return Tr.s("无法打开 ") + name;
             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             int n;
@@ -4328,14 +4328,14 @@ public final class MainActivity extends Activity {
                 total += n;
                 if (total > 2 * 1024 * 1024) {   // 2MB 上限，和之前一致
                     in.close();
-                    return name + " 太大（单文件上限 2MB）";
+                    return name + Tr.s(" 太大（单文件上限 2MB）");
                 }
                 bos.write(buf, 0, n);
             }
             in.close();
             raw = bos.toByteArray();
         } catch (Exception e) {
-            return "读取 " + name + " 失败：" + e.getMessage();
+            return Tr.s("读取 ") + name + Tr.s(" 失败：") + e.getMessage();
         }
 
         String content;
@@ -4356,7 +4356,7 @@ public final class MainActivity extends Activity {
 
         int used = attachChars();
         int room = TOTAL_CHARS - used;
-        if (room < 200) return "附件内容已达上限，请先移除一些文件";
+        if (room < 200) return Tr.s("附件内容已达上限，请先移除一些文件");
         if (content.length() > room) {
             content = content.substring(0, room) + "\n…（超出合计上限已截断）";
         }
@@ -4366,7 +4366,7 @@ public final class MainActivity extends Activity {
     }
 
     private String displayName(android.net.Uri uri) {
-        String name = "文件";
+        String name = Tr.s("文件");
         try {
             android.database.Cursor c = getContentResolver().query(uri, null, null, null, null);
             if (c != null) {
@@ -4378,7 +4378,7 @@ public final class MainActivity extends Activity {
                 c.close();
             }
         } catch (Exception ignored) {}
-        if ("文件".equals(name) && uri.getLastPathSegment() != null) {
+        if (Tr.s("文件").equals(name) && uri.getLastPathSegment() != null) {
             String seg = uri.getLastPathSegment();
             int slash = seg.lastIndexOf('/');
             if (slash >= 0 && slash + 1 < seg.length()) name = seg.substring(slash + 1);
@@ -4441,7 +4441,7 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView hint = new TextView(this);
-        hint.setText(attaches.size() + " 个文件 · 点卡片可预览，✕ 移除");
+        hint.setText(attaches.size() + Tr.s(" 个文件 · 点卡片可预览，✕ 移除"));
         hint.setTextSize(11);
         hint.setTextColor(Theme.caption());
         hint.setPadding(dp(6), dp(5), 0, 0);
@@ -4519,8 +4519,8 @@ public final class MainActivity extends Activity {
     /** 点卡片看内容：文件信息 + 前若干行预览。 */
     private void showAttachPreview(final Attach a) {
         StringBuilder sb = new StringBuilder();
-        sb.append("大小 ").append(humanSize(a.bytes))
-          .append(" · 文本 ").append(a.content.length()).append(" 字");
+        sb.append(Tr.s("大小 ")).append(humanSize(a.bytes))
+          .append(Tr.s(" · 文本 ")).append(a.content.length()).append(Tr.s(" 字"));
         if (a.content.startsWith("[二进制文件")) {
             sb.append("\n\n这是二进制文件，内容不会内联发送，模型只会知道它的存在。");
         } else {
@@ -4552,8 +4552,8 @@ public final class MainActivity extends Activity {
         new AppDialog.Builder(this)
                 .setTitle(a.name)
                 .setView(sv)
-                .setPositiveButton("关闭", null)
-                .setNegativeButton("移除", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("关闭"), null)
+                .setNegativeButton(Tr.s("移除"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         attaches.remove(a);
                         showAttachment();
@@ -4590,7 +4590,7 @@ public final class MainActivity extends Activity {
     private String attachSummary() {
         if (attaches.isEmpty()) return "";
         if (attaches.size() == 1) return "\uD83D\uDCCE " + attaches.get(0).name;
-        StringBuilder sb = new StringBuilder("\uD83D\uDCCE " + attaches.size() + " 个文件");
+        StringBuilder sb = new StringBuilder("\uD83D\uDCCE " + attaches.size() + Tr.s(" 个文件"));
         for (int i = 0; i < attaches.size(); i++) {
             sb.append("\n   ").append(attaches.get(i).name);
         }
@@ -4686,7 +4686,7 @@ public final class MainActivity extends Activity {
     /** 重新生成最后一条回答：删掉末尾的 assistant 轮次，用上一条用户消息重跑。 */
     private void regen() {
         if (running) {
-            Snack.show(this, "正在生成，先停止再重试");
+            Snack.show(this, Tr.s("正在生成，先停止再重试"));
             return;
         }
         JSONArray hist = sessions.loadCurrentHistory();
@@ -4699,7 +4699,7 @@ public final class MainActivity extends Activity {
             if ("user".equals(o.optString("role"))) break;
         }
         if (cut < 0) {
-            Snack.show(this, "没有可重新生成的回答");
+            Snack.show(this, Tr.s("没有可重新生成的回答"));
             return;
         }
         String lastUser = "";
@@ -4740,10 +4740,10 @@ public final class MainActivity extends Activity {
                     loop.run(hist, text, sink());
                     commitPath(sessId, allHist, hist, pathFrom, startLeaf);
                 } catch (final Throwable t) {
-                    saveNotice(sessId, allHist, hist, pathFrom, startLeaf, "请求失败：" + t.getMessage());
+                    saveNotice(sessId, allHist, hist, pathFrom, startLeaf, Tr.s("请求失败：") + t.getMessage());
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            addErrorCapsule("请求失败：" + t.getMessage());
+                            addErrorCapsule(Tr.s("请求失败：") + t.getMessage());
                         }
                     });
                 } finally {
@@ -4782,7 +4782,7 @@ public final class MainActivity extends Activity {
         lastErrorText = "";
         runTextChars = 0;
         dropErrorCapsule();
-        taskBar.setText("运行中 · 0 个工具 · 0s");
+        taskBar.setText(Tr.s("运行中 · 0 个工具 · 0s"));
         taskBar.setAlpha(1f);
         taskBar.setVisibility(View.VISIBLE);
         ticker.removeCallbacks(tick);
@@ -4793,7 +4793,7 @@ public final class MainActivity extends Activity {
         ticker.removeCallbacks(tick);
         if (taskBar == null) return;
         long sec = Math.max(1, (System.currentTimeMillis() - runStartMs) / 1000);
-        taskBar.setText("完成 · " + runToolCount + " 个工具 · " + sec + "s");
+        taskBar.setText(Tr.s("完成 · ") + runToolCount + Tr.s(" 个工具 · ") + sec + "s");
         taskBar.postDelayed(new Runnable() {
             public void run() {
                 if (taskBar == null || running) return;
@@ -4909,10 +4909,10 @@ public final class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     public void run() {
                         com.copfire.flint.kernel.AppLog.i(MainActivity.this, "暂停",
-                                "流式正文 " + streamingBuf.length() + " 字");
+                                Tr.s("流式正文 ") + streamingBuf.length() + Tr.s(" 字"));
                         pausedNow = true;
                         closeTextSegment();
-                        addIconNotice(IconView.PAUSE, "已暂停 · 点下方「继续思考」接着写");
+                        addIconNotice(IconView.PAUSE, Tr.s("已暂停 · 点下方「继续思考」接着写"));
                         if (continuePill == null) addContinuePill();
                         scrollBottom();
                     }
@@ -5002,7 +5002,7 @@ public final class MainActivity extends Activity {
         et.setTextSize(14);
         et.setTextColor(Theme.text());
         et.setHintTextColor(Theme.caption());
-        et.setHint("写下你的回答");
+        et.setHint(Tr.s("写下你的回答"));
         et.setPadding(dp(12), dp(10), dp(12), dp(10));
         et.setBackground(Theme.round(Theme.surface2(), Theme.R_MD, this));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -5015,18 +5015,18 @@ public final class MainActivity extends Activity {
         box.addView(et);
 
         new AppDialog.Builder(this)
-                .setTitle("自己填写")
+                .setTitle(Tr.s("自己填写"))
                 .setView(box)
-                .setPositiveButton("提交", new android.content.DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("提交"), new android.content.DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String text = et.getText().toString().trim();
                         if (text.length() == 0) return;
                         live.reply(text);
-                        tag.setText("已选择");
+                        tag.setText(Tr.s("已选择"));
                         tag.setTextColor(Theme.primary());
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(Tr.s("取消"), null)
                 .show();
     }
 
@@ -5055,14 +5055,14 @@ public final class MainActivity extends Activity {
         final TextView tag = new TextView(this);
         tag.setTextSize(11);
         if (answered) {
-            tag.setText("已选择");
+            tag.setText(Tr.s("已选择"));
             tag.setTextColor(Theme.primary());
         } else if (readonly) {
             // 历史里没选过的（超时、切走、停止），给个明确说法
-            tag.setText("未选择");
+            tag.setText(Tr.s("未选择"));
             tag.setTextColor(Theme.text3());
         } else {
-            tag.setText("需要你确认");
+            tag.setText(Tr.s("需要你确认"));
             tag.setTextColor(Theme.text3());
         }
         card.addView(tag);
@@ -5106,7 +5106,7 @@ public final class MainActivity extends Activity {
                 row.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         if (live.isAnswered()) {
-                            Snack.show(MainActivity.this, "这个选择已经提交过了");
+                            Snack.show(MainActivity.this, Tr.s("这个选择已经提交过了"));
                             return;
                         }
                         if (multi) {
@@ -5123,7 +5123,7 @@ public final class MainActivity extends Activity {
                                 r.setClickable(false);
                             }
                             live.reply(opt);
-                            tag.setText("已选择");
+                            tag.setText(Tr.s("已选择"));
                             tag.setTextColor(Theme.primary());
                         }
                     }
@@ -5140,7 +5140,7 @@ public final class MainActivity extends Activity {
         }
         if (!readonly && !answered) {
             TextView custom = new TextView(this);
-            custom.setText("\u270E 自己填写…");
+            custom.setText(Tr.s("\u270E 自己填写…"));
             custom.setTextSize(14);
             custom.setPadding(dp(12), dp(11), dp(12), dp(11));
             LinearLayout.LayoutParams clp2 = new LinearLayout.LayoutParams(
@@ -5153,7 +5153,7 @@ public final class MainActivity extends Activity {
             custom.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     if (live.isAnswered()) {
-                        Snack.show(MainActivity.this, "这个选择已经提交过了");
+                        Snack.show(MainActivity.this, Tr.s("这个选择已经提交过了"));
                         return;
                     }
                     askCustomAnswer(live, tag);
@@ -5171,7 +5171,7 @@ public final class MainActivity extends Activity {
 
         if (multi && !answered && !readonly) {
             final TextView ok = new TextView(this);
-            ok.setText("确定");
+            ok.setText(Tr.s("确定"));
             ok.setTextSize(14);
             ok.setGravity(Gravity.CENTER);
             ok.setTextColor(0xFFFFFFFF);
@@ -5188,7 +5188,7 @@ public final class MainActivity extends Activity {
                         }
                     }
                     if (sb.length() == 0) {
-                        Snack.show(MainActivity.this, "先选至少一项");
+                        Snack.show(MainActivity.this, Tr.s("先选至少一项"));
                         return;
                     }
                     for (int j = 0; j < rows.size(); j++) {
@@ -5197,7 +5197,7 @@ public final class MainActivity extends Activity {
                                 Boolean.TRUE.equals(rows.get(j).getTag()), true);
                     }
                     live.reply(sb.toString());
-                    tag.setText("已选择");
+                    tag.setText(Tr.s("已选择"));
                     tag.setTextColor(Theme.primary());
                     v.setVisibility(View.GONE);
                 }
@@ -5217,7 +5217,7 @@ public final class MainActivity extends Activity {
                 public void run() {
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            tag.setText("已跳过 · 本轮不再等待");
+                            tag.setText(Tr.s("已跳过 · 本轮不再等待"));
                             tag.setTextColor(Theme.text3());
                             for (int j = 0; j < rows.size(); j++) {
                                 TextView r = rows.get(j);
@@ -5235,7 +5235,7 @@ public final class MainActivity extends Activity {
                     if (live.isAnswered()) return;
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            tag.setText("已超时 · 本轮不再等待");
+                            tag.setText(Tr.s("已超时 · 本轮不再等待"));
                             tag.setTextColor(Theme.text3());
                             for (int j = 0; j < rows.size(); j++) {
                                 TextView r = rows.get(j);
@@ -5306,7 +5306,7 @@ public final class MainActivity extends Activity {
         box.setBackgroundColor(0xFF151517);
 
         TextView head = new TextView(this);
-        head.setText("启动失败 — 请把下面的内容截图发我");
+        head.setText(Tr.s("启动失败 — 请把下面的内容截图发我"));
         head.setTextColor(0xFFFF6B6B);
         head.setTextSize(15);
         head.setTypeface(null, Typeface.BOLD);
@@ -5341,17 +5341,17 @@ public final class MainActivity extends Activity {
         com.copfire.flint.kernel.AppLog.i(this, "崩溃", "上次运行闪退：\n" + brief);
 
         new AppDialog.Builder(this)
-                .setTitle("上次可能遇到了问题")
-                .setMessage("检测到上一次运行异常退出，已记录崩溃信息。\n可以查看运行日志，或导出后发给 Copfire工作室。\n\n"
+                .setTitle(Tr.s("上次可能遇到了问题"))
+                .setMessage(Tr.s("检测到上一次运行异常退出，已记录崩溃信息。\n可以查看运行日志，或导出后发给 Copfire工作室。\n\n")
                         + brief)
-                .setPositiveButton("查看日志", new DialogInterface.OnClickListener() {
+                .setPositiveButton(Tr.s("查看日志"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         Intent i = new Intent(MainActivity.this, SettingsActivity.class);
                         i.putExtra("page", 18);
                         startActivity(i);
                     }
                 })
-                .setNegativeButton("导出日志", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Tr.s("导出日志"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         exportCrashLog(last);
                     }
@@ -5375,7 +5375,7 @@ public final class MainActivity extends Activity {
         try {
             startActivityForResult(i, REQ_EXPORT_CRASH_LOG);
         } catch (Throwable t) {
-            Snack.show(this, "没有可用的文件保存位置");
+            Snack.show(this, Tr.s("没有可用的文件保存位置"));
         }
     }
 
@@ -5385,7 +5385,7 @@ public final class MainActivity extends Activity {
                 String err = null;
                 try {
                     java.io.OutputStream os = getContentResolver().openOutputStream(uri);
-                    if (os == null) throw new Exception("无法写入");
+                    if (os == null) throw new Exception(Tr.s("无法写入"));
                     os.write(pendingExportText.getBytes("UTF-8"));
                     os.flush();
                     os.close();
@@ -5393,7 +5393,7 @@ public final class MainActivity extends Activity {
                 final String e2 = err;
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        Snack.show(MainActivity.this, e2 != null ? "导出失败：" + e2 : "已导出日志");
+                        Snack.show(MainActivity.this, e2 != null ? Tr.s("导出失败：") + e2 : Tr.s("已导出日志"));
                     }
                 });
             }

@@ -84,7 +84,7 @@ public final class MarketActivity extends Activity {
 
     /** 先读磁盘缓存（快），没有再联网拉索引。 */
     private void loadFromDisk() {
-        status.setText("正在读取本地缓存…");
+        status.setText(Tr.s("正在读取本地缓存…"));
         new Thread(new Runnable() {
             public void run() {
                 List<MarketClient.Item> list = null;
@@ -107,7 +107,7 @@ public final class MarketActivity extends Activity {
                         public void run() {
                             CACHE = fl;
                             adopt(fl);
-                            status.setText("已读取本地缓存 · 点右上角「刷新」重新拉取索引");
+                            status.setText(Tr.s("已读取本地缓存 · 点右上角「刷新」重新拉取索引"));
                             status.setOnClickListener(new View.OnClickListener() {
                                 public void onClick(View v) { load(); }
                             });
@@ -142,7 +142,7 @@ public final class MarketActivity extends Activity {
         root.addView(topBar());
 
         EditText box = new EditText(this);
-        box.setHint("搜索插件名、作者或描述");
+        box.setHint(Tr.s("搜索插件名、作者或描述"));
         box.setTextSize(14);
         box.setSingleLine(true);
         box.setTextColor(Theme.text());
@@ -167,7 +167,7 @@ public final class MarketActivity extends Activity {
         status.setTextSize(12);
         status.setTextColor(Theme.caption());
         status.setPadding(dp(20), dp(4), dp(20), dp(6));
-        status.setText("正在读取插件索引…");
+        status.setText(Tr.s("正在读取插件索引…"));
         root.addView(status);
 
         ScrollView sv = new ScrollView(this);
@@ -198,14 +198,14 @@ public final class MarketActivity extends Activity {
         bar.addView(back, new LinearLayout.LayoutParams(dp(44), dp(44)));
 
         TextView title = new TextView(this);
-        title.setText("插件市场");
+        title.setText(Tr.s("插件市场"));
         title.setTextSize(17);
         title.setTypeface(null, Typeface.BOLD);
         title.setTextColor(Theme.text());
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView refresh = new TextView(this);
-        refresh.setText("刷新");
+        refresh.setText(Tr.s("刷新"));
         refresh.setTextSize(13);
         refresh.setTextColor(Theme.link());
         refresh.setPadding(dp(10), dp(8), dp(6), dp(8));
@@ -224,7 +224,7 @@ public final class MarketActivity extends Activity {
     private void load() {
         if (loading) return;
         loading = true;
-        status.setText("正在读取插件索引（约 3MB）…");
+        status.setText(Tr.s("正在读取插件索引（约 3MB）…"));
         status.setOnClickListener(null);
         new Thread(new Runnable() {
             public void run() {
@@ -253,7 +253,7 @@ public final class MarketActivity extends Activity {
                         loading = false;
                         if (fl == null) {
                             loadError = fe;
-                            status.setText("读取失败：" + fe + "（点这里重试）");
+                            status.setText(Tr.s("读取失败：") + fe + Tr.s("（点这里重试）"));
                             status.setOnClickListener(new View.OnClickListener() {
                                 public void onClick(View v) { load(); }
                             });
@@ -308,9 +308,9 @@ public final class MarketActivity extends Activity {
         int from = page * PAGE_SIZE;
         int to = Math.min(shown.size(), from + PAGE_SIZE);
 
-        status.setText("共 " + shown.size() + " 个可装插件"
-                + (hiddenCount > 0 ? "（已隐藏 " + hiddenCount + " 个界面类）" : "")
-                + " · 第 " + (page + 1) + "/" + pages + " 页");
+        status.setText(Tr.s("共 ") + shown.size() + Tr.s(" 个可装插件")
+                + (hiddenCount > 0 ? Tr.s("（已隐藏 ") + hiddenCount + Tr.s(" 个界面类）") : "")
+                + Tr.s(" · 第 ") + (page + 1) + "/" + pages + Tr.s(" 页"));
 
         for (int i = from; i < to; i++) {
             listBox.addView(row(shown.get(i)));
@@ -324,7 +324,7 @@ public final class MarketActivity extends Activity {
             bar.setPadding(0, dp(8), 0, dp(16));
 
             TextView prev = new TextView(this);
-            prev.setText("‹ 上一页");
+            prev.setText(Tr.s("‹ 上一页"));
             prev.setTextSize(13);
             prev.setTextColor(page > 0 ? Theme.link() : Theme.caption());
             prev.setPadding(dp(8), dp(8), dp(12), dp(8));
@@ -341,7 +341,7 @@ public final class MarketActivity extends Activity {
             bar.addView(mid);
 
             TextView next = new TextView(this);
-            next.setText("下一页 ›");
+            next.setText(Tr.s("下一页 ›"));
             next.setTextSize(13);
             next.setTextColor(page < pages - 1 ? Theme.link() : Theme.caption());
             next.setPadding(dp(12), dp(8), dp(8), dp(8));
@@ -354,7 +354,7 @@ public final class MarketActivity extends Activity {
         }
         if (shown.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("没有匹配的插件");
+            empty.setText(Tr.s("没有匹配的插件"));
             empty.setTextSize(13);
             empty.setTextColor(Theme.caption());
             empty.setPadding(dp(4), dp(20), dp(4), dp(20));
@@ -387,10 +387,10 @@ public final class MarketActivity extends Activity {
         action.setTextSize(13);
         action.setPadding(dp(12), dp(6), dp(12), dp(6));
         if (it.installed) {
-            action.setText("已安装");
+            action.setText(Tr.s("已安装"));
             action.setTextColor(Theme.caption());
         } else {
-            action.setText("安装");
+            action.setText(Tr.s("安装"));
             action.setTextColor(Theme.link());
             action.setBackground(Theme.round(Theme.primarySoft(), Theme.R_XL, this));
         }
@@ -427,10 +427,10 @@ public final class MarketActivity extends Activity {
     // ------------------------------------------------------------ 安装
 
     private void install(final MarketClient.Item it, final TextView action) {
-        action.setText("安装中…");
+        action.setText(Tr.s("安装中…"));
         action.setTextColor(Theme.caption());
         action.setOnClickListener(null);
-        toast("开始安装 " + it.npm);
+        toast(Tr.s("开始安装 ") + it.npm);
 
         new Thread(new Runnable() {
             public void run() {
@@ -442,20 +442,20 @@ public final class MarketActivity extends Activity {
                     public void run() {
                         if (r.ok) {
                             it.installed = true;
-                            action.setText("已安装");
+                            action.setText(Tr.s("已安装"));
                             action.setTextColor(Theme.caption());
                             action.setBackground(null);
-                            toast("已安装 " + it.npm + "，可在设置 → 插件里查看");
+                            toast(Tr.s("已安装 ") + it.npm + Tr.s("，可在设置 → 插件里查看"));
                         } else {
-                            action.setText("重试");
+                            action.setText(Tr.s("重试"));
                             action.setTextColor(Theme.link());
                             action.setOnClickListener(new View.OnClickListener() {
                                 public void onClick(View v) { install(it, action); }
                             });
                             AppDialog.Builder b = new AppDialog.Builder(MarketActivity.this);
-                            b.setTitle("安装失败");
-                            b.setMessage(r.error == null ? "未知错误" : r.error);
-                            b.setPositiveButton("知道了", null);
+                            b.setTitle(Tr.s("安装失败"));
+                            b.setMessage(r.error == null ? Tr.s("未知错误") : r.error);
+                            b.setPositiveButton(Tr.s("知道了"), null);
                             b.show();
                         }
                     }

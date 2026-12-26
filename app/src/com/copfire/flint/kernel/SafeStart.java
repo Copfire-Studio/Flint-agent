@@ -1,5 +1,6 @@
 package com.copfire.flint.kernel;
 
+import com.copfire.flint.ui.Tr;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -55,12 +56,12 @@ public final class SafeStart {
                     (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return false;
             if (android.os.Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new NotificationChannel(CHANNEL, "打开应用",
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL, Tr.s("打开应用"),
                         NotificationManager.IMPORTANCE_DEFAULT));
             }
             Notification n = new Notification.Builder(ctx)
-                    .setContentTitle("需要手动打开")
-                    .setContentText(what == null ? "后台无法直接打开，点这里继续" : what)
+                    .setContentTitle(Tr.s("需要手动打开"))
+                    .setContentText(what == null ? Tr.s("后台无法直接打开，点这里继续") : what)
                     .setSmallIcon(android.R.drawable.stat_notify_chat)
                     .setContentIntent(pi)
                     .setAutoCancel(true)

@@ -44,6 +44,14 @@ done
 
 mkdir -p "$OUT"
 
+echo "[0/6] 文案翻译检查"
+if [ -f "$TOOLS/i18n_check.py" ]; then
+  python3 "$TOOLS/i18n_check.py" || {
+    echo "界面文案检查失败：新增中文文案请写成 Tr.s(\"…\") 并在 i18n/en.tsv 补英文（见 README「界面文案与翻译」）" >&2
+    exit 1
+  }
+fi
+
 echo "[1/6] javac"
 rm -rf "$OUT/classes" && mkdir -p "$OUT/classes"
 # 注意：-bootclasspath 指向 android.jar 时没有 LambdaMetafactory，

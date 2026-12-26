@@ -1,0 +1,853 @@
+# 简体中文原文	English
+未设置 API Key	No API key set
+没有余额字段	No balance field returned
+文件是空的	The file is empty
+zip 里没有找到聊天记录（找过 .json / .jsonl / .txt 条目）	No chat records found in the zip (looked for .json / .jsonl / .txt entries)
+messages 不是数组	messages is not an array
+这份文件里没有可导入的消息	No importable messages in this file
+通用 JSON	Generic JSON
+通用扫描	Generic scan
+认不出这种 JSON 结构。这份文件的结构是：	Unrecognized JSON structure. This file looks like:
+\n\n没有任何数组包含带 role/sender 与 content/text 的对象。	\n\nNo array found containing objects with role/sender and content/text.
+DeepSeek 导出	DeepSeek export
+导入的对话	Imported chat
+数组(	array(
+对象{	object{
+文件里没有内容	The file has no content
+数组里不是对象，认不出格式	Array items are not objects; unrecognized format
+认不出这种数组结构	Unrecognized array structure
+导出包里没有 sessions	No sessions in the export
+Flint 导出	Flint export
+导出包里没有消息	No messages in the export
+DeepSeek 导出里没有 chat_messages	No chat_messages in the DeepSeek export
+DeepSeek 导出里没有可用的消息	No usable messages in the DeepSeek export
+ChatGPT 导出	ChatGPT export
+ChatGPT 导出里没有可用的消息	No usable messages in the ChatGPT export
+Claude 导出	Claude export
+Claude 导出里没有可用的消息	No usable messages in the Claude export
+没有找到 role/content 形式的消消息	No role/content messages found
+通用消息数组	Generic message array
+认不出这个文件：既不是 JSON，也不是 JSONL	Can't read this file: neither JSON nor JSONL
+没有找到发布记录	No release found
+查询太频繁，请稍后再试	Too many requests, try again later
+被 GitHub 拒绝（403）	Rejected by GitHub (403)
+还没查过	Not checked yet
+刚刚查过	Checked just now
+ 分钟前查过	 min ago
+ 小时前查过	 h ago
+ 天前查过	 d ago
+解析不了域名，检查网络	Can't resolve the domain; check your network
+网络不可用	Network unavailable
+API Key 无效或已过期（HTTP 	API key invalid or expired (HTTP 
+验证通过，但接口未返回任何模型	Authentication OK, but the endpoint returned no models
+连接超时，请检查网络或 Base URL	Connection timed out; check your network or Base URL
+域名无法解析，请检查 Base URL	Can't resolve the domain; check your Base URL
+ 条消息 · 	 messages · 
+ 个工具	 tools
+ 字 · 工具调用 	 chars · tool calls 
+ 个	 
+responses 请求失败	responses request failed
+屏幕操作（读屏、点击、滑动、输入）靠系统的无障碍服务实现。	Screen control (reading, tapping, scrolling, typing) relies on Android's accessibility service.
+按 Android 的规定，这项权限只能由你自己在系统设置里打开，应用无法自行申请。\n\n	By Android's rules, only you can grant this permission in system settings — apps cannot request it.\n\n
+开启步骤：\n	Steps:\n
+1. 点下面「去开启」，会直接跳到本应用的无障碍页面\n	1. Tap "Turn on" below to jump straight to this app's accessibility page\n
+2. 打开「Flint 无障碍」开关，系统弹窗里点「允许」\n	2. Turn on "Flint Accessibility" and tap "Allow" in the system prompt\n
+3. 回到这里，状态会自动变成「已连接」\n\n	3. Come back here — the status will change to "Connected" by itself\n\n
+如果无障碍列表里根本没有「Flint 无障碍」这一项，或者开关是灰的点不动：	If "Flint Accessibility" is missing from the list, or its switch is greyed out:
+这是 Android 13 起对侧载安装应用的「受限设置」限制。先点下面「应用信息」，	that's Android 13+'s Restricted settings for sideloaded apps. First tap "App info" below,
+在该页面右上角 ⋮ 里选「允许受限设置」，再回到无障碍列表打开开关。	choose "Allow restricted settings" from the ⋮ menu at the top right, then turn the switch on in the accessibility list.
+需要先开启屏幕操作	Screen control needs to be enabled
+开启屏幕操作	Enable screen control
+去开启	Turn on
+无法打开系统设置，请手动进入 设置 → 无障碍	Can't open system settings; go to Settings → Accessibility manually
+稍后	Later
+应用信息	App info
+点右上角 ⋮ → 允许受限设置，然后回到无障碍里开启	Tap ⋮ at the top right → Allow restricted settings, then enable it in Accessibility
+无法打开应用信息页	Can't open the app info page
+电脑	Computer
+还没有画面\n让 AI 打开一个网页，或点下方「打开浏览器」	No screen yet\nAsk the AI to open a web page, or tap "Open browser" below
+打开浏览器	Open browser
+手动截图	Take screenshot
+截图	Screenshot
+尚未访问任何页面	No page visited yet
+还没有画面可以截	Nothing on screen to capture yet
+已保存 	Saved 
+保存失败	Save failed
+还没有截图	No screenshots yet
+关闭	Close
+还没有操作。让助手跑一次工具就会出现在这里。	No actions yet. They will show up here once the assistant runs a tool.
+运行中	Running
+后台运行	Background service
+Flint 正在后台运行	Flint is running in the background
+悬浮窗显示任务状态，点此回到应用	The floating bubble shows task status; tap to return to the app
+保持无障碍服务连接	Keeps the accessibility service connected
+思考中	Thinking
+请先打开应用	Please open the app first
+已收起，下次任务开始时出现	Hidden — will reappear next time a task starts
+已暂停	Paused
+思考中 · 	Thinking · 
+工具	Tool
+跟随系统	Follow system
+很小	Tiny
+小	Small
+标准	Standard
+偏大	Large+
+大	Large
+特大	X-Large
+超大	Huge
+Alpine 沙箱就绪（proot）	Alpine sandbox ready (proot)
+Alpine 沙箱不可用，退回 busybox 终端	Alpine sandbox unavailable; falling back to busybox terminal
+初始化用时 	Init took 
+当前 	Current 
+没有可用的浏览器打开下载页	No browser available to open the download page
+这台设备没有可用的语音识别服务	No speech recognition service on this device
+允许录音后再点一次麦克风	Allow recording, then tap the microphone again
+请说话…	Speak now…
+没听清，再试一次	Didn't catch that, try again
+语音输入不可用	Voice input unavailable
+一小时内不触发报警	Don't alarm for 1 hour
+知道了	Got it
+无障碍已用 root 自动恢复	Accessibility restored automatically with root
+无障碍没能自动恢复 · 点此手动开启	Accessibility couldn't be restored · tap to enable manually
+无障碍服务没连上 · 点此重试	Accessibility service not connected · tap to retry
+无障碍被系统关掉了 · 点此重新开启	Accessibility was turned off by the system · tap to re-enable
+已开启后台常驻，用来保住无障碍连接（设置 → 悬浮窗 可关）	Background service enabled to keep accessibility connected (turn off in Settings → Floating bubble)
+用户已停止	User stopped
+已停止生成，再按一次返回	Generation stopped, press back again to exit
+无法打开面板	Can't open the panel
+给 Flint 发消息	Message Flint
+已停止	Stopped
+未添加 API   ▾	No API yet   ▾
+还没有配置 AI 服务商 · 点此添加	No AI provider configured · tap to add
+未命名	Unnamed
+读取失败：	Failed to load: 
+ · 点此重试	 · tap to retry
+读取中…	Loading…
+点这里读取该接口的模型	Tap to load models for this endpoint
+管理配置…	Manage profiles…
+　强度 	　Effort 
+已切换到全局作用域	Switched to device scope
+没有存储权限，保持工作区	No storage permission; staying in workspace
+清空当前会话的所有消息	Clear all messages in this chat
+压缩对话历史并生成摘要	Compact chat history into a summary
+切换深度思考（推理等级 off ↔ high）	Toggle deep thinking (reasoning off ↔ high)
+切换提示词预设是否注入	Toggle prompt presets injection
+列出所有可用指令	List all commands
+。用法：/thinking 0-5（0 off，5 max）	. Usage: /thinking 0-5 (0 off, 5 max)
+参数要是 0-5 的数字	Argument must be a number 0-5
+参数超出范围，只接受 0-5	Out of range; only 0-5 accepted
+推理强度：	Reasoning effort: 
+提示词预设：已停用	Prompt presets: off
+提示词预设：已启用	Prompt presets: on
+已清空当前会话	Current chat cleared
+当前会话还没有内容	Current chat is empty
+这个会话有分支，暂不压缩：压缩会删掉较早的消息，分支会跟着丢	This chat has branches, skipping compaction: it would drop earlier messages and branches
+已压缩对话历史	Chat history compacted
+历史还没到需要压缩的长度	History is not long enough to compact yet
+压缩对话历史为摘要	Compact history into summary
+输入 0-5 调整强度	Enter 0-5 to set effort
+提示词预设	Prompt presets
+查看全部指令	Show all commands
+）· 输入 0-5 调整	) · enter 0-5 to adjust
+已开启 · 点击切换	On · tap to toggle
+已关闭 · 点击切换	Off · tap to toggle
+插件指令	Plugin command
+可用指令	Available commands
+命令失败：	Command failed: 
+（命令没有输出）	(no output)
+空列表	empty list
+正在读取模型列表…	Loading model list…
+先在设置里填写 API Key	Set an API key in Settings first
+对话	Chats
+按分组整理，长按会话可移动	Organized by group; long-press a chat to move it
+新建会话	New chat
+多选	Select
+置顶	Pin
+删除	Delete
+取消	Cancel
+未分组	Ungrouped
+空文件夹 · 长按会话可移入	Empty folder · long-press a chat to move it here
+新对话	New chat
+分支	Branches
+＋  新建分组	＋  New group
+重命名分组	Rename group
+删除分组	Delete group
+先勾选会话	Select some chats first
+已置顶 	Pinned 
+ 个会话	 chats
+删除 	Delete 
+删除后无法恢复。	This cannot be undone.
+已删除 	Deleted 
+取消置顶	Unpin
+重命名	Rename
+重命名会话	Rename chat
+移到分组  ›	Move to group  ›
+移出分组	Remove from group
+删除会话	Delete chat
+新建分组并移入…	New group and move in…
+新建分组	New group
+移到分组	Move to group
+删除分组「	Delete group "
+组里的会话会回到「未分组」，不会被删除。	Chats in it move back to "Ungrouped" and won't be deleted.
+分组名	Group name
+确定	OK
+名字不能为空	Name cannot be empty
+删除后无法恢复，确定吗？	This cannot be undone. Delete anyway?
+已删除会话	Chat deleted
+这段回答被暂停过 · 点下方「继续思考」接着写	This answer was paused · tap "Continue" below to resume
+▸ 继续思考	▸ Continue
+\n点击复制	\nTap to copy
+已复制提示信息	Notice copied
+⚠ 请求失败：	⚠ Request failed: 
+\n点击复制完整报错	\nTap to copy full error
+已复制报错信息	Error copied
+这条消息没有可选择的文字	This message has no selectable text
+无法进入选择模式	Can't enter selection mode
+正在生成，先停止再切换分支	Still generating; stop first to switch branches
+正在生成，先停止	Still generating; stop first
+这条没有对应的提问，无法重新生成	No matching prompt for this message; can't regenerate
+请求失败：	Request failed: 
+选择文本	Select text
+复制	Copy
+重新生成	Regenerate
+朗读	Read aloud
+从这里继续（分支）	Continue from here (branch)
+正在生成，先停止再分支	Still generating; stop first to branch
+ · 分支	 · branch
+已在新会话中打开这条分支，原会话保持不变	Opened this branch in a new chat; the original chat is unchanged
+这台设备没有可用的语音引擎	No speech engine on this device
+已停止朗读	Stopped reading
+已复制	Copied
+ · 二进制	 · binary
+ · 文本 	 · text 
+ 字	 chars
+联网搜索	Web search
+读取网页	Read web page
+失败	Failed
+完成	Done
+（无结果）	(no results)
+读取屏幕	Read screen
+点击	Tap
+输入文字	Type text
+滚动	Scroll
+返回	Back
+回到桌面	Home
+点击坐标	Tap at coordinates
+滑动	Swipe
+长按	Long-press
+查找文字	Find text
+列目录	List directory
+读文件	Read file
+写文件	Write file
+建目录	Create directory
+文件信息	File info
+发送通知	Send notification
+运行中 · 	Running · 
+ 个工具 · 	 tools · 
+关闭思考	No thinking
+默认	Default
+已暂停，点「继续思考」接着写	Paused; tap "Continue" to resume
+没有可继续的回答	Nothing to continue
+还没有配置 AI 服务商	No AI provider configured yet
+先添加一个服务商（地址与 API Key）才能开始对话。	Add a provider (endpoint and API key) to start chatting.
+去添加	Add one
+没有这条指令，输入 /help 看可用列表	Unknown command; type /help for the list
+ 张图片）	 images)
+选择图片	Choose images
+无法打开图片选择器	Can't open the image picker
+已选 	Selected 
+ 张图片 · 点此清除	 images · tap to clear
+选择文件	Choose files
+无法打开文件选择器	Can't open the file picker
+图片读取失败	Failed to read image
+已添加 	Added 
+ 张图片（已压缩）	 images (compressed)
+最多附带 	Max 
+ 个文件	 files
+无法打开 	Can't open 
+ 太大（单文件上限 2MB）	 is too large (2MB per file max)
+读取 	Failed to read 
+ 失败：	: 
+附件内容已达上限，请先移除一些文件	Attachment limit reached; remove some files first
+文件	File
+ 个文件 · 点卡片可预览，✕ 移除	 files · tap a card to preview, ✕ to remove
+大小 	Size 
+移除	Remove
+正在生成，先停止再重试	Still generating; stop first to retry
+没有可重新生成的回答	Nothing to regenerate
+运行中 · 0 个工具 · 0s	Running · 0 tools · 0s
+完成 · 	Done · 
+流式正文 	Streamed text 
+已暂停 · 点下方「继续思考」接着写	Paused · tap "Continue" below to resume
+写下你的回答	Type your answer
+自己填写	Write my own
+提交	Submit
+已选择	Selected
+未选择	Not selected
+需要你确认	Needs your input
+这个选择已经提交过了	This choice was already submitted
+✎ 自己填写…	✎ Write my own…
+先选至少一项	Select at least one
+已跳过 · 本轮不再等待	Skipped · not waiting this turn
+已超时 · 本轮不再等待	Timed out · not waiting this turn
+启动失败 — 请把下面的内容截图发我	Failed to start — please screenshot the text below and send it to me
+上次可能遇到了问题	Something may have gone wrong last time
+检测到上一次运行异常退出，已记录崩溃信息。\n可以查看运行日志，或导出后发给 Copfire工作室。\n\n	The previous run exited abnormally; crash info was recorded.\nYou can view the run log, or export it and send it to Copfire Studio.\n\n
+查看日志	View log
+导出日志	Export log
+没有可用的文件保存位置	No writable save location
+无法写入	Could not write
+导出失败：	Export failed: 
+已导出日志	Log exported
+正在读取本地缓存…	Reading local cache…
+已读取本地缓存 · 点右上角「刷新」重新拉取索引	Loaded from local cache · tap "Refresh" at top right to fetch the index again
+搜索插件名、作者或描述	Search plugin name, author or description
+正在读取插件索引…	Reading plugin index…
+插件市场	Plugin market
+刷新	Refresh
+正在读取插件索引（约 3MB）…	Reading plugin index (about 3MB)…
+（点这里重试）	(tap here to retry)
+共 	Total 
+ 个可装插件	 installable plugins
+（已隐藏 	 (
+ 个界面类）	 UI-only hidden)
+ · 第 	 · Page 
+ 页	 
+‹ 上一页	‹ Prev
+下一页 ›	Next ›
+没有匹配的插件	No matching plugins
+已安装	Installed
+安装	Install
+安装中…	Installing…
+开始安装 	Installing 
+已安装 	Installed 
+，可在设置 → 插件里查看	, view it in Settings → Plugins
+重试	Retry
+安装失败	Install failed
+未知错误	Unknown error
+还没有任何插件。点上面的「查看插件格式示例」可以写入一个能直接跑的示例。	No plugins yet. Tap "View plugin format sample" above to write a ready-to-run example.
+  · 内置	  · built-in
+启用失败：	Failed to enable: 
+加载失败：	Failed to load: 
+等待 JS 运行时就绪…	Waiting for JS runtime…
+没有注册任何工具（只支持 ctx.tools.register 的插件）	No tools registered (only plugins using ctx.tools.register are supported)
+已停用 · 	Disabled · 
+（没有写描述）	(no description)
+\n版本：	\nVersion: 
+\n作者：	\nAuthor: 
+\n来源：内置	\nSource: built-in
+\n来源：DSH JS 插件（实验性）	\nSource: DSH JS plugin (experimental)
+\n支持：export function apply(ctx) + ctx.tools.register	\nSupported: export function apply(ctx) + ctx.tools.register
+\n不支持：ctx.on / ctx.plugin / ctx.service、Node 模块	\nNot supported: ctx.on / ctx.plugin / ctx.service, Node modules
+\n来源：	\nSource: 
+\n\n⚠ 加载失败：	\n\n⚠ Failed to load: 
+\n\n工具：	\n\nTools: 
+（无）	(none)
+\n\n接口：	\n\nEndpoint: 
+\n请求方式：	\nMethod: 
+插件格式	Plugin format
+写入示例到插件目录	Write sample to plugin directory
+示例 JSON 已复制，可以粘到自己的 plugin.json 里改	Sample JSON copied; paste it into your own plugin.json and edit
+没有可写的插件目录，请检查存储权限	No writable plugin directory; check storage permission
+已写入 	Written to 
+写入失败：	Write failed: 
+不推理，直接给答案	No reasoning, answer directly
+少量思考，响应最快	Light thinking, fastest response
+日常默认	Default for daily use
+更细致的推理	More thorough reasoning
+复杂问题深推理，较慢	Deep reasoning for hard problems, slower
+最大强度，耗时明显	Maximum effort, noticeably slower
+状态：	Status: 
+请在系统设置里允许「显示在其他应用上层」	Please allow "Display over other apps" in system settings
+无障碍服务已连接，屏幕操作可用。	Accessibility service connected; screen control is available.
+系统没有列出本应用的无障碍服务，所以无障碍列表里找不到可以打开的开关。	Android didn't list this app's accessibility service, so there's no switch to turn on in the accessibility list.
+下面几个入口按顺序试，最后一项会生成一份逐项检查结果。	Try the entries below in order; the last one produces a checklist-style diagnosis.
+系统里已经打开了这个服务，但当前还没连接上。	The service is enabled in the system, but not connected yet.
+通常再等一下就好；一直不连的话，把本应用从最近任务里划掉重开一次。	Usually it connects in a moment; if not, swipe this app out of Recents and reopen it.
+屏幕操作依赖系统的无障碍服务，需要你在系统设置里开启一次。	Screen control relies on the system accessibility service; you need to enable it once in system settings.
+点上面那一行会直接跳到本应用的开关页。	Tapping the row above jumps straight to this app's switch page.
+打开无障碍设置	Open accessibility settings
+打开应用信息（部分系统需先解除限制）	Open app info (some systems need restrictions lifted first)
+尝试用 root 直接开启	Try enabling directly with root
+复制无障碍诊断信息	Copy accessibility diagnostics
+已复制，粘贴发给开发者即可定位问题	Copied — paste it to the developer to help diagnose
+长期记忆	Long-term memory
+（还没有任何记忆）	(no memories yet)
+编辑	Edit
+清空记忆	Clear memory
+清空长期记忆	Clear long-term memory
+所有记住的事实都会被删除，无法恢复。	All remembered facts will be deleted; this cannot be undone.
+清空	Clear
+这份内容会随每次对话一起发给模型。模型可以通过 memory.update 工具	This content is sent to the model with every chat. The model can add entries via the memory.update tool
+写入新条目；也可以在这里直接改。有体积上限，超出后会从最早的条目开始丢弃。	; you can also edit it here. There is a size limit — beyond it, the oldest entries are dropped first.
+每行一条，例如：- 2026-11-19 用户偏好深色模式	One per line, e.g. - 2026-11-19 user prefers dark mode
+编辑长期记忆	Edit long-term memory
+保存	Save
+已保存	Saved
+定时任务	Scheduled tasks
+还没有定时任务。新建后，到点会由系统在后台执行，	No scheduled tasks yet. Once created, they run in the background at the set time,
+结果保存为一个名为「定时任务」分组的会话，并推送一条通知。	the result is saved to a chat in the "Scheduled tasks" group, and a notification is posted.
+已启用	Enabled
+已停用	Disabled
+停用	Disable
+启用	Enable
+立即执行一次	Run once now
+已触发，稍后查看通知	Triggered; check the notification shortly
+＋ 新建任务	＋ New task
+使用系统闹钟，不额外申请精确闹钟权限，因此触发时间可能有几分钟误差；	Uses the system alarm and doesn't request exact-alarm permission, so timing may drift by a few minutes;
+手机重启后会自动重新登记。	tasks are re-registered automatically after a reboot.
+例如：汇总今天的天气和日程	e.g. Summarize today's weather and schedule
+提示词	Prompt
+时间（24 小时制，如 09:00）	Time (24-hour, e.g. 09:00)
+重复	Repeat
+每天	Daily
+工作日	Weekdays
+一次	Once
+重复方式：	Repeat: 
+新建定时任务	New scheduled task
+提示词不能为空	Prompt cannot be empty
+时间格式应为 HH:mm	Time must be in HH:mm format
+已保存，到点自动执行	Saved; it will run automatically at the set time
+MCP 服务器	MCP servers
+还没有接入 MCP 服务器。接入后，每台服务器会成为一个工具	No MCP servers connected yet. Each connected server becomes a tool
+「mcp.名称」，模型可以先用 action=list 查看它的工具，再调用。	"mcp.name"; the model can call action=list to see its tools first, then invoke them.
+＋ 添加服务器	＋ Add server
+只支持 HTTP 型服务器（URL 指向 JSON-RPC 端点）。	Only HTTP servers are supported (a URL pointing to a JSON-RPC endpoint).
+需要令牌时填 Bearer 值。stdio 型服务器在 Android 上无法启动子进程，未支持。	Fill in the Bearer value if a token is needed. stdio servers can't spawn subprocesses on Android and are not supported.
+例如：本机工具	e.g. Local tools
+可留空	Optional
+名称	Name
+地址	URL
+令牌	Token
+添加 MCP 服务器	Add MCP server
+名称不能为空	Name cannot be empty
+地址需要以 http:// 或 https:// 开头	URL must start with http:// or https://
+已添加，重开应用后生效	Added; reopen the app to take effect
+凭据	Credentials
+在 q.qq.com 创建机器人后获得	Obtained after creating a bot at q.qq.com
+clientSecret（已保存时留空表示不修改）	clientSecret (leave blank to keep the saved one)
+只在本机加密保存	Encrypted and stored on this device only
+扫码连接（官方绑定流程）	Connect by QR scan (official binding flow)
+保存凭据	Save credentials
+appId 与 clientSecret 都需要填写	Both appId and clientSecret are required
+已保存（secret 已加密）	Saved (secret encrypted)
+连接	Connection
+停用机器人	Disable bot
+启用机器人	Enable bot
+测试连接	Test connection
+QQ 连接日志	QQ connection log
+响应范围	Response scope
+名单模式	List mode
+白名单：只响应名单内；黑名单：除名单外都响应	Allowlist: only listed IDs get replies; denylist: everyone except listed IDs
+白名单	Allowlist
+黑名单	Denylist
+全部	All
+群聊	Group chats
+关闭后群里 @ 机器人不会得到回应	When off, @mentions in groups get no reply
+允许	Allow
+禁止	Block
+私聊	Private chats
+关闭后单聊消息不会得到回应	When off, direct messages get no reply
+保存聊天记录	Save chat history
+QQ 里的对话是否存进本应用的会话记录	Whether QQ chats are stored in this app's chat history
+保留	Keep
+不保留	Don't keep
+最近收到的来源	Recent senders
+还没有收到过消息。对方发一条消息后，这里会显示它的 openid。	No messages received yet. Once someone sends a message, their openid will show up here.
+  · 点此加入名单	  · tap to add to list
+已加入名单	Added to list
+今日已回复 	Replied today: 
+ 条，上限 	; limit 
+每日回复上限	Daily reply limit
+0 = 不限制	0 = unlimited
+请填数字，0 表示不限制	Enter a number; 0 means unlimited
+已设为不限制	Set to unlimited
+已设为每天 	Set to 
+ 条	 per day
+名单	List
+群 openid 或用户 openid，一行一个	Group openid or user openid, one per line
+保存名单	Save list
+白名单为空：当前不会响应任何人	Allowlist is empty: nobody will get replies
+ 项	 items
+被动回复有 5 分钟窗口，因此机器人会先回「处理中」，	Passive replies have a 5-minute window, so the bot first replies "Working on it",
+再把 Agent 的结果作为第二条发出。仅支持官方平台，不使用任何个人号协议。	then sends the agent's result as a second message. Official platform only — no personal-account protocols are used.
+还没有日志。启用机器人后，握手与事件都会记在这里。	No log yet. Once the bot is enabled, handshakes and events are recorded here.
+连接日志	Connection log
+正在创建绑定任务…	Creating a binding task…
+用手机 QQ 扫描下方二维码完成绑定；扫码后会自动写入 AppID 与 AppSecret。	Scan the QR code below with mobile QQ to bind; AppID and AppSecret are filled in automatically.
+无法扫码？在浏览器打开	Can't scan? Open in browser
+扫码绑定机器人	Bind bot by QR scan
+绑定成功：AppID 	Bound: AppID 
+二维码已过期，请重新点扫码连接	QR code expired; tap Connect by QR scan again
+先填写并保存凭据	Fill in and save credentials first
+测试中：换 token → 取网关 → 建连…	Testing: get token → get gateway → connect…
+token 失败：	token failed: 
+token 成功\n	token OK\n
+网关获取失败	Failed to get gateway
+网关：	Gateway: 
+identify 发送失败：	identify send failed: 
+✅ READY 收到：连接可用	✅ READY received: connection OK
+❌ 未收到 READY	❌ No READY received
+失败：	Failed: 
+已启用，正在连接…	Enabled, connecting…
+操作失败：	Operation failed: 
+对话记录	Chat history
+导入对话记录	Import chat history
+直接选导出的 zip 即可，不用先解压。\n	Just pick the exported zip — no need to unzip first.\n
+已支持：DeepSeek 导出（chat_sessions 内的会话文件）、ChatGPT、	Supported: DeepSeek export (chat files in chat_sessions), ChatGPT,
+Claude、本应用的导出包，以及任何「带角色与正文的消息列表」的 JSON。\n	Claude, this app's export, and any JSON with a list of messages that have roles and content.\n
+思考过程会一并保留；工具调用记录与免责声明不会导入。\n	Thinking is kept; tool-call records and disclaimers are not imported.\n
+导入总是新建会话，不会覆盖现有记录。	Imports always create new chats and never overwrite existing ones.
+导出全部对话记录	Export all chat history
+导出的是一个 json 文件，含所有会话、分支与分组；	Exports a single json file with all chats, branches and groups;
+换设备时导入它即可完整搬过去。	import it on a new device to move everything over.
+删除所有历史对话	Delete all chat history
+所有会话、分支和分组都会被删除，无法恢复。	All chats, branches and groups will be deleted; this cannot be undone.
+建议先导出一份备份。确定吗？	Consider exporting a backup first. Continue?
+全部删除	Delete all
+已删除全部历史，并新建了一个空会话	All history deleted; a new empty chat was created
+只影响本机的会话记录，不影响 API Key、插件与凭据库。	Only affects chat history on this device; API keys, plugins and credentials are untouched.
+应用设置备份	App settings backup
+导出应用设置	Export app settings
+导入应用设置	Import app settings
+备份包含：设置参数、API Key、各套接口配置、QQ 机器人、	The backup includes: preferences, API keys, endpoint profiles, QQ bot,
+MCP 与定时任务。\n	MCP servers and scheduled tasks.\n
+注意：为便于跨设备恢复，API Key 与 QQ AppSecret 在备份文件中是明文，	Note: to make cross-device restore easy, API keys and the QQ AppSecret are stored in plain text in the backup file;
+请妥善保管该文件。导入会覆盖当前同名设置。	keep it safe. Importing overwrites matching settings.
+没有可用的文件选择器	No file picker available
+已导出应用设置	App settings exported
+读不到这个文件	Can't read this file
+导入失败：	Import failed: 
+已导入应用设置	App settings imported
+导入失败	Import failed
+\n\n能识别的格式：DeepSeek 导出、ChatGPT 导出、	\n\nRecognized formats: DeepSeek export, ChatGPT export,
+Claude 导出（zip 直读）、本应用的导出包，以及含 role/content 的 JSON 或 JSONL。	Claude export (zip read directly), this app's export, and JSON or JSONL with role/content.
+导入完成	Import complete
+来源：	Source: 
+\n会话 	\nChats: 
+ 个，消息 	, messages: 
+ 条。	.
+\n\n回到聊天页，打开会话列表就能看到。	\n\nGo back to the chat page and open the chat list to see them.
+导出失败	Export failed
+已导出 	Exported 
+功能设置	Features
+悬浮窗、无障碍、上下文记忆	Floating bubble, accessibility, context memory
+给 AI 用的凭据，不进聊天记录	Credentials for the AI — never shown in chat
+提前交代工作环境与背景	Brief the AI on your setup and context
+在应用内执行系统命令	Run shell commands in the app
+内置虚拟机	Built-in VM
+实时画面与截图	Live screen and screenshots
+查看 AI 正在访问的页面	Watch the pages the AI is browsing
+AI 跨对话记住的事实，可查看与编辑	Facts the AI remembers across chats; view and edit
+到点自动执行一条提示词	Run a prompt automatically at a set time
+接入外部工具服务器（HTTP）	Connect external tool servers (HTTP)
+QQ 机器人	QQ bot
+接入官方 QQ 机器人	Connect the official QQ bot
+数据管理	Data
+导入 / 导出对话记录、清空历史	Import / export chats, clear history
+账户余额	Account balance
+API 请求数	API requests
+累计消耗 token	Tokens used
+输入 	In 
+ · 输出 	 · out 
+点此查询	Tap to check
+正在查询余额…	Checking balance…
+查询失败：	Check failed: 
+选择服务商	Choose a provider
+配置名称	Profile name
+接口地址	Endpoint URL
+模型不用在这里填，聊天页的模型弹层会按这套接口读取的列表里直接选。	No need to enter models here: the model popup in the chat page lets you pick from what this endpoint returns.
+新增配置 · 	New profile · 
+已有同名配置	A profile with that name already exists
+已新增配置	Profile added
+配置名称，例如「官方」「中转」	Profile name, e.g. "Official" or "Relay"
+模型不需要在这里填：聊天页的模型弹层会按这套接口读取的列表里直接选。	Models don't need to be filled in here: the model popup in the chat page picks from what this endpoint returns.
+新增配置	New profile
+编辑配置	Edit profile
+DeepSeek 官方	DeepSeek official
+Anthropic（OpenAI 兼容）	Anthropic (OpenAI-compatible)
+Google Gemini（OpenAI 兼容）	Google Gemini (OpenAI-compatible)
+智谱 GLM	Zhipu GLM
+通义千问（兼容模式）	Qwen (compatible mode)
+硅基流动	SiliconFlow
+本地 Ollama	Local Ollama
+配置档案	Profiles
+使用中	Active
+切换	Switch
+未填地址	No endpoint set
+已切换到「	Switched to "
+已删除「	Deleted "
+，当前没有配置	, no profiles left
+＋ 添加 AI 服务商	＋ Add AI provider
+每份配置各自保存地址、密钥与模型。聊天页标题下方的模型弹层里也能直接切换。	Each profile keeps its own endpoint, key and model. You can also switch from the model popup under the chat title.
+模型	Models
+重新读取模型列表	Reload model list
+模型与推理强度在聊天页标题下方切换。	Model and reasoning effort are switched under the chat title.
+网络	Network
+（默认）	 (default)
+自定义请求的 User-Agent，留空使用默认 Flint/	Custom User-Agent for requests; leave empty to use the default Flint/
+。仅作用于对话请求。	. Applies to chat requests only.
+留空使用默认 Flint/	Leave empty for the default Flint/
+发送给模型接口的 User-Agent 头。留空恢复默认。	User-Agent header sent to the model endpoint. Leave empty to restore the default.
+已恢复默认 User-Agent	Restored default User-Agent
+已保存 User-Agent	User-Agent saved
+开启后模型可用本地 web__search / web__fetch 查资料	When on, the model can use local web__search / web__fetch
+开启时，工具表里会带上本地 web__search（搜索）与 web__fetch（读网页）；	When on, the tool list includes local web__search (search) and web__fetch (read page);
+关闭时这两个工具不声明，模型不能联网。终端、文件、屏幕等本地工具不受影响。	when off these two tools are not declared and the model can't go online. Local tools (terminal, files, screen) are unaffected.
+屏幕操作	Screen control
+屏幕操作（无障碍）	Screen control (accessibility)
+允许 Agent 读取和操作屏幕	Allow the agent to read and control the screen
+悬浮窗	Floating bubble
+已获得「显示在其他应用上层」权限。	Permission "Display over other apps" is granted.
+需要先在系统设置里允许「显示在其他应用上层」，否则气泡不会出现。	Allow "Display over other apps" in system settings first, or the bubble won't appear.
+显示悬浮窗	Show floating bubble
+任务运行时显示一个贴边胶囊：在干什么、多久、可暂停	Shows a docked capsule while a task runs: what it's doing, for how long, tap to pause
+后台常驻	Background service
+挂一条常驻通知吊住进程，避免系统把无障碍服务一起回收	A persistent notification keeps the process alive so Android doesn't kill the accessibility service too
+授予悬浮窗权限	Grant overlay permission
+上下文记忆	Context memory
+自动压缩上下文	Auto-compact context
+接近上限时把较早的对话压成摘要，避免请求被拒	Summarizes older turns near the limit so requests aren't rejected
+当前会话	Current chat
+ 条消息 · 约 	 messages · about 
+这是当前会话的上下文占用估算	This is an estimate of context usage in the current chat
+立即压缩当前会话	Compact current chat now
+已压缩：	Compacted: 
+当前不需要压缩	No compaction needed now
+压缩失败：	Compaction failed: 
+插件	Plugins
+把 plugin.json 放进下面这个目录，工具就会出现在对话里。	Drop plugin.json into the directory below and its tools appear in chat.
+一个插件一个文件夹，或者直接放单个 .json 文件都可以。	One folder per plugin, or just a single .json file.
+插件目录 · 点击复制路径	Plugin directory · tap to copy path
+已复制：	Copied: 
+重新扫描插件	Rescan plugins
+打开插件市场	Open plugin market
+无法打开插件市场	Can't open plugin market
+查看插件格式示例	View plugin format sample
+外观	Appearance
+主题	Theme
+跟随系统时随系统深色模式自动切换	Follows the system dark mode when set to Follow system
+浅色	Light
+深色	Dark
+字体大小	Font size
+动态取色	Dynamic color
+跟随系统壁纸的强调色（Android 12+）	Follow the system wallpaper accent color (Android 12+)
+开启	On
+正在检查…	Checking…
+检查失败：	Check failed: 
+已是最新版本	Already up to date
+有新版本：	New version available: 
+没有可用的浏览器	No browser available
+（暂无运行日志）	(no log yet)
+运行日志	Run log
+已清空运行日志	Run log cleared
+清空日志	Clear log
+已清空 QQ 连接日志	QQ connection log cleared
+（暂无连接日志）	(no connection log yet)
+DeepSeek 官方 API（deepseek-chat / deepseek-flash）	DeepSeek official API (deepseek-chat / deepseek-flash)
+支持 Codex、DeepSeek、Moonshot、Groq 等兼容厂商	Supports compatible vendors such as Codex, DeepSeek, Moonshot, Groq
+支持 Claude 及兼容 Anthropic 协议的服务商	Supports Claude and Anthropic-compatible providers
+支持 Gemini 系列及 Google AI Studio	Supports Gemini models and Google AI Studio
+支持 Grok 系列模型	Supports Grok models
+支持 Kimi K2 等 moonshot 系列模型	Supports Kimi K2 and other moonshot models
+聚合 GPT、Claude、Gemini、Llama 等主流模型	Aggregates GPT, Claude, Gemini, Llama and other popular models
+选择 AI 服务商	Choose an AI provider
+你可以添加同一服务商的多个实例（例如工作和个人账户）。	You can add several instances of the same provider (e.g. work and personal accounts).
+OpenAI 和 Anthropic 也支持兼容的第三方端点——选择匹配的协议后再设置自定义 API Base URL。	OpenAI and Anthropic also work with compatible third-party endpoints — pick the matching protocol, then set a custom API Base URL.
+手动填写名称、地址与 API Key，设置与其他服务商相同	Enter name, URL and API key manually; settings work like any provider
+自定义	Custom
+选择身份验证方式	Choose authentication
+支持 OpenAI 官方 API 与兼容的第三方端点	Works with the official OpenAI API and compatible third-party endpoints
+使用 	Sign in with 
+ 账号登录	 account
+OAuth 登录暂未接入，请先用 API Key	OAuth sign-in isn't available yet; use an API key for now
+选择与你账户匹配的身份验证方式。OAuth 通过服务商的网页流程登录；	Pick the auth method for your account. OAuth signs in via the provider's web flow;
+API Key 使用账户面板里的密钥。	API key uses the key from your account dashboard.
+标识	Identity
+标签	Label
+例如 OpenAI	e.g. OpenAI
+标签会显示在服务商列表和模型选择器里。	The label shows in the provider list and model selector.
+凭证	Credentials
+密钥只保存在本机的配置档案里。	The key is stored only in this device's profile.
+端点	Endpoint
+自定义 API 地址（可选）	Custom API URL (optional)
+自动追加 "/v1"	Auto-append "/v1"
+"/v1" 会自动追加 —— 只填主机部分即可。	"/v1" is appended automatically — just enter the host
+留空使用默认端点。"/v1" 会自动追加 —— 只填主机部分。	Leave empty for the default endpoint. "/v1" is appended automatically — just enter the host.
+接口格式	API format
+POST /responses 格式：input / instructions / 流式事件按 OpenAI Responses API 解析。	POST /responses format: input / instructions / streaming events parsed as OpenAI Responses API.
+标准的 /v1/chat/completions 格式，兼容大多数 OpenAI 兼容服务。	Standard /v1/chat/completions format, compatible with most OpenAI-compatible services.
+保存修改	Save changes
+添加 AI 服务商	Add AI provider
+请先填写 API Key	Enter an API key first
+修改配置：	Edited profile: 
+已保存：	Saved: 
+添加 AI 服务商：	Added AI provider: 
+已添加服务商：	Provider added: 
+预览文字大小	Font size preview
+你可以拖动滑块来调整字体大小。	Drag the slider to adjust the font size.
+如果在使用过程中存在问题或建议，可到 Copfire工作室 的 GitHub 项目页反馈。	If you run into problems or have suggestions, report them on Copfire Studio's GitHub project page.
+版本	Version
+当前版本	Current version
+更新	Updates
+检查更新	Check for updates
+自动检查更新	Auto-check for updates
+每次打开应用时查一次，每天最多一次	Once per launch, at most once a day
+接收 Beta 版本	Receive beta builds
+开启后，测试版本也会提示更新	When on, prereleases are offered too
+开源	Open source
+本项目以 MIT 协议开源，构建脚本随源码一起提供，可以自己跑一遍再签名。	Open-sourced under MIT; build scripts ship with the source, so you can build and sign it yourself.
+源码仓库	Source repository
+开源许可	Licence
+开发者团队	Developer team
+Copfire工作室	Copfire Studio
+问题反馈与建议请走仓库 issue，能最快被看到。	Report problems and suggestions via repo issues — that gets seen fastest.
+提交 issue	Open an issue
+更新已下载的语言包	Update downloaded language packs
+正在更新语言包…	Updating language packs…
+语言包已是最新	Language packs are up to date
+有 	Failed to update 
+ 个更新失败	 packs
+记忆库	Vault
+这里的值加密保存在本机，AI 只能把值直接填进屏幕输入框，	Values are stored encrypted on this device; the AI can only type them into screen fields,
+不会读到内容，也不会出现在聊天记录里。	never sees the content, and they never appear in chat history.
+新增条目	New entry
+还没有条目。可以把常用网站的账号密码放进来。	No entries yet. You can store logins for frequently used sites here.
+（无说明）	(no note)
+名称，例如 GitHub	Name, e.g. GitHub
+用途，例如 登录网页版	Purpose, e.g. Web sign-in
+密码或密钥	Password or secret
+留空表示不修改	Leave blank to keep unchanged
+用途	Purpose
+内容（加密保存）	Value (stored encrypted)
+编辑条目	Edit entry
+内容不能为空	Value cannot be empty
+删除条目	Delete entry
+确定删除「	Delete "
+启用中的条目会拼进系统提示词，模型每轮都能看到。	Enabled entries are appended to the system prompt so the model sees them every turn.
+适合写工作环境、项目约定、回答风格这类不用每次重复交代的事。	Good for your setup, project conventions, answer style — things you'd otherwise repeat.
+新增预设	New preset
+还没有预设。可以写一条比如「我在做一个 Android 项目，用纯 Java」。	No presets yet. Try something like "I'm building an Android project in pure Java".
+（未命名）	(unnamed)
+标题，例如 我的工作环境	Title, e.g. My setup
+内容	Content
+标题	Title
+编辑预设	Edit preset
+删除预设	Delete preset
+终端	Terminal
+在应用内执行系统命令，和 AI 用的 shell.run 是同一套执行器。	Run shell commands in the app — the same executor the AI's shell.run uses.
+以本应用身份运行：没有 root 就做不了需要 root 的事，也读不到别的应用私有目录。	Runs as this app: without root it can't do root-only things or read other apps' private directories.
+打开终端	Open terminal
+无法打开终端	Can't open terminal
+内置浏览器	Built-in browser
+AI 访问过的页面会在内置浏览器里渲染，你可以接着看、接着点。	Pages the AI visits render in the built-in browser — you can keep watching and tapping.
+浏览器与 AI 共用同一份 Cookie，登录状态一致。	Browser and AI share the same cookies, so logins match.
+无法打开浏览器	Can't open browser
+把内置浏览器的渲染画面实时显示出来——AI 在看什么，这里就能看到什么。	Mirrors the built-in browser's rendering live — see exactly what the AI sees.
+画面来自浏览器自身的绘制结果，不需要录屏权限。	The frames come from the browser's own drawing; no screen-recording permission needed.
+打开电脑面板	Open computer panel
+第三方组件	Third-party components
+org.json —— JSON 解析，仅用于桌面单元测试	org.json — JSON parsing, used only for desktop unit tests
+Android SDK 与系统 WebView —— 由设备系统提供，随系统许可	Android SDK and system WebView — provided by the device OS under the system licence
+参考与致谢	References & credits
+以下项目只参考了设计与算法思路，本仓库不包含它们的源代码。	Only design and algorithm ideas were referenced from the projects below; none of their source code is included.
+Agent 循环的并发工具调度上限、请求失败重试、上下文溢出后的压缩重试，	The agent loop's concurrent tool dispatch limit, retry on request failure, and compact-and-retry on context overflow
+按其公开实现（packages/core/agent-loop）的思路用 Java 重写。	were rewritten in Java following the ideas in its public implementation (packages/core/agent-loop).
+界面图标的路径取自 Lucide，24×24 网格、2px 圆头描边，绘制时按比例缩放。	UI icon paths are taken from Lucide: 24×24 grid, 2px round caps, scaled when drawn.
+内置浏览器的动作划分（navigate / click / type / find / get_text / cookies 等）	The built-in browser's action set (navigate / click / type / find / get_text / cookies, etc.)
+参考其公开设计，用 Java 对 Android WebView 重新实现；	follows its public design, reimplemented in Java on Android WebView;
+本项目未复制其源代码。若需直接移植其代码，本项目须整体改为 GPL-3.0。	no source code was copied. Porting its code directly would require relicensing this project under GPL-3.0.
+推理强度滑块的视觉参数（轨道与滑块尺寸、渐变配色、过渡时长）参考该项目；	The reasoning slider's visual parameters (track and thumb size, gradient colors, transition timing) reference that project;
+该项目未附许可证文件。	that project ships no licence file.
+浏览器	Browser
+认证方式	Auth method
+配置 	Profile 
+填写 API Key 后自动读取该账号可用的模型	Enter an API key to load the models available to that account
+尚未读取到模型	No models loaded yet
+读取到 	Loaded 
+ 个模型	 models
+接口没有返回模型	Endpoint returned no models
+读取失败	Failed to load
+文件作用域	File scope
+工作区	Workspace
+全局	Device
+可读写整个设备：/sdcard、/storage 及系统路径	Read/write the whole device: /sdcard, /storage and system paths
+未获得存储权限，实际仍只能读写工作区	No storage permission; still limited to workspace
+仅限应用私有目录 workspace，越界路径会被直接拒绝	App-private workspace directory only; out-of-scope paths are rejected
+已切换到全局模式	Switched to device mode
+未获得存储权限，已保持工作区模式	No storage permission; staying in workspace mode
+未设置	Not set
+正在尝试…	Trying…
+设备没有 root，这条路走不通。请用系统设置或 ADB 打开。	No root on this device, so this path is closed. Enable it via system settings or ADB.
+已尝试开启，请回到应用看看状态	Attempted to enable; check the status in the app
+已加载 	Loaded 
+ 个插件 · 	 plugins · 
+（新发现 	 (
+ 个）	 new)
+ 个有问题	 with problems
+清屏	Clear
+重置	Reset
+\n—— 会话已重置 ——\n	\n—— Session reset ——\n
+运行	Run
+Alpine 沙箱（proot）	Alpine sandbox (proot)
+busybox 终端（ash）	busybox terminal (ash)
+系统 shell（无 busybox）	System shell (no busybox)
+已启动 Alpine 沙箱终端（proot）：有 apk / apk add 装包，/root 为工作目录。\n	Alpine sandbox terminal started (proot): apk / apk add available, working dir /root.\n
+已启动 busybox 终端：ash + wget/tar/unzip/awk/vi 等 applet，会话保持 cd 与变量。\n	busybox terminal started: ash + wget/tar/unzip/awk/vi applets; cd and variables persist.\n
+（Alpine 沙箱不可用：	 (Alpine sandbox unavailable: 
+已启动系统 shell（未找到 busybox）。\n	System shell started (busybox not found).\n
+启动失败	Failed to start
+无法启动终端：	Can't start terminal: 
+\n—— 会话已结束 ——\n	\n—— Session ended ——\n
+会话已结束	Session ended
+会话已断开\n	Session disconnected\n
+思考 · 	Thinking · 
+  ·  运行中	  ·  running
+发现新版本	Update available
+安装包 	Package 
+未附带安装包	No package attached
+下载并安装	Download and install
+打开发布页	Open release page
+下载中…	Downloading…
+下载失败：	Download failed: 
+下载完成	Download complete
+安装包已下载（约 	Package downloaded (about 
+MB）。点「立即安装」后由系统完成安装，	MB). Tap "Install now" and the system will finish installing;
+设置与对话都会保留。	your settings and chats are preserved.
+立即安装	Install now
+无法启动安装：	Can't start installer: 
+打开 Flint	Open Flint
+没有网络权限	No network permission
+连接超时	Connection timed out
+定时任务执行中	Scheduled task running
+定时任务未执行：还没有配置 API Key	Scheduled task skipped: no API key configured
+定时任务 · 	Scheduled task · 
+定时任务已完成：	Scheduled task done: 
+\n[错误] 	\n[Error] 
+服务已启动，正在连接…	Service started, connecting…
+前台服务启动失败：	Foreground service failed to start: 
+QQ 机器人运行中	QQ bot running
+获取 token 失败，稍后重试	Failed to get token; retrying shortly
+获取网关失败	Failed to get gateway
+已握手，等待 READY…	Handshake done, waiting for READY…
+连接失败：	Connection failed: 
+连接异常：	Connection error: 
+已就绪（bot 	Ready (bot 
+，等待消息）	, waiting for messages)
+已忽略一条消息（不在允许范围）：	Ignored a message (out of scope): 
+已达到今日回复上限 	Daily reply limit reached: 
+发送失败：	Send failed: 
+已连接，但 90 秒内没有收到任何消息事件：	Connected, but no message events arrived within 90 seconds:
+请在 q.qq.com 检查「沙箱测试成员」是否包含你自己的 QQ，	check on q.qq.com that "Sandbox test members" includes your own QQ,
+以及机器人的私聊/群消息事件订阅是否已开通	and that the bot's private/group message event subscriptions are enabled
+收到，正在处理…	Got it, working on it…
+处理时出错：	Error while processing: 
+（没有生成内容）	(no content generated)
+本机还没有配置 API Key。	No API key is configured on this device.
+处理失败：	Processing failed: 
+（没有产生回复）	(no reply produced)
+还在处理，稍等一下…	Still working, one moment…
+打开应用	Open app
+需要手动打开	Open manually
+后台无法直接打开，点这里继续	Can't open directly in the background; tap here to continue
+[错误] 	[Error] 

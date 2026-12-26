@@ -43,6 +43,8 @@ javac -encoding UTF-8 -cp "$JSON_JAR" -d "$OUT" \
     "$ROOT/app/src/com/copfire/flint/kernel/QqProtocol.java" \
     "$ROOT/app/src/com/copfire/flint/kernel/Schedules.java" \
     "$ROOT/app/src/com/copfire/flint/ui/AskLog.java" \
+    "$ROOT/app/src/com/copfire/flint/ui/Tr.java" \
+    "$ROOT/app/src/com/copfire/flint/ui/TrData.java" \
     "$ROOT/app/src/com/copfire/flint/kernel/C.java" \
     "$ROOT/app/src/com/copfire/flint/kernel/Version.java" \
     "$ROOT/app/src/com/copfire/flint/kernel/ReleasePicker.java" \
@@ -77,7 +79,8 @@ javac -encoding UTF-8 -cp "$JSON_JAR" -d "$OUT" \
     "$HERE/CrisisTest.java" \
     "$HERE/QqProtocolTest.java" \
     "$HERE/SchedulesTest.java" \
-    "$HERE/PauseTest.java"
+    "$HERE/PauseTest.java" \
+    "$HERE/TrTest.java"
 
 echo "[2/2] 运行"
 java -cp "$OUT:$JSON_JAR" CompactTest
@@ -103,3 +106,4 @@ java -cp "$OUT:$JSON_JAR" CrisisTest
 java -cp "$OUT:$JSON_JAR" QqProtocolTest
 java -cp "$OUT:$JSON_JAR" SchedulesTest
 java -cp "$OUT:$JSON_JAR" PauseTest
+java -cp "$OUT:$JSON_JAR" TrTest

@@ -159,7 +159,7 @@ public final class FloatService extends Service {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26 && nm != null) {
-                NotificationChannel ch = new NotificationChannel(CHANNEL, "后台运行",
+                NotificationChannel ch = new NotificationChannel(CHANNEL, Tr.s("后台运行"),
                         NotificationManager.IMPORTANCE_LOW);
                 ch.setShowBadge(false);
                 nm.createNotificationChannel(ch);
@@ -177,12 +177,12 @@ public final class FloatService extends Service {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(this, CHANNEL)
                     : new Notification.Builder(this);
-            b.setContentTitle("Flint 正在后台运行")
-                    .setContentText(wantBubble ? "悬浮窗显示任务状态，点此回到应用" : "保持无障碍服务连接")
+            b.setContentTitle(Tr.s("Flint 正在后台运行"))
+                    .setContentText(wantBubble ? Tr.s("悬浮窗显示任务状态，点此回到应用") : Tr.s("保持无障碍服务连接"))
                     .setSmallIcon(android.R.drawable.stat_notify_sync)
                     .setOngoing(true)
                     .setContentIntent(pi)
-                    .addAction(new Notification.Action.Builder(null, "关闭", sp).build());
+                    .addAction(new Notification.Action.Builder(null, Tr.s("关闭"), sp).build());
             startForeground(NOTIF_ID, b.build());
         } catch (Throwable ignored) {}
     }
@@ -234,7 +234,7 @@ public final class FloatService extends Service {
         box.addView(icon, new LinearLayout.LayoutParams(dp(14), dp(14)));
 
         label = new TextView(this);
-        label.setText("思考中");
+        label.setText(Tr.s("思考中"));
         label.setTextSize(12);
         label.setTextColor(Theme.text());
         label.setSingleLine(true);
@@ -253,7 +253,7 @@ public final class FloatService extends Service {
             public void onClick(View v) {
                 RunStatus.Control c = RunStatus.control();
                 if (c == null) {
-                    android.widget.Toast.makeText(FloatService.this, "请先打开应用",
+                    android.widget.Toast.makeText(FloatService.this, Tr.s("请先打开应用"),
                             android.widget.Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -314,7 +314,7 @@ public final class FloatService extends Service {
                 // 长按收起本次，任务再开始时自己回来
                 mutedForNow = true;
                 refresh();
-                android.widget.Toast.makeText(FloatService.this, "已收起，下次任务开始时出现",
+                android.widget.Toast.makeText(FloatService.this, Tr.s("已收起，下次任务开始时出现"),
                         android.widget.Toast.LENGTH_SHORT).show();
                 return true;
             }
@@ -350,7 +350,7 @@ public final class FloatService extends Service {
         try {
             Intent i = new Intent(this, MainActivity.class);
             i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            com.copfire.flint.kernel.SafeStart.startOrNotify(this, i, "打开 Flint");
+            com.copfire.flint.kernel.SafeStart.startOrNotify(this, i, Tr.s("打开 Flint"));
         } catch (Throwable ignored) {}
     }
 
@@ -381,7 +381,7 @@ public final class FloatService extends Service {
         if (label == null || icon == null) return;
         if (RunStatus.PAUSED.equals(phase)) {
             icon.setType(IconView.PAUSE);
-            label.setText("已暂停");
+            label.setText(Tr.s("已暂停"));
             if (action != null) action.setType(IconView.PLAY);
         } else if (RunStatus.TOOL.equals(phase)) {
             icon.setType(IconView.WRENCH);
@@ -389,7 +389,7 @@ public final class FloatService extends Service {
             if (action != null) action.setType(IconView.PAUSE);
         } else {
             icon.setType(IconView.THINKING);
-            label.setText("思考中 · " + elapsed());
+            label.setText(Tr.s("思考中 · ") + elapsed());
             if (action != null) action.setType(IconView.PAUSE);
         }
     }
@@ -409,7 +409,7 @@ public final class FloatService extends Service {
 
     /** 工具名太长会把胶囊撑满屏幕，取最后一段并且截断。 */
     private static String shortTool(String name) {
-        if (name == null || name.length() == 0) return "工具";
+        if (name == null || name.length() == 0) return Tr.s("工具");
         // 标签已经是人话了，只做长度裁剪；没有标签的裸工具名才取尾段
         if (name.indexOf(' ') > 0) {
             return name.length() > 20 ? name.substring(0, 20) + "…" : name;

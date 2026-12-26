@@ -1,5 +1,6 @@
 package com.copfire.flint.kernel;
 
+import com.copfire.flint.ui.Tr;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -80,7 +81,7 @@ public final class Updater {
                 try {
                     Release latest = fetch(betaEnabled(ctx));
                     if (latest == null) {
-                        err = "没有找到发布记录";
+                        err = Tr.s("没有找到发布记录");
                     } else if (isNewer(latest.tag, C.VERSION)) {
                         r = latest;
                     }
@@ -119,9 +120,9 @@ public final class Updater {
             if (code == 403) {
                 String body = read(c.getErrorStream());
                 if (body.contains("rate limit")) {
-                    throw new Exception("查询太频繁，请稍后再试");
+                    throw new Exception(Tr.s("查询太频繁，请稍后再试"));
                 }
-                throw new Exception("被 GitHub 拒绝（403）");
+                throw new Exception(Tr.s("被 GitHub 拒绝（403）"));
             }
             if (code != 200) throw new Exception("HTTP " + code);
 
@@ -219,13 +220,13 @@ public final class Updater {
 
     public static String lastCheckedText(Context ctx) {
         long ts = prefs(ctx).getLong(KEY_LAST_TS, 0L);
-        if (ts <= 0) return "还没查过";
+        if (ts <= 0) return Tr.s("还没查过");
         long min = (System.currentTimeMillis() - ts) / 60000L;
-        if (min < 1) return "刚刚查过";
-        if (min < 60) return min + " 分钟前查过";
+        if (min < 1) return Tr.s("刚刚查过");
+        if (min < 60) return min + Tr.s(" 分钟前查过");
         long hr = min / 60;
-        if (hr < 24) return hr + " 小时前查过";
-        return (hr / 24) + " 天前查过";
+        if (hr < 24) return hr + Tr.s(" 小时前查过");
+        return (hr / 24) + Tr.s(" 天前查过");
     }
 
     public static String lastTag(Context ctx) {
@@ -261,13 +262,13 @@ public final class Updater {
     private static String readable(Throwable e) {
         String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
         String low = m.toLowerCase();
-        if (low.contains("permission") || low.contains("denied")) return "没有网络权限";
-        if (low.contains("timeout") || low.contains("timed out")) return "连接超时";
+        if (low.contains("permission") || low.contains("denied")) return Tr.s("没有网络权限");
+        if (low.contains("timeout") || low.contains("timed out")) return Tr.s("连接超时");
         if (low.contains("unable to resolve host") || low.contains("unknownhost")) {
-            return "解析不了域名，检查网络";
+            return Tr.s("解析不了域名，检查网络");
         }
         if (low.contains("network is unreachable") || low.contains("unreachable")) {
-            return "网络不可用";
+            return Tr.s("网络不可用");
         }
         return m;
     }

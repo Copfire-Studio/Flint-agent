@@ -121,7 +121,7 @@ It runs as a foreground service; that notification keeps the process alive, whic
 - **Data management** — import / export conversations, clear history; **settings backup** export / import
 - **Appearance** — dark / light / follow system with a circular-reveal transition; **font size** page with a live preview bubble and a 7-step slider (follow system supported)
 - **Run log** — every operation is logged (request, HTTP status, response summary, tool calls and results, errors); view, clear and export it from Settings → About → Run log. A crash leaves a marker; the next launch offers "you may have hit a problem" with view-log / export-log. The log is also mirrored to `Download/Flint/dshandroid-run.log` so it can be retrieved even if the app hangs.
-- Interface language: Simplified Chinese, English, Japanese and more (Settings → Language)
+- Interface language: Simplified Chinese, Traditional Chinese (Taiwan / Hong Kong / Macao) and English are fully hand-translated; more languages (Japanese, Korean, etc.) via language packs (Settings → Language)
 
 ### Plugins
 
@@ -252,6 +252,19 @@ sh test/run.sh
 ```
 
 Around 550 pure-JVM tests, no device needed: context compaction, version comparison, release selection, plugin parsing and loading, tar.gz extraction, effort-level mapping, conversations, profiles, secret storage, model cache, history compaction and more.
+
+### UI strings and translations
+
+Every visible UI string goes through a translation table:
+
+- Fixed labels use `Texts.t(this, "key")` (`ui/Texts.java`)
+- All other UI copy is written as `Tr.s("简体中文")`; the English text lives in `i18n/en.tsv`
+- `python3 tools/gen_tr.py` generates `ui/TrData.java`: Simplified as-is, Taiwan Traditional via OpenCC `s2twp`, Hong Kong/Macao Traditional derived from the Taiwan text with HK/MO wording
+- `python3 tools/i18n_check.py` enforces the rules: any new Chinese UI copy must be wrapped in `Tr.s()` and have an English entry; strings that must stay untranslated (model prompts, logs, comparison keys) are registered in `i18n/untranslated.tsv`. `build.sh` step 0 runs this check, and `TrTest` in `sh test/run.sh` verifies the table
+
+Simplified Chinese, Traditional Chinese (Taiwan / Hong Kong / Macao) and English are fully hand-translated today (852 UI strings plus the fixed label table); other languages fall back to English or use downloadable language packs.
+
+When you add or change UI text, add the English translation and re-run `python3 tools/gen_tr.py`.
 
 ---
 

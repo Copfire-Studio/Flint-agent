@@ -18,7 +18,6 @@ public final class FontSlider extends View {
 
     /** 滑块档位（不含「跟随系统」）。 */
     public static final String[] KEYS = {"tiny", "small", "std", "medium", "large", "xlarge", "huge"};
-    public static final String[] LABELS = {"很小", "小", "标准", "偏大", "大", "特大", "超大"};
     private static final float[] SCALES = {0.85f, 0.93f, 1f, 1.10f, 1.22f, 1.36f, 1.55f};
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -48,7 +47,15 @@ public final class FontSlider extends View {
     }
 
     public static String labelAt(int i) {
-        return LABELS[Math.max(0, Math.min(LABELS.length - 1, i))];
+        switch (Math.max(0, Math.min(KEYS.length - 1, i))) {
+            case 0: return Tr.s("很小");
+            case 1: return Tr.s("小");
+            case 2: return Tr.s("标准");
+            case 3: return Tr.s("偏大");
+            case 4: return Tr.s("大");
+            case 5: return Tr.s("特大");
+            default: return Tr.s("超大");
+        }
     }
 
     public void setIndex(int i) {

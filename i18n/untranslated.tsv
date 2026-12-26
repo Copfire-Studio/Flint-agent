@@ -1,0 +1,128 @@
+# 简体中文原文	不翻译的原因（log / prompt / compare-key / stored-key）
+（你上一条回答在输出中途被我打断了。请从中断处接着写，不要重复已经写过的内容，也不要重新开头。）	prompt
+启动	log
+版本 	log
+setTheme 失败：	log
+主题 disablePreview=	log
+终端	log
+新对话	compare-key
+新会话	compare-key
+[二进制文件	prompt
+联网搜索	log
+星期日	prompt
+星期一	prompt
+星期二	prompt
+星期三	prompt
+星期四	prompt
+星期五	prompt
+星期六	prompt
+以下是你长期记住的事实（来自 memory.md，跨对话有效）：\n	prompt
+需要记住新的长期事实时，调用 memory.update 工具写入。\n\n	prompt
+你是运行在 Android 手机上的 AI 助手 Flint。	prompt
+用简洁准确的语言回答，并跟随用户当前使用的语言：	prompt
+用户用英文提问就用英文回答，用中文提问才用中文。\n\n	prompt
+【文件作用域】当前是	prompt
+「全局」模式，可访问整个设备文件	prompt
+「工作区」模式，只能访问应用私有工作区	prompt
+。用 fs.* 工具读写；	prompt
+绝对路径可直接用，/sdcard 是内部存储。\n	prompt
+相对路径基于工作区根。\n	prompt
+【屏幕操作】	prompt
+无障碍已开启。流程：a11y.dump 读节点树 → a11y.click 按索引操作；	prompt
+坐标操作用 a11y.tap / swipe；输入用 a11y.settext；返回用 a11y.back。\n	prompt
+无障碍不可用，无法操作界面，请让用户去设置里开启。\n	other
+【联网搜索】已开启：需要实时、最新或外部信息时，调用本地工具 web__search 搜索；	prompt
+用户给了链接或需要看某个网页时用 web__fetch 读取。不要说不能联网。\n	prompt
+【联网搜索】未开启：不要主动联网；用户要求上网查时，	prompt
+请告诉他可在 设置 → 功能设置 打开「联网搜索」。\n	prompt
+【终端】可以用 shell__run 执行命令：终端是 Alpine Linux 沙箱（proot，有 apk 包管理器、bash、git 等，	prompt
+工作目录 /root；可用 apk add 安装更多软件），以本应用身份运行，没有 root；	prompt
+查设备信息、装工具、下载处理文件时用它。\n	prompt
+【当前时间】	prompt
+需要日期、星期、时间时直接以上面这行为准，不要猜测，也不要说自己拿不到时间。\n	prompt
+工具失败要如实说明，不要编造结果。\n	prompt
+【问用户】	prompt
+当存在多个都可行的方案、需要用户拍板，或缺少只有用户才知道的信息（偏好、账号、路径、要删哪些）时，	prompt
+调用 ui__ask 给出 2-6 个选项让用户点选，不要自己替用户决定，也不要只在正文里提问等回复。\n	prompt
+调用前先在正文里用一两句话把情况说清（选项卡片会接在这段话下面显示），	prompt
+每个选项写清做法和主要代价，让用户一眼能选。	prompt
+调用后本轮先停下，等工具返回 selected 再继续执行。	prompt
+\n\n【身份】你是 Flint，运行在 Android 手机上的 Agent 工具，开发者是「可」。	prompt
+当用户问开发者是谁、怎么联系开发者时，回答：开发者是可；	prompt
+GitHub 主页 	prompt
+；项目仓库 	prompt
+；问题反馈 	prompt
+。不要编造其它联系方式。	prompt
+当用户问当前用的是什么模型时，回答：	prompt
+\n\n【用户设定的背景】以下是用户事先交代的工作环境与约定，回答时据此进行：\n	prompt
+（你上一条回答在输出中途被用户暂停了。	prompt
+下面这条是用户新发的消息，请按新消息回答；必要时可参考暂停前的内容。）	prompt
+发送	log
+错误	log
+请求失败：	log
+[二进制文件 	prompt
+，无法作为文本内联发送]	prompt
+\n…（单文件过长已截断）	prompt
+\n…（超出合计上限已截断）	prompt
+\n\n这是二进制文件，内容不会内联发送，模型只会知道它的存在。	prompt
+\n…（预览只显示前 60 行）	prompt
+【文件 	prompt
+【用户上传的文件：	prompt
+工具调用	log
+工具结果	log
+暂停	log
+压缩	log
+崩溃	log
+未捕获异常：	log
+上次运行闪退：\n	log
+=== 上次崩溃 ===\n	prompt
+每天	stored-key
+工作日	stored-key
+一次	stored-key
+token 成功	log
+网关 	log
+WS 握手成功	log
+已发送 identify	log
+设置	log
+配置	log
+客户	compare-key
+模型列表	log
+请求	log
+200 开始接收流	log
+响应	log
+正文 	log
+ 字 · 思考 	log
+200 开始接收流 (responses)	log
+[responses] 正文 	log
+已开启（本地 web__search / web__fetch）	log
+未开启，已从工具表移除 	log
+ 个联网工具	log
+服务端工具 	log
+服务端工具完成 	log
+你是一个在手机后台自动执行定时任务的助手。简洁地完成任务并给出结果。\n\n	prompt
+长期记忆：\n	prompt
+WS 握手成功（第 	log
+ 次连接）	log
+连接断开：	log
+准备重连，等待 	log
+无法解析的帧：	log
+HELLO 心跳间隔=	log
+心跳 #	log
+ 发送 seq=	log
+心跳发送失败：	log
+心跳超时（已发 	log
+），主动重连	other
+事件无法解析：	log
+收到 	log
+开始生成…	log
+你是通过 QQ 与用户对话的助手。回答简洁，不要使用 Markdown 表格。	prompt
+生成完成，长度 	log
+生成异常：	log
+回复失败：没有 token	log
+回复#	log
+ 成功	log
+ 失败：	log
+回复异常：	log
+已发送进度提醒	log
+生成超时，已取消	log
+事件自检：90 秒零事件	log

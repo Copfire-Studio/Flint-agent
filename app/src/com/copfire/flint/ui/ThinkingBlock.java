@@ -76,7 +76,7 @@ public final class ThinkingBlock extends LinearLayout {
     private void refresh(boolean animate) {
         body.setVisibility(expanded ? VISIBLE : GONE);
         int len = text.length();
-        header.setText((expanded ? "\u25BE " : "\u25B8 ") + "思考 · " + len + " 字");
+        header.setText((expanded ? "\u25BE " : "\u25B8 ") + Tr.s("思考 · ") + len + Tr.s(" 字"));
         if (animate) {
             body.setAlpha(0f);
             body.animate().alpha(1f).setDuration(140).start();

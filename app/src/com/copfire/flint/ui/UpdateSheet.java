@@ -48,7 +48,7 @@ public final class UpdateSheet {
         sheet.setPadding(pad, pad, pad, dp(act, 14));
 
         TextView title = new TextView(act);
-        title.setText("发现新版本");
+        title.setText(Tr.s("发现新版本"));
         title.setTextSize(17);
         title.setTypeface(null, Typeface.BOLD);
         title.setTextColor(Theme.text());
@@ -70,7 +70,7 @@ public final class UpdateSheet {
         sheet.addView(verRow);
 
         TextView size = new TextView(act);
-        size.setText(r.apkSize > 0 ? ("安装包 " + r.sizeText()) : "未附带安装包");
+        size.setText(r.apkSize > 0 ? (Tr.s("安装包 ") + r.sizeText()) : Tr.s("未附带安装包"));
         size.setTextSize(11);
         size.setTextColor(Theme.caption());
         size.setPadding(0, dp(act, 2), 0, dp(act, 10));
@@ -114,7 +114,7 @@ public final class UpdateSheet {
         btns.setPadding(0, dp(act, 10), 0, 0);
 
         TextView later = new TextView(act);
-        later.setText("稍后");
+        later.setText(Tr.s("稍后"));
         later.setTextSize(14);
         later.setTextColor(Theme.text2());
         later.setPadding(dp(act, 16), dp(act, 10), dp(act, 16), dp(act, 10));
@@ -124,7 +124,7 @@ public final class UpdateSheet {
         btns.addView(later);
 
         final TextView action = new TextView(act);
-        action.setText(r.hasApk() ? "下载并安装" : "打开发布页");
+        action.setText(r.hasApk() ? Tr.s("下载并安装") : Tr.s("打开发布页"));
         action.setTextSize(14);
         action.setTextColor(Theme.onPrimary());
         action.setPadding(dp(act, 20), dp(act, 10), dp(act, 20), dp(act, 10));
@@ -137,7 +137,7 @@ public final class UpdateSheet {
                     return;
                 }
                 action.setEnabled(false);
-                action.setText("下载中…");
+                action.setText(Tr.s("下载中…"));
                 bar.setVisibility(View.VISIBLE);
                 progressText.setVisibility(View.VISIBLE);
                 startDownload(act, r, dlg, bar, progressText, action);
@@ -185,10 +185,10 @@ public final class UpdateSheet {
                     act.runOnUiThread(new Runnable() {
                         public void run() {
                             action.setEnabled(true);
-                            action.setText("重试");
+                            action.setText(Tr.s("重试"));
                             bar.setVisibility(View.GONE);
                             progressText.setVisibility(View.VISIBLE);
-                            progressText.setText("下载失败：" + (t.getMessage() == null
+                            progressText.setText(Tr.s("下载失败：") + (t.getMessage() == null
                                     ? t.getClass().getSimpleName() : t.getMessage()));
                         }
                     });
@@ -200,21 +200,21 @@ public final class UpdateSheet {
     private static void confirmInstall(final Activity act, final java.io.File apk) {
         long mb = Math.max(1, apk.length() / 1048576);
         new AppDialog.Builder(act)
-                .setTitle("下载完成")
-                .setMessage("安装包已下载（约 " + mb + "MB）。点「立即安装」后由系统完成安装，"
-                        + "设置与对话都会保留。")
-                .setPositiveButton("立即安装", new DialogInterface.OnClickListener() {
+                .setTitle(Tr.s("下载完成"))
+                .setMessage(Tr.s("安装包已下载（约 ") + mb + Tr.s("MB）。点「立即安装」后由系统完成安装，")
+                        + Tr.s("设置与对话都会保留。"))
+                .setPositiveButton(Tr.s("立即安装"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         ApkInstaller.install(act, apk, new ApkInstaller.Callback() {
                             public void onDone(final String err) {
                                 if (err != null) {
-                                    Snack.show(act, "无法启动安装：" + err);
+                                    Snack.show(act, Tr.s("无法启动安装：") + err);
                                 }
                             }
                         });
                     }
                 })
-                .setNegativeButton("稍后", null)
+                .setNegativeButton(Tr.s("稍后"), null)
                 .show();
     }
 
@@ -234,7 +234,7 @@ public final class UpdateSheet {
         try {
             c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            Snack.show(c, "没有可用的浏览器");
+            Snack.show(c, Tr.s("没有可用的浏览器"));
         }
     }
 

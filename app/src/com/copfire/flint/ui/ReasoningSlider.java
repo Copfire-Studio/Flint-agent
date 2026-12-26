@@ -35,14 +35,6 @@ public final class ReasoningSlider extends View {
 
     public static final String[] KEYS = {"off", "low", "medium", "high", "xhigh", "max"};
     private static final String[] LABELS = {"Off", "Low", "Medium", "High", "XHigh", "Max"};
-    private static final String[] DESCS = {
-            "不推理，直接给答案",
-            "少量思考，响应最快",
-            "日常默认",
-            "更细致的推理",
-            "复杂问题深推理，较慢",
-            "最大强度，耗时明显",
-    };
 
     private static final int FILL = 0xFF4C8DFF;
     private static final int BLOOM_MID = 0xFF7B6CFF;
@@ -107,7 +99,14 @@ public final class ReasoningSlider extends View {
     }
 
     public static String descOf(String key) {
-        return DESCS[indexOf(key)];
+        switch (indexOf(key)) {
+            case 0: return Tr.s("不推理，直接给答案");
+            case 1: return Tr.s("少量思考，响应最快");
+            case 2: return Tr.s("日常默认");
+            case 3: return Tr.s("更细致的推理");
+            case 4: return Tr.s("复杂问题深推理，较慢");
+            default: return Tr.s("最大强度，耗时明显");
+        }
     }
 
     public void setOnChangeListener(OnChange l) {
