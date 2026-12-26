@@ -851,3 +851,7 @@ QQ 机器人运行中	QQ bot running
 需要手动打开	Open manually
 后台无法直接打开，点这里继续	Can't open directly in the background; tap here to continue
 [错误] 	[Error] 
+更换语言	Change language
+更换语言后需要重启应用才能完全生效。现在重启吗？	Changing the language takes full effect only after the app restarts. Restart now?
+暂不修改	Don't change
+重启	Restart

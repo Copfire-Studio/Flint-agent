@@ -863,5 +863,9 @@ public final class TrData {
         {"需要手动打开", "需要手動開啟", "需要手動開啟", "Open manually"},
         {"后台无法直接打开，点这里继续", "後臺無法直接開啟，點這裡繼續", "後臺無法直接開啟，點這裡繼續", "Can't open directly in the background; tap here to continue"},
         {"[错误] ", "[錯誤] ", "[錯誤] ", "[Error] "},
+        {"更换语言", "更換語言", "更換語言", "Change language"},
+        {"更换语言后需要重启应用才能完全生效。现在重启吗？", "更換語言後需要重啟應用才能完全生效。現在重啟嗎？", "更換語言後需要重啟應用才能完全生效。現在重啟嗎？", "Changing the language takes full effect only after the app restarts. Restart now?"},
+        {"暂不修改", "暫不修改", "暫不修改", "Don't change"},
+        {"重启", "重啟", "重啟", "Restart"},
     };
 }

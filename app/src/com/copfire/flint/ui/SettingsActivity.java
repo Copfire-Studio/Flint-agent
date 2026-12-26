@@ -3223,9 +3223,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                                     Texts.t(SettingsActivity.this, "lang_failed") + "：" + err);
                             return;
                         }
-                        com.copfire.flint.kernel.Lang.setSelected(SettingsActivity.this, it.code);
-                        savedPage = page;
-                        recreate();
+                        confirmLanguageChange(it.code);
                     }
                 });
             }
@@ -3272,15 +3270,50 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         r.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                com.copfire.flint.kernel.Lang.setSelected(SettingsActivity.this,
-                        code == null ? com.copfire.flint.kernel.Lang.SYSTEM : code);
-                // 必须 recreate：Locale 与布局方向是在 attachBaseContext 里生效的，
-                // 只 setContentView 不会重新走那条路径，RTL 语言会看不出变化。
-                savedPage = page;
-                recreate();
+                String target = code == null ? com.copfire.flint.kernel.Lang.SYSTEM : code;
+                String cur = com.copfire.flint.kernel.Lang.selected(SettingsActivity.this);
+                if (cur == null ? code == null : cur.equals(target)) return;
+                confirmLanguageChange(target);
             }
         });
         return r;
+    }
+
+    /**
+     * 换语言后提示「重启后生效」：点「重启」才保存选择并重启应用，
+     * 点「暂不修改」保持原来的语言。部分界面（服务通知、静态文案等）不重启不会刷新。
+     */
+    private void confirmLanguageChange(final String target) {
+        new AppDialog.Builder(SettingsActivity.this)
+                .setTitle(Tr.s("更换语言"))
+                .setMessage(Tr.s("更换语言后需要重启应用才能完全生效。现在重启吗？"))
+                .setNegativeButton(Tr.s("暂不修改"), null)
+                .setPositiveButton(Tr.s("重启"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        com.copfire.flint.kernel.Lang.setSelected(SettingsActivity.this, target);
+                        restartApp();
+                    }
+                })
+                .show();
+    }
+
+    /** 彻底重启应用：稍后由系统重新拉起主界面，然后结束当前进程。 */
+    private void restartApp() {
+        try {
+            Intent intent = getPackageManager().getLaunchIntentForPackage(getPackageName());
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                int flags = android.app.PendingIntent.FLAG_CANCEL_CURRENT
+                        | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
+                android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 0, intent, flags);
+                android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                if (am != null) {
+                    am.set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 200, pi);
+                }
+            }
+        } catch (Throwable ignored) {}
+        finishAffinity();
+        android.os.Process.killProcess(android.os.Process.myPid());
     }
 
     // ------------------------------------------------------------ 记忆库
