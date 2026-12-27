@@ -442,6 +442,17 @@ public final class Md {
         return sb;
     }
 
+    /** 把行内公式 Bitmap 放进文本，同时撑开该行行高（下标、分母不会被裁掉）。 */
+    private static void putInlineMath(SpannableStringBuilder sb, ImageSpan sp) {
+        int st = sb.length();
+        sb.append('\uFFFC');
+        sb.setSpan(sp, st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (sp instanceof MathTex.BaselineSpan) {
+            MathTex.BaselineSpan bs = (MathTex.BaselineSpan) sp;
+            sb.setSpan(new MathTex.SpacingSpan((int) Math.ceil(bs.up), (int) Math.ceil(bs.down)), st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+    }
+
     private static void build(SpannableStringBuilder sb, String s) {
         int i = 0;
         int n = s.length();
@@ -466,9 +477,7 @@ public final class Md {
                     if (MathTex.looksLikeMath(tex)) {
                         ImageSpan sp = MathTex.inlineSpan(inlineCtx, tex, inlineSize, inlineColor == 0 ? Theme.text() : inlineColor);
                         if (sp != null) {
-                            int st = sb.length();
-                            sb.append('\uFFFC');
-                            sb.setSpan(sp, st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            putInlineMath(sb, sp);
                             i = end + 1;
                             continue;
                         }
@@ -484,9 +493,7 @@ public final class Md {
                     if (tex.indexOf('\n') < 0) {
                         ImageSpan sp = MathTex.inlineSpan(inlineCtx, tex, inlineSize, inlineColor == 0 ? Theme.text() : inlineColor);
                         if (sp != null) {
-                            int st = sb.length();
-                            sb.append('\uFFFC');
-                            sb.setSpan(sp, st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            putInlineMath(sb, sp);
                             i = end + 2;
                             continue;
                         }

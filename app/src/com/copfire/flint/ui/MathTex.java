@@ -833,18 +833,31 @@ public final class MathTex {
             Bitmap small = Bitmap.createScaledBitmap(big, sw, sh, true);
             big.recycle();
             small.setDensity(c.getResources().getDisplayMetrics().densityDpi);
-            return new BaselineSpan(c, small, (n.d + pad) / S);
+            return new BaselineSpan(c, small, (n.h + pad) / S, (n.d + pad) / S, (n.d + pad) / S);
         } catch (Throwable e) {
             return null;
         }
     }
 
     /** 让图片底边落在文字基线下方 descent 处，公式里的分母/下标不会被基线截断。 */
-    static final class BaselineSpan extends ImageSpan {
+    /** 按行内公式的实际高度/深度撑开所在行的行高，避免被 TextView 行框裁掉。 */
+    public static final class SpacingSpan implements android.text.style.LineHeightSpan {
+        final int up, down;
+        public SpacingSpan(int up, int down) { this.up = up; this.down = down; }
+        public void chooseHeight(CharSequence text, int start, int end, int spanstartv, int lineHeight, Paint.FontMetricsInt fm) {
+            if (fm.ascent > -up) fm.ascent = -up;
+            if (fm.top > -up) fm.top = -up;
+            if (fm.descent < down) fm.descent = down;
+            if (fm.bottom < down) fm.bottom = down;
+        }
+    }
+
+    public static final class BaselineSpan extends ImageSpan {
         final float descent;
-        BaselineSpan(Context c, Bitmap b, float descent) {
+        public final float up, down;
+        BaselineSpan(Context c, Bitmap b, float up, float down, float descent) {
             super(c, b, ImageSpan.ALIGN_BASELINE);
-            this.descent = descent;
+            this.up = up; this.down = down; this.descent = descent;
         }
         @Override
         public void draw(Canvas canvas, CharSequence text, int start, int end, float x,
