@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/img/icon-32.png">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
-  <link rel="stylesheet" href="assets/style.css?v=20261227e">
+  <link rel="stylesheet" href="assets/style.css?v=20261227f">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
@@ -47,7 +47,10 @@
   <main id="main">
     <!-- Hero -->
     <section class="hero-poster" id="top" aria-label="Flint 海报">
-      <img src="assets/img/hero-fire.jpg" alt="篝火前的 Flint 标志与 Flint 字样" width="1920" height="1079" fetchpriority="high">
+      <picture>
+        <source media="(max-width: 760px)" srcset="assets/img/hero-fire-mobile.jpg">
+        <img src="assets/img/hero-fire.jpg" alt="篝火前的 Flint 标志与 Flint 字样" width="1920" height="1079" fetchpriority="high">
+      </picture>
       <a class="scroll-hint" href="#intro" aria-label="向下滚动查看介绍">
         <span>向下滚动</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -325,6 +328,6 @@ ok: 12 MiB in 7 packages
     </div>
   </footer>
 
-  <script src="assets/app.js?v=20261227e"></script>
+  <script src="assets/app.js?v=20261227f"></script>
 </body>
 </html>
