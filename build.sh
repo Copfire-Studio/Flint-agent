@@ -111,7 +111,8 @@ else
     z:assets/dsh_boot.js="$APP/assets/dsh_boot.js" \
     z:assets/flint_logo.png="$APP/assets/flint_logo.png" \
     z:assets/about_flint.jpg="$APP/assets/about_flint.jpg" \
-    z:assets/about_team.jpg="$APP/assets/about_team.jpg" \
+    z:assets/about_team_dark.jpg="$APP/assets/about_team_dark.jpg" \
+    z:assets/about_team_light.jpg="$APP/assets/about_team_light.jpg" \
     z:assets/alpine-rootfs.tar.gz="$APP/assets/alpine-rootfs.tar.gz" \
     z:lib/arm64-v8a/libbusybox.so="$APP/libs/arm64-v8a/libbusybox.so" \
     z:lib/arm64-v8a/libproot.so="$APP/libs/arm64-v8a/libproot.so" \
