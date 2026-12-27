@@ -132,34 +132,38 @@ public final class MathTex {
         }
     }
 
+    /** 根号：描边绘制 ✓ 形状并加顶线，内部容纳被开方式。 */
     static final class Sqrt extends Node {
         final Node deg, body; final float size, rw, pad, top, leftW; final Paint line;
         Sqrt(Node deg, Node body, float size, int color) {
             this.deg = deg; this.body = body; this.size = size;
-            line = paint(Math.max(1f, size * 0.055f), color, STYLE_UP);
-            line.setStrokeWidth(Math.max(1f, size * 0.05f));
+            line = paint(Math.max(1f, size * 0.06f), color, STYLE_UP);
+            line.setStyle(Paint.Style.STROKE);
+            line.setStrokeWidth(Math.max(1.2f, size * 0.058f));
             line.setStrokeCap(Paint.Cap.ROUND);
-            rw = size * 0.56f;
-            pad = size * 0.10f;
-            top = size * 0.10f;
-            leftW = (deg != null ? deg.w + size * 0.10f : 0) + rw;
-            w = leftW + pad + body.w + size * 0.05f;
-            h = Math.max(body.h + top, deg != null ? deg.h + deg.d : 0);
-            d = body.d + size * 0.05f;
+            line.setStrokeJoin(Paint.Join.ROUND);
+            rw = size * 0.62f;
+            pad = size * 0.12f;
+            top = size * 0.09f;
+            leftW = (deg != null ? deg.w + size * 0.08f : 0) + rw;
+            w = leftW + pad + body.w + size * 0.06f;
+            h = Math.max(body.h + top + size * 0.03f, deg != null ? deg.h + deg.d : 0);
+            d = body.d + size * 0.06f;
         }
         public void draw(Canvas c, float x, float y) {
-            if (deg != null) deg.draw(c, x, y - body.h * 0.55f - deg.d);
-            float bx = x + leftW;
-            float topY = y - body.h - top;
-            float botY = y + d - size * 0.03f;
+            float bx = x + (deg != null ? deg.w + size * 0.08f : 0);
+            float topY = y - body.h - top - size * 0.03f;
+            float botY = y + body.d + size * 0.05f;
+            float midY = y - body.h * 0.34f;
+            if (deg != null) deg.draw(c, x, y - body.h * 0.46f);
             Path p = new Path();
-            p.moveTo(bx, y - body.h * 0.36f);
-            p.lineTo(bx + rw * 0.28f, y - body.h * 0.22f);
-            p.lineTo(bx + rw * 0.55f, botY);
-            p.lineTo(bx + rw * 0.98f, topY);
-            p.lineTo(x + w, topY);
+            p.moveTo(bx, midY - size * 0.02f);
+            p.lineTo(bx + rw * 0.24f, midY + size * 0.06f);
+            p.lineTo(bx + rw * 0.52f, botY);
+            p.lineTo(bx + rw * 0.94f, topY);
+            p.lineTo(x + w - size * 0.02f, topY);
             c.drawPath(p, line);
-            body.draw(c, bx + rw + pad - size * 0.02f, y);
+            body.draw(c, bx + rw + pad, y);
         }
     }
 
@@ -199,19 +203,38 @@ public final class MathTex {
     }
 
     /** \left ... \right 或矩阵外层括号：把括号按内容高度放大。 */
+    /** 括号 / 定界符：()[]|‖ 用矢量描边（粗细统一），花括号等回退为大号字形。 */
     static final class Delim extends Node {
-        final Node inner; final String left, right; final Paint lp, rp; final float lw, rw2, gap;
+        final Node inner; final String left, right;
+        final Paint lp, rp, stroke;
+        final float lw, rw2, gap, topExt, botExt, sw;
+
         Delim(Node inner, String left, String right, float size, int color) {
             this.inner = inner; this.left = left; this.right = right;
-            float dy = Math.max(inner.h + inner.d, size);
-            gap = size * 0.08f;
-            lp = glyphPaint(left, dy, size, color);
-            rp = glyphPaint(right, dy, size, color);
-            lw = left == null ? 0 : lp.measureText(left);
-            rw2 = right == null ? 0 : rp.measureText(right);
+            float ext = size * 0.12f;
+            topExt = inner.h + ext;
+            botExt = inner.d + ext;
+            gap = size * 0.07f;
+            sw = Math.max(1.4f, size * 0.062f);
+            stroke = paint(sw, color, STYLE_UP);
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeWidth(sw);
+            stroke.setStrokeCap(Paint.Cap.ROUND);
+            stroke.setStrokeJoin(Paint.Join.ROUND);
+            float H = topExt + botExt;
+            lw = left == null ? 0 : (isPath(left) ? pathW(left, H, size) : glyphPaint(left, H, size, color).measureText(left));
+            rw2 = right == null ? 0 : (isPath(right) ? pathW(right, H, size) : glyphPaint(right, H, size, color).measureText(right));
+            lp = (left == null || isPath(left)) ? null : glyphPaint(left, H, size, color);
+            rp = (right == null || isPath(right)) ? null : glyphPaint(right, H, size, color);
             w = lw + (left != null ? gap : 0) + inner.w + (right != null ? gap : 0) + rw2;
-            h = Math.max(inner.h, dy * 0.56f);
-            d = Math.max(inner.d, dy * 0.56f);
+            h = topExt; d = botExt;
+        }
+        static boolean isPath(String s) {
+            return "(".equals(s) || ")".equals(s) || "[".equals(s) || "]".equals(s) || "|".equals(s) || "‖".equals(s);
+        }
+        float pathW(String s, float H, float size) {
+            if ("|".equals(s) || "‖".equals(s)) return size * 0.24f;
+            return Math.max(size * 0.30f, Math.min(size * 0.80f, H * 0.15f)) + sw;
         }
         static Paint glyphPaint(String ch, float dy, float size, int color) {
             if (ch == null) return null;
@@ -227,11 +250,50 @@ public final class MathTex {
             c.drawText(g, x, cy - (fm.ascent + fm.descent) / 2f, p);
         }
         public void draw(Canvas c, float x, float y) {
-            float cy = y + (inner.d - inner.h) / 2f;
+            float top = y - topExt, bottom = y + botExt, cy = (top + bottom) / 2f;
             float ix = x;
-            if (left != null) { drawGlyph(c, left, lp, x, cy); ix += lw + gap; }
+            if (left != null) {
+                if (lp != null) drawGlyph(c, left, lp, x, cy);
+                else drawPathDelim(c, left, x, lw, top, bottom);
+                ix += lw + gap;
+            }
             inner.draw(c, ix, y);
-            if (right != null) drawGlyph(c, right, rp, ix + inner.w + gap, cy);
+            if (right != null) {
+                float rx = ix + inner.w + gap;
+                if (rp != null) drawGlyph(c, right, rp, rx, cy);
+                else drawPathDelim(c, right, rx, rw2, top, bottom);
+            }
+        }
+        void drawPathDelim(Canvas c, String g, float x, float w, float top, float bottom) {
+            float H = bottom - top;
+            float pad = sw * 0.4f;
+            Path p = new Path();
+            if ("(".equals(g)) {
+                p.moveTo(x + w - pad, top + pad);
+                p.cubicTo(x + w * 0.12f, top + H * 0.20f, x + w * 0.12f, bottom - H * 0.20f, x + w - pad, bottom - pad);
+            } else if (")".equals(g)) {
+                p.moveTo(x + pad, top + pad);
+                p.cubicTo(x + w * 0.88f, top + H * 0.20f, x + w * 0.88f, bottom - H * 0.20f, x + pad, bottom - pad);
+            } else if ("[".equals(g)) {
+                p.moveTo(x + w - pad, top + pad);
+                p.lineTo(x + pad, top + pad);
+                p.lineTo(x + pad, bottom - pad);
+                p.lineTo(x + w - pad, bottom - pad);
+            } else if ("]".equals(g)) {
+                p.moveTo(x + pad, top + pad);
+                p.lineTo(x + w - pad, top + pad);
+                p.lineTo(x + w - pad, bottom - pad);
+                p.lineTo(x + pad, bottom - pad);
+            } else if ("|".equals(g)) {
+                p.moveTo(x + w / 2f, top + pad);
+                p.lineTo(x + w / 2f, bottom - pad);
+            } else if ("‖".equals(g)) {
+                p.moveTo(x + w * 0.28f, top + pad);
+                p.lineTo(x + w * 0.28f, bottom - pad);
+                p.moveTo(x + w * 0.72f, top + pad);
+                p.lineTo(x + w * 0.72f, bottom - pad);
+            }
+            c.drawPath(p, stroke);
         }
     }
 
