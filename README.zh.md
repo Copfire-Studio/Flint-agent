@@ -1,6 +1,6 @@
 # Flint
 
-[English](README.md) | 中文 | [日本語](README.ja.md)
+[English](README.md) | 中文 | [日本語](README.ja.md) | [官网](https://copfire-studio.github.io/Flint-agent/)
 
 > **已改名：DShAndroid 更名为 Flint。** 项目已迁移到 **Copfire工作室**（Copfire Studio）组织下的新仓库：[`Copfire-Studio/Flint-agent`](https://github.com/Copfire-Studio/Flint-agent)。
 > 旧仓库（`kekejiang114514/deepseek-harness-android`）仅作历史保留，不再更新。

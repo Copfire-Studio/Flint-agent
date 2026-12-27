@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flint — 手机上真正能干的 AI Agent · Copfire Studio</title>
+  <meta name="description" content="Flint 是 Copfire Studio 打造的 Android AI Agent 客户端：接 DeepSeek 或任意 OpenAI 兼容接口，无障碍操作手机、内置 Alpine 终端、长期记忆、MCP 与插件市场、官方 QQ 机器人，界面支持 58 种语言，MIT 开源。">
+  <meta name="theme-color" content="#151517" id="metaTheme">
+  <meta property="og:title" content="Flint — 手机上真正能干的 AI Agent">
+  <meta property="og:description" content="接 DeepSeek 或任意 OpenAI 兼容接口，直接操作手机、内置 Linux 终端、长期记忆、MCP 与插件、官方 QQ 机器人。Android · 开源 MIT · Copfire Studio。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/img/icon-512.png">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/icon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/icon-180.png">
+  <link rel="stylesheet" href="assets/style.css?v=20261227b">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="Flint 首页">
+          <img class="logo-for-dark" src="assets/img/flint-logo-white.png" alt="Flint" width="84" height="36">
+          <img class="logo-for-light" src="assets/img/flint-logo-black.png" alt="Flint" width="84" height="36">
+        </a>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#features">功能</a>
+        <a href="#more">细节</a>
+        <a href="#models">模型</a>
+        <a href="#download">下载</a>
+        <a href="#faq">问答</a>
+      </nav>
+      <div class="header-right">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深色 / 浅色外观" title="切换深色 / 浅色">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" id="dlTop" href="https://github.com/Copfire-Studio/Flint-agent/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+          下载
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <span class="badge"><span class="dot"></span>最新版 <span id="verText">v1.1-beta6</span> · Android · MIT 开源</span>
+        <h1>把 AI 装进手机<br><span class="grad">让它真的能干活</span></h1>
+        <p class="lede">Flint 是 Copfire Studio 打造的 Android AI Agent 客户端。接上 DeepSeek 或任意 OpenAI 兼容接口，它就能读懂屏幕、点按操作任意 App、在内置 Linux 终端里跑命令、跨对话记住你的偏好，还能接入官方 QQ 机器人替你回消息。</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" id="dlBtn" href="https://github.com/Copfire-Studio/Flint-agent/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+            下载最新版 APK
+          </a>
+          <a class="btn btn-ghost btn-lg" href="https://github.com/Copfire-Studio/Flint-agent" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.5.2 2.7.1 3 .8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.3.8 1 .8 2.1v3.1c0 .3.2.6.8.5A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
+            GitHub 源码
+          </a>
+        </div>
+        <ul class="meta-row">
+          <li>无需 root</li>
+          <li>无需电脑</li>
+          <li>自备 API Key</li>
+          <li>arm64 · Android 6.0+</li>
+          <li>纯 Java · 零第三方依赖</li>
+          <li>58 种界面语言</li>
+        </ul>
+
+        <div class="hero-stats" aria-label="项目概览">
+          <div class="stat"><b>20+</b><span>Agent 工具</span></div>
+          <div class="stat"><b>58</b><span>界面语言</span></div>
+          <div class="stat"><b>0</b><span>第三方依赖</span></div>
+          <div class="stat"><b>MIT</b><span>开源协议</span></div>
+        </div>
+
+        <div class="phone" aria-hidden="true">
+          <div class="phone-bar">
+            <img src="assets/img/icon-64.png" alt="">
+            <span>Flint</span>
+            <span class="model">deepseek-chat · Medium ▾</span>
+          </div>
+          <div class="bubble user">帮我把刚拍的截图发到群里，顺便看看今天天气</div>
+          <div class="bubble assistant">
+            <span class="pill"><span class="ok"></span>a11y.screen · 读屏</span>
+            <span class="pill"><span class="ok"></span>a11y.tap · 打开微信</span>
+            <span class="pill"><span class="ok"></span>web.search · 查天气</span>
+          </div>
+          <div class="bubble typing"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- 核心能力 -->
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">核心能力</span>
+          <h2>不是聊天的套壳，是能动手的 Agent</h2>
+          <p>Agent 循环不设轮数上限，工具并发调度，上下文自己压缩——为「在手机上真的把事做完」而写。</p>
+        </div>
+        <div class="grid grid-3">
+          <article class="card reveal">
+            <div class="ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/><path d="M9 8l3 3-3 3"/></svg></div>
+            <h3>无障碍操控屏幕</h3>
+            <p>读屏、点按、滑动、输入文字、等文字出现。点文字节点会自动找到最近的可点击祖先，找不到可滚动容器时滚动手势自动降级，不轻易报错。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></div>
+            <h3>内置 Alpine 终端</h3>
+            <p>PRoot 沙箱里的真实 Linux：<code>apk add python3 git nodejs</code> 都行，<code>cd</code> 和变量跨命令保留。模型的 <code>shell.run</code> 用的就是同一个终端。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5c0 1.6.8 3 2 3.9V15a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-3.1A4.8 4.8 0 0 0 17 8a5 5 0 0 0-5-5z"/><path d="M9.5 21h5"/></svg></div>
+            <h3>长期记忆与凭据库</h3>
+            <p><code>memory.read / memory.update</code> 跨对话保留事实，随时可编辑；账号密码加密存本机，模型只能把值填进输入框，看不到明文，也不进聊天记录。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4"/><path d="M20 15v4h-4"/><path d="M4 15v4h4"/><path d="M20 9V5h-4"/><path d="M8 12h8"/></svg></div>
+            <h3>上下文自动压缩</h3>
+            <p>每一步工具调用前都检查余量：先截断超长工具结果，再把较早的整轮对话折叠成摘要，摘要会延续上一轮，不丢早期内容。界面实时显示折叠了多少 tokens。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5"/><path d="M15 3v5"/><path d="M7 8h10v4a5 5 0 0 1-10 0V8z"/><path d="M12 17v4"/></svg></div>
+            <h3>MCP 与插件市场</h3>
+            <p>接入 HTTP 型 MCP 服务器，每台服务器自动变成 <code>mcp.名称</code> 工具；JS 插件用 <code>export function apply(ctx)</code> 注册工具，市场里一键安装、随时停用。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L4 21l1.6-4.4A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></div>
+            <h3>官方 QQ 机器人</h3>
+            <p>扫码绑定官方机器人：群里 @ 或私聊自动回复，先回「处理中」再发结果。支持白/黑名单、每日回复上限、来源名单一键加入，聊天记录可选择是否留存。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- 更多细节 -->
+    <section id="more">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">细节体验</span>
+          <h2>每一个交互，都按「天天用」来打磨</h2>
+        </div>
+        <div class="grid grid-3">
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12"/><path d="M15 6v12"/></svg></div>
+            <h3>暂停与继续思考</h3>
+            <p>输出中途暂停会保留半截回答和思考过程，点「继续思考」胶囊接着写；暂停时补发新指令也不打断上下文。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h4M7 14h8"/></svg></div>
+            <h3>选择题卡片</h3>
+            <p>需要拍板时模型用 <code>ui.ask</code> 给出 2–6 个选项，卡片内联在聊天流里按真实时序排列，重开应用也能回放。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>定时任务</h3>
+            <p>到点后台自动执行一条提示词，结果存进「定时任务」分组的会话并推送通知；重启手机后自动重新登记。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <h3>内置浏览器与电脑面板</h3>
+            <p>AI 访问过的页面在内置浏览器里实时渲染，Cookie 共用、登录态一致；画面来自浏览器自身绘制，不需要录屏权限。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+            <h3>流式 Markdown 与报错胶囊</h3>
+            <p>标题、代码块、表格实时渲染；请求失败时给出原始报错胶囊，点一下复制完整信息，不把服务端原文甩给你就完事。</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg></div>
+            <h3>58 种语言 · 深浅外观</h3>
+            <p>简体中文、繁體中文（台灣 / 香港 / 澳門）、English 完整人工翻译，另有 50 多套语言包；深色 / 浅色 / 跟随系统，Android 12+ 动态取色。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- 模型接入 -->
+    <section id="models">
+      <div class="wrap split">
+        <div class="reveal">
+          <span class="eyebrow">接口与模型</span>
+          <h2>你选模型，Flint 负责让它动手</h2>
+          <p>全新安装不预设任何接口——添加自己的服务商和 API Key 就能开始。每份配置各自保存地址、密钥和模型，聊天页标题下方的模型弹层里随时切换。</p>
+          <ul class="providers">
+            <li>DeepSeek</li>
+            <li>OpenAI</li>
+            <li>Anthropic</li>
+            <li>Google Gemini</li>
+            <li>xAI Grok</li>
+            <li>Kimi · Moonshot</li>
+            <li>OpenRouter</li>
+            <li>Ollama</li>
+            <li>任意 OpenAI 兼容接口</li>
+          </ul>
+          <ul class="check-list">
+            <li>Chat Completions 与 OpenAI Responses API 两种格式可选</li>
+            <li>推理强度六档：off / low / medium / high / xhigh / max</li>
+            <li>账号余额与 API 用量统计，自定义 User-Agent</li>
+            <li>联网搜索开关：<code>web.search</code> / <code>web.fetch</code> 由你决定开不开</li>
+          </ul>
+        </div>
+        <div class="panel reveal">
+          <div class="term">
+<span class="c"># Flint · 终端会话</span>
+<span class="p">$</span> apk add python3 git
+ok: 12 MiB in 7 packages
+
+<span class="p">$</span> python3 tools/check.py
+<span class="g">✓</span> 13 files scanned, 0 issues
+
+<span class="p">$</span> <span class="c">agent</span> a11y.tap "发送"
+<span class="g">✓</span> 已点击 [发送]
+
+<span class="p">$</span> <span class="c">agent</span> notify "任务完成"
+<span class="g">✓</span> 通知已送达
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- 下载 -->
+    <section id="download">
+      <div class="wrap">
+        <div class="download-card reveal">
+          <div>
+            <span class="eyebrow">下载</span>
+            <h2>下载 Flint，马上开始干活</h2>
+            <p>直接下载 APK 安装即可。首次打开添加一个 AI 服务商（DeepSeek 或任意 OpenAI 兼容接口），再按引导开启无障碍，就能开始用了。</p>
+            <div class="dl-meta">
+              <span>最新版 <b id="dlVer">v1.1-beta6</b></span>
+              <span id="dlSize">约 6.6 MB</span>
+              <span>Android 6.0+ · arm64</span>
+              <span>签名与旧版一致，可覆盖安装</span>
+            </div>
+            <p style="margin-top:14px;font-size:13.5px;color:var(--text3)">从 DShAndroid 迁移：在旧版「设置 → 数据管理」导出备份，在 Flint 里导入即可。包名不同，两个版本可以并存。</p>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary btn-lg" id="dlBtn2" href="https://github.com/Copfire-Studio/Flint-agent/releases/latest" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+              下载最新版 APK
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/Copfire-Studio/Flint-agent/releases" target="_blank" rel="noopener">全部版本与更新日志</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">常见问题</span>
+          <h2>上手前想知道的事</h2>
+        </div>
+        <div class="faq">
+          <details class="reveal">
+            <summary>需要自己准备 API Key 吗？</summary>
+            <div class="answer"><p>是的，Flint 不内置也不代售模型接口。支持 DeepSeek、OpenAI、Anthropic、Google Gemini、xAI、Kimi、OpenRouter 等官方接口，以及任何 OpenAI 兼容端点（中转、本地 Ollama 都行）。</p></div>
+          </details>
+          <details class="reveal">
+            <summary>需要 root 或者连接电脑吗？</summary>
+            <div class="answer"><p>不需要。装 APK 即用；屏幕操作靠系统无障碍服务，按应用内引导在设置里开启一次即可。内置终端是 PRoot 沙箱，不需要 root。</p></div>
+          </details>
+          <details class="reveal">
+            <summary>支持哪些 Android 版本和设备？</summary>
+            <div class="answer"><p>Android 6.0 及以上、arm64 设备。悬浮窗需要「显示在其他应用上层」权限，可选开启。</p></div>
+          </details>
+          <details class="reveal">
+            <summary>旧版 DShAndroid 的对话和设置怎么搬过来？</summary>
+            <div class="answer"><p>Flint 从 1.0 起使用独立包名 <code>com.copfire.flint</code>，可以和旧版并存。在旧版「设置 → 数据管理」导出对话记录与应用设置备份，再在 Flint 里导入即可（兼容旧备份标记）。</p></div>
+          </details>
+          <details class="reveal">
+            <summary>是开源的吗？能自己构建吗？</summary>
+            <div class="answer"><p>MIT 协议开源，源码与手写构建脚本都在 GitHub 上，纯 Java、零第三方依赖、不依赖 Gradle，可以自己构建并签名。</p></div>
+          </details>
+          <details class="reveal">
+            <summary>有 iOS 版吗？</summary>
+            <div class="answer"><p>目前只有 Android 版。Flint 依赖 Android 的无障碍、终端沙箱等系统能力，暂不计划 iOS 版本。</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="footer-brand" href="https://github.com/Copfire-Studio" target="_blank" rel="noopener" aria-label="Copfire Studio">
+          <img class="for-dark" src="assets/img/copfire-logo-light.png" alt="Copfire Studio" width="203" height="64">
+          <img class="for-light" src="assets/img/copfire-logo-dark.png" alt="Copfire Studio" width="203" height="64">
+        </a>
+        <nav class="footer-links" aria-label="相关链接">
+          <a href="https://github.com/Copfire-Studio" target="_blank" rel="noopener">Copfire Studio</a>
+          <a href="https://github.com/Copfire-Studio/Flint-agent" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a href="https://github.com/Copfire-Studio/Flint-agent/releases" target="_blank" rel="noopener">更新日志</a>
+          <a href="https://github.com/Copfire-Studio/Flint-agent/issues" target="_blank" rel="noopener">问题反馈</a>
+          <a href="https://github.com/Copfire-Studio/Flint-agent#readme" target="_blank" rel="noopener">使用文档</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> <span class="studio">Copfire Studio</span> · Flint 以 MIT 协议开源</span>
+        <span>旧版 DShAndroid 已停止维护，请使用 Flint。</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js?v=20261227b"></script>
+</body>
+</html>
