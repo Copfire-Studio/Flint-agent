@@ -63,29 +63,47 @@ public final class Md {
                 continue;
             }
 
-            // 行间公式：$$ ... $$（可跨行）或 \[ ... \]
-            if (trimmed.startsWith("$$") || trimmed.startsWith("\\[")) {
-                boolean dollar = trimmed.startsWith("$$");
-                String close = dollar ? "$$" : "\\]";
-                String first = trimmed.substring(2);
+            // 行间公式：$$...$$、$...$（可跨行）、\[...\]、\(...\)（独立成行时按块渲染）
+            if (trimmed.startsWith("$$") || trimmed.startsWith("$") || trimmed.startsWith("\\[") || trimmed.startsWith("\\(")) {
+                boolean dbl = trimmed.startsWith("$$");
+                String open = trimmed.startsWith("\\[") ? "\\[" : trimmed.startsWith("\\(") ? "\\(" : dbl ? "$$" : "$";
+                String close = "\\[".equals(open) ? "\\]" : "\\(".equals(open) ? "\\)" : dbl ? "$$" : "$";
+                int startI = i;
                 StringBuilder mt = new StringBuilder();
+                String first = trimmed.substring(open.length());
                 int ce = first.indexOf(close);
+                boolean ok = false, tailBlank = false;
                 if (ce >= 0) {
+                    tailBlank = first.substring(ce + close.length()).trim().length() == 0;
                     mt.append(first, 0, ce);
                     i++;
+                    ok = true;
                 } else {
                     mt.append(first);
                     i++;
                     while (i < lines.length) {
                         String l = lines[i];
+                        if (l.trim().length() == 0) break;
                         int e2 = l.indexOf(close);
-                        if (e2 >= 0) { mt.append('\n').append(l, 0, e2); i++; break; }
+                        if (e2 >= 0) {
+                            tailBlank = l.substring(e2 + close.length()).trim().length() == 0;
+                            mt.append('\n').append(l, 0, e2);
+                            i++;
+                            ok = true;
+                            break;
+                        }
                         mt.append('\n').append(l);
                         i++;
                     }
                 }
-                View mv = mathBlock(ctx, mt.toString());
-                if (mv != null) { host.addView(mv); continue; }
+                String mtex = mt.toString().trim();
+                if (ok && tailBlank && mtex.length() > 0
+                        && (dbl || close.startsWith("\\") || MathTex.looksLikeMath(mtex) || mtex.indexOf('\n') >= 0)) {
+                    View mv = mathBlock(ctx, mtex);
+                    if (mv != null) { host.addView(mv); continue; }
+                }
+                i = startI;
+                host.addView(paragraph(ctx, trimmed));
                 i++;
                 continue;
             }

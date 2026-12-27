@@ -505,7 +505,7 @@ public final class MathTex {
                 return r;
             }
             if (c == '\\') return parseCommand(size);
-            if (c == '^' || c == '_' || c == '&') { pos++; return new Space(0); }
+            if (c == '^' || c == '_' || c == '&' || c == '$') { pos++; return new Space(0); }
             if (c == ' ' || c == '\t' || c == '\n') { pos++; return new Space(size * 0.26f); }
             if (c == '~') { pos++; return new Space(size * 0.30f); }
             if (isLatin(c)) {
@@ -552,6 +552,7 @@ public final class MathTex {
                     case '{': return new Text("{", paint(size, color, STYLE_UP));
                     case '}': return new Text("}", paint(size, color, STYLE_UP));
                     case '|': return new Text("\u2016", paint(size, color, STYLE_UP));
+                    case '(': case ')': case '[': case ']': case '$': return new Space(0);
                     default: return new Text(String.valueOf(c), paint(size, color, STYLE_UP));
                 }
             }
@@ -779,13 +780,33 @@ public final class MathTex {
         return sb.toString();
     }
 
+    /** 去掉模型偶尔多包一层的 $ / $$ / \( \) / \[ \] 定界符。 */
+    private static String stripDelims(String t) {
+        t = t.trim();
+        boolean changed = true;
+        String[] opens = {"$$", "$", "\\[", "\\("};
+        String[] closes = {"$$", "$", "\\]", "\\)"};
+        while (changed && t.length() > 0) {
+            changed = false;
+            for (int k = 0; k < opens.length; k++) {
+                if (t.startsWith(opens[k]) && t.endsWith(closes[k])
+                        && t.length() >= opens[k].length() + closes[k].length()) {
+                    t = t.substring(opens[k].length(), t.length() - closes[k].length()).trim();
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        return t;
+    }
+
     // ------------------------------------------------------------ 对外接口
 
     /** 解析一段 TeX；失败返回 null。display=true 表示行间公式（大运算符上下限走上下布局）。 */
     public static Node parse(String tex, float sizePx, int color, boolean display) {
         try {
             if (tex == null) return null;
-            String t = tex.trim();
+            String t = stripDelims(tex);
             if (t.length() == 0) return null;
             if (t.length() > 2000) t = t.substring(0, 2000);
             Parser p = new Parser(t, sizePx, color, display);
