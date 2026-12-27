@@ -5,7 +5,7 @@
 
   function apply(theme) {
     root.setAttribute('data-theme', theme);
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#151517' : '#ffffff');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f0d0c' : '#fffaf5');
   }
   function stored() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }

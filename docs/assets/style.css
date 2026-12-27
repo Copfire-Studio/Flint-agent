@@ -1,4 +1,4 @@
-/* Flint 项目站 — 配色与圆角跟随应用 Theme.java（深浅双主题） */
+/* Flint 项目站 — 火焰主题（木柴、火星、白字黑底），与工作室官网的冷色系区分 */
 :root {
   --radius-xs: 8px;
   --radius-md: 12px;
@@ -15,62 +15,62 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #151517;
-  --bg-elev: #1b1b1e;
-  --surface: #232324;
-  --surface2: #2c2c2e;
-  --panel: #232324;
-  --text: #f9fafb;
-  --text2: #cfd3d6;
-  --text3: #adb2b8;
-  --caption: #9aa0a6;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --primary-bg: #f9fafb;
-  --primary-fg: #151517;
+  --bg: #0f0d0c;
+  --bg-elev: #16120f;
+  --surface: #1c1714;
+  --surface2: #26201a;
+  --panel: #1a1512;
+  --text: #faf6f1;
+  --text2: #d8cfc5;
+  --text3: #b3a79b;
+  --caption: #9c9085;
+  --border: rgba(255, 176, 112, 0.12);
+  --border-strong: rgba(255, 176, 112, 0.22);
+  --primary-bg: #faf6f1;
+  --primary-fg: #1a120c;
   --primary-hover: #ffffff;
-  --ghost-bg: rgba(255, 255, 255, 0.05);
-  --ghost-hover: rgba(255, 255, 255, 0.1);
-  --accent: #8ab4ff;
-  --accent-soft: rgba(138, 180, 255, 0.14);
-  --code-bg: #2c2c2e;
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
-  --header-bg: rgba(21, 21, 23, 0.72);
-  --glow-a: rgba(255, 122, 47, 0.22);
-  --glow-b: rgba(138, 180, 255, 0.12);
-  --pill-bg: rgba(255, 255, 255, 0.06);
-  --mock-bg: #1d1d20;
-  --mock-bar: #2c2c2e;
+  --ghost-bg: rgba(255, 176, 112, 0.07);
+  --ghost-hover: rgba(255, 176, 112, 0.14);
+  --accent: #ff9a3d;
+  --accent-soft: rgba(255, 138, 61, 0.15);
+  --code-bg: #221b15;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  --header-bg: rgba(15, 13, 12, 0.74);
+  --glow-a: rgba(255, 122, 47, 0.3);
+  --glow-b: rgba(255, 170, 80, 0.12);
+  --pill-bg: rgba(255, 176, 112, 0.08);
+  --mock-bg: #16120f;
+  --mock-bar: #241d17;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #ffffff;
-  --bg-elev: #fbfbfc;
-  --surface: #f9fafb;
-  --surface2: #f1f3f5;
+  --bg: #fffaf5;
+  --bg-elev: #fff6ee;
+  --surface: #fff4e9;
+  --surface2: #fbeadc;
   --panel: #ffffff;
-  --text: #0f1115;
-  --text2: #61666b;
-  --text3: #81858c;
-  --caption: #9ba1a8;
-  --border: rgba(15, 17, 21, 0.09);
-  --border-strong: rgba(15, 17, 21, 0.16);
-  --primary-bg: #0f1115;
+  --text: #1c1510;
+  --text2: #6b5c50;
+  --text3: #8c7c6f;
+  --caption: #a39488;
+  --border: rgba(140, 80, 30, 0.12);
+  --border-strong: rgba(140, 80, 30, 0.2);
+  --primary-bg: #1c1510;
   --primary-fg: #ffffff;
-  --primary-hover: #22252c;
-  --ghost-bg: rgba(15, 17, 21, 0.04);
-  --ghost-hover: rgba(15, 17, 21, 0.08);
-  --accent: #4176e6;
-  --accent-soft: rgba(65, 118, 230, 0.1);
-  --code-bg: #f4f5f7;
-  --shadow: 0 24px 60px rgba(15, 17, 21, 0.1);
-  --header-bg: rgba(255, 255, 255, 0.78);
-  --glow-a: rgba(255, 122, 47, 0.18);
-  --glow-b: rgba(65, 118, 230, 0.1);
-  --pill-bg: rgba(15, 17, 21, 0.05);
-  --mock-bg: #f4f5f7;
-  --mock-bar: #e7e9ec;
+  --primary-hover: #2e231a;
+  --ghost-bg: rgba(140, 80, 30, 0.05);
+  --ghost-hover: rgba(140, 80, 30, 0.1);
+  --accent: #e8590c;
+  --accent-soft: rgba(232, 89, 12, 0.1);
+  --code-bg: #faece0;
+  --shadow: 0 24px 60px rgba(80, 40, 10, 0.12);
+  --header-bg: rgba(255, 250, 245, 0.82);
+  --glow-a: rgba(255, 140, 60, 0.24);
+  --glow-b: rgba(255, 90, 40, 0.12);
+  --pill-bg: rgba(140, 80, 30, 0.06);
+  --mock-bg: #fff4e9;
+  --mock-bar: #f4e3d3;
 }
 
 * { box-sizing: border-box; }
@@ -341,3 +341,12 @@ html[data-theme="light"] .footer-brand .for-light { display: block; }
   .download-card { padding: 24px; }
   .dl-actions { width: 100%; }
 }
+
+/* ---------- 火焰主题：首屏火苗标志 ---------- */
+.hero-mark { display: flex; justify-content: center; margin: 4px 0 18px; }
+.hero-mark img { width: 58px; height: auto; display: block; filter: drop-shadow(0 0 26px rgba(255, 122, 47, 0.55)); }
+.hero-mark .logo-for-light { display: none; }
+html[data-theme="light"] .hero-mark .logo-for-dark { display: none; }
+html[data-theme="light"] .hero-mark .logo-for-light { display: block; }
+html[data-theme="dark"] .hero-mark .logo-for-light { display: none; }
+html[data-theme="light"] .hero-mark img { filter: drop-shadow(0 6px 18px rgba(255, 122, 47, 0.35)); }
