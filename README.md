@@ -1,6 +1,6 @@
 # Flint
 
-English | [中文](README.zh.md) | [日本語](README.ja.md) | [Website](https://copfire.com.cn/Flint-agent/)
+English | [中文](README.zh.md) | [日本語](README.ja.md) | [Website](https://flint.copfire.com.cn/)
 
 > **Renamed — DShAndroid is now Flint.** The project moved to the **Copfire Studio** organization: [`Copfire-Studio/Flint-agent`](https://github.com/Copfire-Studio/Flint-agent).
 > The old repository (`kekejiang114514/deepseek-harness-android`) is kept for history only and no longer receives updates.
