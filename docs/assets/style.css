@@ -380,6 +380,11 @@ html[data-theme="light"] .hero-poster::after {
 @media (prefers-reduced-motion: reduce) { .scroll-hint { animation: none; } }
 
 @media (max-width: 760px) {
-  .hero-poster { min-height: 0; aspect-ratio: 4 / 5; }
+  /* 手机首屏：正好铺满「视口 − 头部」，下一页内容不会露出来 */
+  .hero-poster {
+    height: calc(100vh - 62px);
+    height: calc(100svh - 62px);
+    min-height: 0;
+  }
   .hero-poster img { object-position: center; }
 }
