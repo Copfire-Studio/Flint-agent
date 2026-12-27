@@ -9,6 +9,7 @@ import android.text.method.LinkMovementMethod;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.ImageSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StrikethroughSpan;
 import android.text.style.StyleSpan;
@@ -59,6 +60,33 @@ public final class Md {
                 }
                 i++; // 跳过结束围栏
                 host.addView(codeBlock(ctx, code.toString()));
+                continue;
+            }
+
+            // 行间公式：$$ ... $$（可跨行）或 \[ ... \]
+            if (trimmed.startsWith("$$") || trimmed.startsWith("\\[")) {
+                boolean dollar = trimmed.startsWith("$$");
+                String close = dollar ? "$$" : "\\]";
+                String first = trimmed.substring(2);
+                StringBuilder mt = new StringBuilder();
+                int ce = first.indexOf(close);
+                if (ce >= 0) {
+                    mt.append(first, 0, ce);
+                    i++;
+                } else {
+                    mt.append(first);
+                    i++;
+                    while (i < lines.length) {
+                        String l = lines[i];
+                        int e2 = l.indexOf(close);
+                        if (e2 >= 0) { mt.append('\n').append(l, 0, e2); i++; break; }
+                        mt.append('\n').append(l);
+                        i++;
+                    }
+                }
+                View mv = mathBlock(ctx, mt.toString());
+                if (mv != null) { host.addView(mv); continue; }
+                i++;
                 continue;
             }
 
@@ -164,7 +192,7 @@ public final class Md {
 
     private static TextView paragraph(Context ctx, String text) {
         TextView tv = new TextView(ctx);
-        tv.setText(inline(text));
+        tv.setText(inline(ctx, text, 15f, Theme.text()));
         style(tv, Theme.text(), 15f);
         tv.setLineSpacing(Theme.dp(ctx, 4), 1f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -178,8 +206,8 @@ public final class Md {
 
     private static TextView heading(Context ctx, String text, int level) {
         TextView tv = new TextView(ctx);
-        tv.setText(inline(text));
         float size = level == 1 ? 20f : level == 2 ? 17.5f : level == 3 ? 16f : 15f;
+        tv.setText(inline(ctx, text, size, Theme.text()));
         style(tv, Theme.text(), size);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setLineSpacing(Theme.dp(ctx, 4), 1f);
@@ -214,6 +242,26 @@ public final class Md {
         return hs;
     }
 
+    /** 行间公式：解析不了返回 null，由调用方回退。 */
+    private static View mathBlock(Context ctx, String tex) {
+        String t = tex.trim();
+        if (t.length() == 0) return null;
+        MathView mv = new MathView(ctx);
+        if (!mv.setFormula(t, 17f)) return null;
+        HorizontalScrollView hs = new HorizontalScrollView(ctx);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setFillViewport(true);
+        hs.addView(mv, new HorizontalScrollView.LayoutParams(
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT,
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Theme.dp(ctx, 8);
+        lp.bottomMargin = Theme.dp(ctx, 8);
+        hs.setLayoutParams(lp);
+        return hs;
+    }
+
     private static View quote(Context ctx, String text) {
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.HORIZONTAL);
@@ -224,7 +272,7 @@ public final class Md {
                 LinearLayout.LayoutParams.MATCH_PARENT));
 
         TextView tv = new TextView(ctx);
-        tv.setText(inline(text));
+        tv.setText(inline(ctx, text, 14.5f, Theme.text2()));
         style(tv, Theme.text2(), 14.5f);
         tv.setLineSpacing(Theme.dp(ctx, 3), 1f);
         tv.setPadding(Theme.dp(ctx, 10), 0, 0, 0);
@@ -252,7 +300,7 @@ public final class Md {
         row.addView(m);
 
         TextView tv = new TextView(ctx);
-        tv.setText(inline(text));
+        tv.setText(inline(ctx, text, 15f, Theme.text()));
         style(tv, Theme.text(), 15f);
         tv.setLineSpacing(Theme.dp(ctx, 4), 1f);
         row.addView(tv, new LinearLayout.LayoutParams(0,
@@ -376,10 +424,21 @@ public final class Md {
 
     // ------------------------------------------------------------ 行内格式
 
-    /** 解析行内 Markdown（**粗**、*斜*、`码`、~~删~~、[文](url)）。 */
+    private static Context inlineCtx;
+    private static float inlineSize = 15f;
+    private static int inlineColor;
+
+    /** 解析行内 Markdown（**粗**、*斜*、`码`、~~删~~、[文](url)、$公式$）。 */
     public static CharSequence inline(String s) {
+        return inline(null, s, 15f, Theme.text());
+    }
+
+    public static CharSequence inline(Context ctx, String s, float sizeSp, int color) {
         SpannableStringBuilder sb = new SpannableStringBuilder();
+        Context oc = inlineCtx; float os = inlineSize; int ocolor = inlineColor;
+        inlineCtx = ctx; inlineSize = sizeSp; inlineColor = color;
         build(sb, s);
+        inlineCtx = oc; inlineSize = os; inlineColor = ocolor;
         return sb;
     }
 
@@ -388,6 +447,52 @@ public final class Md {
         int n = s.length();
         while (i < n) {
             char c = s.charAt(i);
+
+            // 行内公式：$...$（单美元，排除金额写法）
+            if (c == '$' && i + 1 < n && s.charAt(i + 1) != '$') {
+                int end = -1;
+                for (int j = i + 1; j < n; j++) {
+                    char ch = s.charAt(j);
+                    if (ch == '\\') { j++; continue; }
+                    if (ch == '\n') break;
+                    if (ch == '$') {
+                        if (j > i + 1 && s.charAt(j - 1) != ' '
+                                && (j + 1 >= n || !Character.isDigit(s.charAt(j + 1)))) end = j;
+                        break;
+                    }
+                }
+                if (end > i + 1) {
+                    String tex = s.substring(i + 1, end);
+                    if (MathTex.looksLikeMath(tex)) {
+                        ImageSpan sp = MathTex.inlineSpan(inlineCtx, tex, inlineSize, inlineColor == 0 ? Theme.text() : inlineColor);
+                        if (sp != null) {
+                            int st = sb.length();
+                            sb.append('\uFFFC');
+                            sb.setSpan(sp, st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            i = end + 1;
+                            continue;
+                        }
+                    }
+                }
+            }
+
+            // 行内公式：\(...\)
+            if (c == '\\' && i + 1 < n && s.charAt(i + 1) == '(') {
+                int end = s.indexOf("\\)", i + 2);
+                if (end > i + 1) {
+                    String tex = s.substring(i + 2, end);
+                    if (tex.indexOf('\n') < 0) {
+                        ImageSpan sp = MathTex.inlineSpan(inlineCtx, tex, inlineSize, inlineColor == 0 ? Theme.text() : inlineColor);
+                        if (sp != null) {
+                            int st = sb.length();
+                            sb.append('\uFFFC');
+                            sb.setSpan(sp, st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            i = end + 2;
+                            continue;
+                        }
+                    }
+                }
+            }
 
             // 反斜杠转义
             if (c == '\\' && i + 1 < n) {

@@ -3120,7 +3120,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         // ---- 开发者团队 ----
         body.addView(sectionLabel(Tr.s("开发者团队")));
-        addBanner(body, "about_team.jpg");
+        addBanner(body, Theme.isDark() ? "about_team_dark.jpg" : "about_team_light.jpg");
         LinearLayout auCard = card();
         auCard.addView(hintRow(Tr.s("Copfire工作室")));
         auCard.addView(divider());
