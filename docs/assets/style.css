@@ -350,3 +350,24 @@ html[data-theme="light"] .hero-mark .logo-for-dark { display: none; }
 html[data-theme="light"] .hero-mark .logo-for-light { display: block; }
 html[data-theme="dark"] .hero-mark .logo-for-light { display: none; }
 html[data-theme="light"] .hero-mark img { filter: drop-shadow(0 6px 18px rgba(255, 122, 47, 0.35)); }
+
+/* ---------- 火焰主题：全站模糊篝火背景 ---------- */
+html { background: var(--bg); }
+body { background: transparent; }
+body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+body::before {
+  z-index: -2;
+  background: url("img/bg-fire.jpg") center 56% / cover no-repeat;
+  opacity: 0.62;
+}
+body::after {
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(15, 13, 12, 0.64) 0%, rgba(15, 13, 12, 0.8) 42%, rgba(15, 13, 12, 0.93) 100%);
+}
+html[data-theme="light"] body::before {
+  background-image: url("img/bg-fire-light.jpg");
+  opacity: 0.55;
+}
+html[data-theme="light"] body::after {
+  background: linear-gradient(180deg, rgba(255, 250, 245, 0.66) 0%, rgba(255, 250, 245, 0.82) 42%, rgba(255, 250, 245, 0.94) 100%);
+}
