@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/img/icon-32.png">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
-  <link rel="stylesheet" href="assets/style.css?v=20261227d">
+  <link rel="stylesheet" href="assets/style.css?v=20261227e">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
@@ -46,13 +46,16 @@
 
   <main id="main">
     <!-- Hero -->
-    <section class="hero" id="top">
+    <section class="hero-poster" id="top" aria-label="Flint 海报">
+      <img src="assets/img/hero-fire.jpg" alt="篝火前的 Flint 标志与 Flint 字样" width="1920" height="1079" fetchpriority="high">
+      <a class="scroll-hint" href="#intro" aria-label="向下滚动查看介绍">
+        <span>向下滚动</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+    </section>
+    <section class="hero" id="intro">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-inner">
-        <div class="hero-mark" aria-hidden="true">
-          <img class="logo-for-dark" src="assets/img/flint-mark-white.png" alt="" width="58" height="86">
-          <img class="logo-for-light" src="assets/img/flint-mark-black.png" alt="" width="58" height="86">
-        </div>
         <span class="badge"><span class="dot"></span>最新版 <span id="verText">v1.1-beta6</span> · Android · MIT 开源</span>
         <h1>把 AI 装进手机<br><span class="grad">让它真的能干活</span></h1>
         <p class="lede">Flint 是 Copfire Studio 打造的 Android AI Agent 客户端。接上 DeepSeek 或任意 OpenAI 兼容接口，它就能读懂屏幕、点按操作任意 App、在内置 Linux 终端里跑命令、跨对话记住你的偏好，还能接入官方 QQ 机器人替你回消息。</p>
@@ -322,6 +325,6 @@ ok: 12 MiB in 7 packages
     </div>
   </footer>
 
-  <script src="assets/app.js?v=20261227d"></script>
+  <script src="assets/app.js?v=20261227e"></script>
 </body>
 </html>
