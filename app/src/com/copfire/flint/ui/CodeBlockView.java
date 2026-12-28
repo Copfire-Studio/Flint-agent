@@ -97,7 +97,7 @@ public final class CodeBlockView {
             Snack.show(ctx, Tr.s("已复制"));
         } catch (Throwable ignored) {}
     }
-    /** 自绘小图标：0 复制、1 全屏展开、2 返回箭头。坐标按 24x24 设计稿缩放。 */
+    /** 自绘小图标：0 复制、1 全屏/展开、2 返回。坐标按 24×24 设计稿，描边也是设计稿单位。 */
     static final class Glyph extends View {
         static final int COPY = 0, EXPAND = 1, BACK = 2;
         private final int type;
@@ -109,7 +109,7 @@ public final class CodeBlockView {
             this.type = type;
             p.setColor(color);
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(Theme.dp(ctx, 1.7f));
+            p.setStrokeWidth(1.55f); // 24 网格里的线宽，随画布一起缩放，避免放大后变粗
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeJoin(Paint.Join.ROUND);
         }
@@ -126,22 +126,27 @@ public final class CodeBlockView {
             c.scale(s, s);
             path.reset();
             if (type == COPY) {
-                // 前面一个圆角方框 + 左上角的轮廓，叠出「复制」图标
-                c.drawRoundRect(new android.graphics.RectF(8f, 8f, 21f, 21f), 3f, 3f, p);
+                // 前：完整的圆角方框；后：左上角开口轮廓（lucide copy 的造型）
+                c.drawRoundRect(new android.graphics.RectF(8f, 8f, 21f, 21f), 3.2f, 3.2f, p);
                 path.moveTo(4f, 16f);
-                path.lineTo(4f, 5f);
-                path.quadTo(4f, 3.6f, 5.4f, 3.6f);
-                path.lineTo(16f, 3.6f);
+                path.cubicTo(2.9f, 16f, 2f, 15.1f, 2f, 14f);
+                path.lineTo(2f, 4f);
+                path.cubicTo(2f, 2.9f, 2.9f, 2f, 4f, 2f);
+                path.lineTo(14f, 2f);
+                path.cubicTo(15.1f, 2f, 16f, 2.9f, 16f, 4f);
                 c.drawPath(path, p);
             } else if (type == EXPAND) {
-                // 右上、左下两个箭头（全屏查看）
-                path.moveTo(15f, 3.5f); path.lineTo(20.5f, 3.5f); path.lineTo(20.5f, 9f);
-                path.moveTo(20.5f, 3.5f); path.lineTo(14f, 10f);
-                path.moveTo(9f, 20.5f); path.lineTo(3.5f, 20.5f); path.lineTo(3.5f, 15f);
-                path.moveTo(3.5f, 20.5f); path.lineTo(10f, 14f);
-                c.drawPath(path, p);
+                // 右上、左下两枚对角箭头（lucide maximize-2）
+                c.drawLine(15f, 3.5f, 20.5f, 3.5f, p);
+                c.drawLine(20.5f, 3.5f, 20.5f, 9f, p);
+                c.drawLine(20.5f, 3.5f, 14f, 10f, p);
+                c.drawLine(9f, 20.5f, 3.5f, 20.5f, p);
+                c.drawLine(3.5f, 20.5f, 3.5f, 15f, p);
+                c.drawLine(3.5f, 20.5f, 10f, 14f, p);
             } else {
-                path.moveTo(15f, 5f); path.lineTo(8f, 12f); path.lineTo(15f, 19f);
+                path.moveTo(14.5f, 5f);
+                path.lineTo(7.5f, 12f);
+                path.lineTo(14.5f, 19f);
                 c.drawPath(path, p);
             }
             c.restore();
