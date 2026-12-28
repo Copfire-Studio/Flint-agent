@@ -867,5 +867,7 @@ public final class TrData {
         {"暂不修改", "暫不修改", "暫不修改", "Don't change"},
         {"重启", "重啟", "重啟", "Restart"},
         {"复制全部", "複製全部", "複製全部", "Copy all"},
+        {"复制代码", "複製程式碼", "複製程式碼", "Copy code"},
+        {"全屏查看", "全屏檢視", "全屏檢視", "View fullscreen"},
     };
 }

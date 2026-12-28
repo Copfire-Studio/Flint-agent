@@ -51,6 +51,7 @@ public final class Md {
 
             // 围栏代码块
             if (trimmed.startsWith("```")) {
+                String lang = trimmed.substring(3).trim();
                 StringBuilder code = new StringBuilder();
                 i++;
                 while (i < lines.length && !lines[i].trim().startsWith("```")) {
@@ -59,7 +60,7 @@ public final class Md {
                     i++;
                 }
                 i++; // 跳过结束围栏
-                host.addView(codeBlock(ctx, code.toString()));
+                host.addView(CodeBlockView.create(ctx, lang, code.toString()));
                 continue;
             }
 
@@ -239,27 +240,6 @@ public final class Md {
     }
 
     /** 代码块：等宽 + 灰底 + 横向滚动，可长按复制。 */
-    private static View codeBlock(Context ctx, String code) {
-        TextView tv = new TextView(ctx);
-        tv.setText(code);
-        tv.setTextSize(12.5f);
-        tv.setTextColor(Theme.text());
-        tv.setTypeface(Typeface.MONOSPACE);
-        tv.setHorizontallyScrolling(true);
-        tv.setPadding(Theme.dp(ctx, 12), Theme.dp(ctx, 10), Theme.dp(ctx, 12), Theme.dp(ctx, 10));
-        tv.setBackground(Theme.round(Theme.codeBg(), Theme.R_MD, ctx));
-
-        HorizontalScrollView hs = new HorizontalScrollView(ctx);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.addView(tv);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Theme.dp(ctx, 8);
-        lp.bottomMargin = Theme.dp(ctx, 8);
-        hs.setLayoutParams(lp);
-        return hs;
-    }
-
     /** 行间公式：解析不了返回 null，由调用方回退。 */
     private static View mathBlock(Context ctx, String tex) {
         String t = tex.trim();
