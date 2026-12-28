@@ -2654,11 +2654,17 @@ public final class MainActivity extends Activity {
             // 用户消息的操作走长按菜单，位置不再跳动。
             boolean rendered = messages.getChildCount() > before;
             if (nodeId.length() > 0) {
-                if (rendered) nodeViews.put(nodeId, messages.getChildAt(before));
-                // 消息下面的操作栏已去掉：分支在侧边栏，复制/朗读/重新生成在长按菜单里
+                // 同一条消息可能由多个子视图组成（工具胶囊 + 正文等）：
+                // 记录时优先取 AiBlock 正文，长按菜单挂到每个子视图上都能用。
+                View first = null, main = null;
                 for (int k = before; k < messages.getChildCount(); k++) {
-                    attachBranchMenu(messages.getChildAt(k), nodeId);
+                    View c = messages.getChildAt(k);
+                    if (first == null) first = c;
+                    if (c instanceof AiBlock) main = c;
+                    attachBranchMenu(c, nodeId);
                 }
+                View store = main != null ? main : first;
+                if (rendered && store != null) nodeViews.put(nodeId, store);
             }
         }
         if (shown == 0) addWelcome();
@@ -2863,7 +2869,7 @@ public final class MainActivity extends Activity {
      */
     private void selectText(String nodeId) {
         View root = nodeViews.get(nodeId);
-        final android.widget.TextView tv = findTextView(root);
+        final android.widget.TextView tv = pickBodyTextView(root);
         if (tv == null) {
             Snack.show(this, Tr.s("这条消息没有可选择的文字"));
             return;
@@ -2939,21 +2945,31 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /** 在视图树里找第一个有文字的 TextView。 */
-    private android.widget.TextView findTextView(View v) {
-        if (v == null) return null;
+    /** 在视图树里挑正文 TextView：文本最长的那一个（跳过附件名、标签这类短文本）。 */
+    private android.widget.TextView pickBodyTextView(View v) {
+        final java.util.List<android.widget.TextView> all = new java.util.ArrayList<android.widget.TextView>();
+        collectTextViews(v, all);
+        android.widget.TextView best = null;
+        int bestLen = 0;
+        for (int i = 0; i < all.size(); i++) {
+            android.widget.TextView t = all.get(i);
+            CharSequence cs = t.getText();
+            int n = cs == null ? 0 : cs.length();
+            if (n > bestLen) { bestLen = n; best = t; }
+        }
+        return bestLen > 0 ? best : null;
+    }
+
+    private void collectTextViews(View v, java.util.List<android.widget.TextView> out) {
+        if (v == null) return;
         if (v instanceof android.widget.TextView) {
-            android.widget.TextView t = (android.widget.TextView) v;
-            if (t.getText() != null && t.getText().length() > 0) return t;
+            out.add((android.widget.TextView) v);
+            return;
         }
         if (v instanceof android.view.ViewGroup) {
             android.view.ViewGroup g = (android.view.ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                android.widget.TextView t = findTextView(g.getChildAt(i));
-                if (t != null) return t;
-            }
+            for (int i = 0; i < g.getChildCount(); i++) collectTextViews(g.getChildAt(i), out);
         }
-        return null;
     }
 
     /** 切到某条分支：leaf 移到它的末端后整页重绘。 */
@@ -3040,11 +3056,11 @@ public final class MainActivity extends Activity {
 
                 List<MiniMenu.Item> items = new java.util.ArrayList<MiniMenu.Item>();
                 if (content.length() > 0) {
-                    items.add(MiniMenu.Item.of(Tr.s("选择文本"), new Runnable() {
-                        public void run() { selectText(nodeId); }
-                    }));
                     items.add(MiniMenu.Item.of(Tr.s("复制"), new Runnable() {
                         public void run() { copyNode(nodeId); }
+                    }));
+                    items.add(MiniMenu.Item.of(Tr.s("选择文本"), new Runnable() {
+                        public void run() { selectText(nodeId); }
                     }));
                 }
                 if ("assistant".equals(role)) {
@@ -3226,7 +3242,6 @@ public final class MainActivity extends Activity {
             tv.setLineSpacing(dp(3), 1f);
             tv.setPadding(dp(14), dp(10), dp(14), dp(10));
             tv.setBackground(Theme.round(Theme.surface2(), Theme.R_XL, this));
-            enableCopyText(tv, text);
             tv.setMaxWidth(maxW);
             col.addView(tv);
         }
@@ -3282,7 +3297,6 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         block.setLayoutParams(lp);
         block.setMarkdown(text, true);
-        enableCopy(block);
         messages.addView(block);
         return block;
     }
@@ -4627,61 +4641,6 @@ public final class MainActivity extends Activity {
 
     private int sendMode = MODE_SEND;
 
-    /** 用户消息长按：仅复制。 */
-    private void enableCopyText(TextView tv, final String text) {
-        tv.setTextIsSelectable(true);
-        tv.setOnLongClickListener(new View.OnLongClickListener() {
-            public boolean onLongClick(View v) {
-                android.content.ClipboardManager cm =
-                        (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("msg", text));
-                Snack.show(MainActivity.this, Texts.t(MainActivity.this, "copied"));
-                return true;
-            }
-        });
-    }
-
-    /** 长按 AI 消息：复制 / 重新生成（仿 Minis 的消息操作）。 */
-    private void enableCopy(View block) {
-        block.setOnLongClickListener(new View.OnLongClickListener() {
-            public boolean onLongClick(View v) {
-                showMessageMenu(v);
-                return true;
-            }
-        });
-    }
-
-    private void showMessageMenu(final View v) {
-        final String text = v instanceof AiBlock ? ((AiBlock) v).text() : "";
-
-        LinearLayout menu = new LinearLayout(this);
-        menu.setOrientation(LinearLayout.VERTICAL);
-        menu.setPadding(dp(4), dp(4), dp(4), dp(4));
-
-        menu.addView(menuItem(Texts.t(this, "copy"), new View.OnClickListener() {
-            public void onClick(View x) {
-                android.content.ClipboardManager cm =
-                        (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("msg", text));
-                Snack.show(MainActivity.this, Texts.t(MainActivity.this, "copied"));
-            }
-        }));
-        menu.addView(menuItem(Texts.t(this, "regen"), new View.OnClickListener() {
-            public void onClick(View x) { regen(); }
-        }));
-
-        new AppDialog.Builder(this).setView(menu).setCancelable(true).show();
-    }
-
-    private TextView menuItem(String text, View.OnClickListener click) {
-        TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextSize(15);
-        t.setTextColor(Theme.text());
-        t.setPadding(dp(14), dp(14), dp(14), dp(14));
-        t.setOnClickListener(click);
-        return t;
-    }
 
     /** 重新生成最后一条回答：删掉末尾的 assistant 轮次，用上一条用户消息重跑。 */
     private void regen() {
