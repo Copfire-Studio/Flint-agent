@@ -214,7 +214,6 @@ public final class TrData {
         {"\n点击复制完整报错", "\n點選複製完整報錯", "\n點選複製完整報錯", "\nTap to copy full error"},
         {"已复制报错信息", "已複製報錯資訊", "已複製報錯資訊", "Error copied"},
         {"这条消息没有可选择的文字", "這條訊息沒有可選擇的文字", "這條訊息沒有可選擇的文字", "This message has no selectable text"},
-        {"无法进入选择模式", "無法進入選擇模式", "無法進入選擇模式", "Can't enter selection mode"},
         {"正在生成，先停止再切换分支", "正在生成，先停止再切換分支", "正在生成，先停止再切換分支", "Still generating; stop first to switch branches"},
         {"正在生成，先停止", "正在生成，先停止", "正在生成，先停止", "Still generating; stop first"},
         {"这条没有对应的提问，无法重新生成", "這條沒有對應的提問，無法重新生成", "這條沒有對應的提問，無法重新生成", "No matching prompt for this message; can't regenerate"},
@@ -867,5 +866,6 @@ public final class TrData {
         {"更换语言后需要重启应用才能完全生效。现在重启吗？", "更換語言後需要重啟應用才能完全生效。現在重啟嗎？", "更換語言後需要重啟應用才能完全生效。現在重啟嗎？", "Changing the language takes full effect only after the app restarts. Restart now?"},
         {"暂不修改", "暫不修改", "暫不修改", "Don't change"},
         {"重启", "重啟", "重啟", "Restart"},
+        {"复制全部", "複製全部", "複製全部", "Copy all"},
     };
 }

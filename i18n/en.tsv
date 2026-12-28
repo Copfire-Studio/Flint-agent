@@ -202,7 +202,6 @@ Alpine 沙箱不可用，退回 busybox 终端	Alpine sandbox unavailable; falli
 \n点击复制完整报错	\nTap to copy full error
 已复制报错信息	Error copied
 这条消息没有可选择的文字	This message has no selectable text
-无法进入选择模式	Can't enter selection mode
 正在生成，先停止再切换分支	Still generating; stop first to switch branches
 正在生成，先停止	Still generating; stop first
 这条没有对应的提问，无法重新生成	No matching prompt for this message; can't regenerate
@@ -855,3 +854,4 @@ QQ 机器人运行中	QQ bot running
 更换语言后需要重启应用才能完全生效。现在重启吗？	Changing the language takes full effect only after the app restarts. Restart now?
 暂不修改	Don't change
 重启	Restart
+复制全部	Copy all

@@ -52,6 +52,8 @@ public final class MainActivity extends Activity {
     private LinearLayout messages;
     /** 节点 id → 这条消息画出来的视图（「选择文本」用它就地进入选择模式） */
     private final java.util.Map<String, View> nodeViews = new java.util.HashMap<String, View>();
+    /** 一条消息可能由多个子视图拼成（工具胶囊、正文、附件卡片等），这里按顺序记全。 */
+    private final java.util.Map<String, java.util.List<View>> nodeViewsAll = new java.util.HashMap<String, java.util.List<View>>();
     private ScrollView messageScroll;
     private EditText input;
     private FrameLayout sendBtn;
@@ -2591,6 +2593,7 @@ public final class MainActivity extends Activity {
         // 重绘时旧视图会被移除，映射必须重建，否则「选择文本」可能
         // 拿到一个已经不在界面上的 TextView
         nodeViews.clear();
+        nodeViewsAll.clear();
         JSONArray allNodes = sessions.loadHistory(sessions.currentId());
 
         int shown = 0;
@@ -2657,14 +2660,19 @@ public final class MainActivity extends Activity {
                 // 同一条消息可能由多个子视图组成（工具胶囊 + 正文等）：
                 // 记录时优先取 AiBlock 正文，长按菜单挂到每个子视图上都能用。
                 View first = null, main = null;
+                java.util.List<View> all = new java.util.ArrayList<View>();
                 for (int k = before; k < messages.getChildCount(); k++) {
                     View c = messages.getChildAt(k);
                     if (first == null) first = c;
                     if (c instanceof AiBlock) main = c;
+                    all.add(c);
                     attachBranchMenu(c, nodeId);
                 }
                 View store = main != null ? main : first;
-                if (rendered && store != null) nodeViews.put(nodeId, store);
+                if (rendered && store != null) {
+                    nodeViews.put(nodeId, store);
+                    nodeViewsAll.put(nodeId, all);
+                }
             }
         }
         if (shown == 0) addWelcome();
@@ -2867,74 +2875,8 @@ public final class MainActivity extends Activity {
      * <p>做法是把这条消息里的 TextView 变成可选中，再触发一次长按——
      * 系统的选择手柄与复制菜单就出现了，和你长按气泡本身的效果一致。
      */
-    private void selectText(String nodeId) {
-        View root = nodeViews.get(nodeId);
-        final android.widget.TextView tv = pickBodyTextView(root);
-        if (tv == null) {
-            Snack.show(this, Tr.s("这条消息没有可选择的文字"));
-            return;
-        }
-        final CharSequence text = tv.getText();
-        final int len = text == null ? 0 : text.length();
-        if (len == 0) {
-            Snack.show(this, Tr.s("这条消息没有可选择的文字"));
-            return;
-        }
-
-        tv.setTextIsSelectable(true);
-        tv.requestFocus();
-
-        // 选择结束（点复制 / 点空白处）后恢复成不可选，长按菜单才会回来。
-        // 关键：这里必须 post 出去延后执行。在 onDestroyActionMode 里同步调用
-        // setTextIsSelectable(false) 会在框架销毁 ActionMode 的过程中改动
-        // 同一个 TextView 的内部状态，点「复制」或点空白按下去就是直接闪退。
-        tv.setCustomSelectionActionModeCallback(new android.view.ActionMode.Callback() {
-            public boolean onCreateActionMode(android.view.ActionMode mode, android.view.Menu menu) {
-                return true;
-            }
-            public boolean onPrepareActionMode(android.view.ActionMode mode, android.view.Menu menu) {
-                return false;
-            }
-            public boolean onActionItemClicked(android.view.ActionMode mode, android.view.MenuItem item) {
-                return false;
-            }
-            public void onDestroyActionMode(android.view.ActionMode mode) {
-                tv.post(new Runnable() {
-                    public void run() {
-                        try {
-                            tv.setTextIsSelectable(false);
-                            tv.setCustomSelectionActionModeCallback(null);
-                        } catch (Throwable ignored) {}
-                    }
-                });
-            }
-        });
-
-        // 默认整段选中：点「选择文本」时就该看到全选的高亮，
-        // 而不是先出现一个光标让人自己拖。
-        try {
-            selectAll(tv, len);
-            tv.performLongClick();          // 让系统把选择工具条弹出来
-            final android.widget.TextView fv = tv;
-            tv.post(new Runnable() {
-                public void run() {
-                    // 长按会把选择缩成词，这里再铺满整段
-                    selectAll(fv, len);
-                }
-            });
-        } catch (Throwable t) {
-            Snack.show(this, Tr.s("无法进入选择模式"));
-        }
-    }
-
-    /**
-     * 把 TextView 的内容整段选中。
-     *
-     * <p>用 {@link android.text.Selection#setSelection} 而不是
-     * {@code TextView.setSelection}：后者在编译用的精简 android.jar 里没有，
-     * 而且对非 Spannable 的文本本来就无效，所以先换成 SPANNABLE 再选。
-     */
-    private void selectAll(android.widget.TextView tv, int len) {
+    /** 把 TextView 的内容整段选中（非 Spannable 的文本先转成 SPANNABLE 才能设选区）。 */
+    private static void selectAll(android.widget.TextView tv, int len) {
         CharSequence cs = tv.getText();
         if (!(cs instanceof android.text.Spannable)) {
             tv.setText(cs, android.widget.TextView.BufferType.SPANNABLE);
@@ -2945,30 +2887,134 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /** 在视图树里挑正文 TextView：文本最长的那一个（跳过附件名、标签这类短文本）。 */
-    private android.widget.TextView pickBodyTextView(View v) {
-        final java.util.List<android.widget.TextView> all = new java.util.ArrayList<android.widget.TextView>();
-        collectTextViews(v, all);
-        android.widget.TextView best = null;
-        int bestLen = 0;
-        for (int i = 0; i < all.size(); i++) {
-            android.widget.TextView t = all.get(i);
-            CharSequence cs = t.getText();
-            int n = cs == null ? 0 : cs.length();
-            if (n > bestLen) { bestLen = n; best = t; }
-        }
-        return bestLen > 0 ? best : null;
-    }
-
-    private void collectTextViews(View v, java.util.List<android.widget.TextView> out) {
-        if (v == null) return;
-        if (v instanceof android.widget.TextView) {
-            out.add((android.widget.TextView) v);
+    /** 选择文本：把整条消息（正文、代码块、表格、公式、工具胶囊、附件）拼成一份可自由选择的文字。 */
+    private void selectText(String nodeId) {
+        final String all = collectNodeText(nodeId);
+        if (all == null || all.trim().length() == 0) {
+            Snack.show(this, Tr.s("这条消息没有可选择的文字"));
             return;
         }
-        if (v instanceof android.view.ViewGroup) {
-            android.view.ViewGroup g = (android.view.ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) collectTextViews(g.getChildAt(i), out);
+        final android.app.Dialog d = new android.app.Dialog(this);
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        d.setCanceledOnTouchOutside(true);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Theme.dp(this, 18);
+        box.setPadding(pad, Theme.dp(this, 16), pad, Theme.dp(this, 10));
+        box.setBackground(Theme.round(Theme.panel(), Theme.R_XL, this));
+
+        TextView title = new TextView(this);
+        title.setText(Tr.s("选择文本"));
+        title.setTextSize(16f);
+        title.setTextColor(Theme.text());
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        box.addView(title);
+
+        final TextView tv = new TextView(this);
+        tv.setText(all);
+        tv.setTextSize(15f);
+        tv.setTextColor(Theme.text());
+        tv.setLineSpacing(Theme.dp(this, 4), 1f);
+        tv.setTextIsSelectable(true);
+        ScrollView sv = new ScrollView(this);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+        slp.topMargin = Theme.dp(this, 12);
+        sv.addView(tv, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        box.addView(sv, slp);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.END);
+        row.setPadding(0, Theme.dp(this, 8), 0, 0);
+        TextView copyAll = new TextView(this);
+        copyAll.setText(Tr.s("复制全部"));
+        copyAll.setTextSize(14f);
+        copyAll.setTextColor(Theme.primary());
+        copyAll.setPadding(Theme.dp(this, 14), Theme.dp(this, 8), Theme.dp(this, 14), Theme.dp(this, 8));
+        copyAll.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                android.content.ClipboardManager cm =
+                        (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("msg", all));
+                Snack.show(MainActivity.this, Tr.s("已复制"));
+                d.dismiss();
+            }
+        });
+        TextView close = new TextView(this);
+        close.setText(Tr.s("关闭"));
+        close.setTextSize(14f);
+        close.setTextColor(Theme.text2());
+        close.setPadding(Theme.dp(this, 14), Theme.dp(this, 8), Theme.dp(this, 14), Theme.dp(this, 8));
+        close.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { d.dismiss(); }
+        });
+        row.addView(copyAll);
+        row.addView(close);
+        box.addView(row);
+
+        d.setContentView(box);
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            w.setLayout((int) (dm.widthPixels * 0.92f), (int) (dm.heightPixels * 0.72f));
+        }
+        d.show();
+        // 打开时默认全选并弹出系统选择工具条，之后可以拖手柄自由调整范围
+        tv.post(new Runnable() {
+            public void run() {
+                try {
+                    CharSequence cs = tv.getText();
+                    selectAll(tv, cs == null ? 0 : cs.length());
+                    tv.performLongClick();
+                } catch (Throwable ignored) {}
+            }
+        });
+    }
+
+    /** 按显示顺序收集一条消息里的所有文字（含代码块、表格、公式 TeX、工具胶囊、附件名）。 */
+    private String collectNodeText(String nodeId) {
+        java.util.List<View> roots = nodeViewsAll.get(nodeId);
+        if (roots == null) {
+            View v = nodeViews.get(nodeId);
+            if (v != null) roots = java.util.Collections.singletonList(v);
+        }
+        if (roots == null) return null;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < roots.size(); i++) {
+            java.util.List<View> flat = new java.util.ArrayList<View>();
+            collectContentViews(roots.get(i), flat);
+            for (int k = 0; k < flat.size(); k++) {
+                View v = flat.get(k);
+                String t = null;
+                if (v instanceof android.widget.TextView) {
+                    CharSequence cs = ((android.widget.TextView) v).getText();
+                    if (cs != null && cs.length() > 0) t = cs.toString();
+                } else if (v instanceof MathView) {
+                    String tx = ((MathView) v).getTex();
+                    if (tx != null && tx.length() > 0) t = "$" + tx + "$";
+                }
+                if (t != null && t.trim().length() > 0) {
+                    if (sb.length() > 0) sb.append('\n');
+                    sb.append(t);
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    private void collectContentViews(View v, java.util.List<View> out) {
+        if (v == null) return;
+        if (v instanceof android.widget.TextView || v instanceof MathView) {
+            out.add(v);
+            return;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) collectContentViews(g.getChildAt(i), out);
         }
     }
 

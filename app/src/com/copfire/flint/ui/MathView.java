@@ -12,6 +12,10 @@ import android.view.View;
 public final class MathView extends View {
     private MathTex.Node root;
     private float padX, padY;
+    private String tex = "";
+
+    /** 原始 TeX 源码（选择文本/复制时用）。 */
+    public String getTex() { return tex; }
 
     public MathView(Context c) {
         super(c);
@@ -19,6 +23,7 @@ public final class MathView extends View {
 
     /** 设置公式；解析失败返回 false（调用方回退为普通文本）。 */
     public boolean setFormula(String tex, float sizeSp) {
+        this.tex = tex == null ? "" : tex;
         float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp,
                 getResources().getDisplayMetrics());
         root = MathTex.parse(tex, px, Theme.text(), true);
