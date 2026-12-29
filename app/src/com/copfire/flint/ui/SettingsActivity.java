@@ -1456,6 +1456,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         else if (page == 21) pageAuthMethod(bodyBox);
         else if (page == 22) pageProviderConfig(bodyBox);
         else if (page == 23) pageFontSize(bodyBox);
+        else if (page == 24) pageAccentColor(bodyBox);
         else pageAbout(bodyBox);
     }
 
@@ -2337,30 +2338,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             public void onClick(View v) { gotoPage(23); }
         }));
 
-        // Android 12+ 才有效：从系统壁纸取色
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
-            uiCard.addView(divider());
-            uiCard.addView(segmentRow(Tr.s("动态取色"),
-                    new HintFn() {
-                        public String get() { return Tr.s("跟随系统壁纸的强调色（Android 12+）"); }
-                    },
-                    new ValueIO() {
-                        public String get() {
-                            return getSharedPreferences("dshandroid", MODE_PRIVATE)
-                                    .getBoolean("dynamic_color", true) ? "on" : "off";
-                        }
-                        public void set(String k) {
-                            getSharedPreferences("dshandroid", MODE_PRIVATE).edit()
-                                    .putBoolean("dynamic_color", "on".equals(k)).apply();
-                            // 只刷新本页配色即可；整页重建会让用户以为应用被重启
-                            Theme.init(SettingsActivity.this);
-                            Theme.applySystemBars(SettingsActivity.this);
-                            fillBody();
-                        }
-                    },
-                    new String[]{"on", "off"},
-                    new String[]{Tr.s("开启"), Tr.s("关闭")}, null));
-        }
+        // 调色盘：自定义强调色（手动 RGB）
+        uiCard.addView(divider());
+        uiCard.addView(actionRow(Tr.s("自定义颜色"), new View.OnClickListener() {
+            public void onClick(View v) { gotoPage(24); }
+        }));
         body.addView(uiCard);
     }
 
@@ -2894,6 +2876,149 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     }
 
     /** 第 23 页：字体大小 —— 预览区实时随滑块变化，底部「跟随系统」开关 + 拖动滑块。 */
+    /** 调色盘：手动 RGB 自定义强调色，拖动实时预览，松手后应用。 */
+    private void pageAccentColor(LinearLayout body) {
+        final int saved = Theme.customAccent(SettingsActivity.this);
+        int seed = saved != 0 ? saved : (Theme.isDark() ? 0x8AB4FF : 0x4176E6);
+        final int[] rgb = {(seed >> 16) & 255, (seed >> 8) & 255, seed & 255};
+
+        body.addView(sectionLabel(Tr.s("自定义颜色")));
+        LinearLayout card = card();
+
+        // 预览：色块 + 当前颜色值 + 主按钮示例
+        LinearLayout pvRow = new LinearLayout(this);
+        pvRow.setOrientation(LinearLayout.HORIZONTAL);
+        pvRow.setGravity(Gravity.CENTER_VERTICAL);
+        pvRow.setPadding(dp(16), dp(14), dp(16), dp(14));
+        final View swatch = new View(this);
+        pvRow.addView(swatch, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        final TextView hex = new TextView(this);
+        hex.setTextSize(16);
+        hex.setTypeface(android.graphics.Typeface.MONOSPACE);
+        hex.setTextColor(Theme.text());
+        hex.setPadding(dp(14), 0, 0, 0);
+        pvRow.addView(hex, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView sample = new TextView(this);
+        sample.setText("Aa");
+        sample.setTextSize(15);
+        sample.setTypeface(null, android.graphics.Typeface.BOLD);
+        sample.setPadding(dp(16), dp(8), dp(16), dp(8));
+        pvRow.addView(sample);
+        card.addView(pvRow);
+
+        final Runnable refresh = new Runnable() {
+            public void run() {
+                int raw = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
+                int adj = Theme.adjustAccent(raw, Theme.isDark());
+                hex.setText(String.format("#%06X", raw));
+                swatch.setBackground(Theme.round(adj, 999f, SettingsActivity.this));
+                sample.setBackground(Theme.round(adj, 999f, SettingsActivity.this));
+                sample.setTextColor(Theme.isBright(adj) ? 0xFF151517 : 0xFFFFFFFF);
+            }
+        };
+
+        final Runnable apply = new Runnable() {
+            public void run() {
+                int c = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
+                Theme.setAccentColor(SettingsActivity.this, c);
+                applyThemeReveal();
+            }
+        };
+
+        final String[] names = {Tr.s("红"), Tr.s("绿"), Tr.s("蓝")};
+        final android.widget.SeekBar[] bars = new android.widget.SeekBar[3];
+        final TextView[] vals = new TextView[3];
+        for (int i = 0; i < 3; i++) {
+            card.addView(divider());
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(16), dp(4), dp(16), dp(4));
+            TextView name = new TextView(this);
+            name.setText(names[i]);
+            name.setTextSize(14);
+            name.setTextColor(Theme.text());
+            row.addView(name, new LinearLayout.LayoutParams(dp(30), ViewGroup.LayoutParams.WRAP_CONTENT));
+            final int idx = i;
+            android.widget.SeekBar sb = new android.widget.SeekBar(this);
+            sb.setMax(255);
+            sb.setProgress(rgb[i]);
+            android.content.res.ColorStateList tint = android.content.res.ColorStateList.valueOf(Theme.primary());
+            sb.setProgressTintList(tint);
+            sb.setThumbTintList(tint);
+            sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                public void onProgressChanged(android.widget.SeekBar seek, int progress, boolean fromUser) {
+                    rgb[idx] = progress;
+                    vals[idx].setText(String.valueOf(progress));
+                    refresh.run();
+                }
+                public void onStartTrackingTouch(android.widget.SeekBar seek) {}
+                public void onStopTrackingTouch(android.widget.SeekBar seek) {
+                    if (rgb[0] != ((seed >> 16) & 255) || rgb[1] != ((seed >> 8) & 255) || rgb[2] != (seed & 255)) apply.run();
+                }
+            });
+            row.addView(sb, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView v = new TextView(this);
+            v.setText(String.valueOf(rgb[i]));
+            v.setTextSize(13);
+            v.setTextColor(Theme.text2());
+            v.setGravity(Gravity.END);
+            row.addView(v, new LinearLayout.LayoutParams(dp(34), ViewGroup.LayoutParams.WRAP_CONTENT));
+            bars[i] = sb;
+            vals[i] = v;
+            card.addView(row);
+        }
+
+        // 预设色块
+        card.addView(divider());
+        LinearLayout presetRow = new LinearLayout(this);
+        presetRow.setOrientation(LinearLayout.HORIZONTAL);
+        presetRow.setGravity(Gravity.CENTER_VERTICAL);
+        presetRow.setPadding(dp(16), dp(12), dp(16), dp(12));
+        TextView pl = new TextView(this);
+        pl.setText(Tr.s("预设颜色"));
+        pl.setTextSize(14);
+        pl.setTextColor(Theme.text());
+        presetRow.addView(pl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        int[] presets = {0x4176E6, 0x8AB4FF, 0xFF8A3D, 0x22C55E, 0x14B8A6, 0x8B5CF6, 0xEC4899, 0xEF4444};
+        for (final int pc : presets) {
+            View dot = new View(this);
+            dot.setBackground(Theme.round(pc, 999f, this));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(24), dp(24));
+            dlp.leftMargin = dp(6);
+            dot.setLayoutParams(dlp);
+            dot.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    rgb[0] = (pc >> 16) & 255; rgb[1] = (pc >> 8) & 255; rgb[2] = pc & 255;
+                    bars[0].setProgress(rgb[0]); bars[1].setProgress(rgb[1]); bars[2].setProgress(rgb[2]);
+                    apply.run();
+                }
+            });
+            presetRow.addView(dot);
+        }
+        card.addView(presetRow);
+        body.addView(card);
+
+        // 恢复默认
+        LinearLayout resetCard = card();
+        TextView reset = new TextView(this);
+        reset.setText(Tr.s("恢复默认颜色"));
+        reset.setTextSize(14);
+        reset.setTextColor(Theme.primary());
+        reset.setPadding(dp(16), dp(14), dp(16), dp(14));
+        reset.setBackground(pressable());
+        reset.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Theme.setAccentColor(SettingsActivity.this, 0);
+                applyThemeReveal();
+            }
+        });
+        resetCard.addView(reset);
+        body.addView(resetCard);
+
+        refresh.run();
+    }
+
     private void pageFontSize(LinearLayout body) {
         final String cur = FontScale.keyOf(SettingsActivity.this);
         final boolean followSys = "sys".equals(cur);
@@ -3733,6 +3858,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 21) return Tr.s("认证方式");
         if (page == 22) return editIdx >= 0 ? Tr.s("编辑配置") : Tr.s("配置 ") + addProvShort;
         if (page == 23) return Tr.s("字体大小");
+        if (page == 24) return Tr.s("自定义颜色");
         return Texts.t(this, "settings");
     }
 

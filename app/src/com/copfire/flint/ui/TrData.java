@@ -641,9 +641,6 @@ public final class TrData {
         {"浅色", "淺色", "淺色", "Light"},
         {"深色", "深色", "深色", "Dark"},
         {"字体大小", "字型大小", "字型大小", "Font size"},
-        {"动态取色", "動態取色", "動態取色", "Dynamic color"},
-        {"跟随系统壁纸的强调色（Android 12+）", "跟隨系統桌布的強調色（Android 12+）", "跟隨系統桌布的強調色（Android 12+）", "Follow the system wallpaper accent color (Android 12+)"},
-        {"开启", "開啟", "開啟", "On"},
         {"正在检查…", "正在檢查…", "正在檢查…", "Checking…"},
         {"检查失败：", "檢查失敗：", "檢查失敗：", "Check failed: "},
         {"已是最新版本", "已是最新版本", "已是最新版本", "Already up to date"},
@@ -869,5 +866,11 @@ public final class TrData {
         {"复制全部", "複製全部", "複製全部", "Copy all"},
         {"复制代码", "複製程式碼", "複製程式碼", "Copy code"},
         {"全屏查看", "全屏檢視", "全屏檢視", "View fullscreen"},
+        {"自定义颜色", "自定義顏色", "自定義顏色", "Custom color"},
+        {"红", "紅", "紅", "Red"},
+        {"绿", "綠", "綠", "Green"},
+        {"蓝", "藍", "藍", "Blue"},
+        {"预设颜色", "預設顏色", "預設顏色", "Presets"},
+        {"恢复默认颜色", "恢復預設顏色", "恢復預設顏色", "Reset to default"},
     };
 }

@@ -629,9 +629,6 @@ Google Gemini（OpenAI 兼容）	Google Gemini (OpenAI-compatible)
 浅色	Light
 深色	Dark
 字体大小	Font size
-动态取色	Dynamic color
-跟随系统壁纸的强调色（Android 12+）	Follow the system wallpaper accent color (Android 12+)
-开启	On
 正在检查…	Checking…
 检查失败：	Check failed: 
 已是最新版本	Already up to date
@@ -857,3 +854,9 @@ QQ 机器人运行中	QQ bot running
 复制全部	Copy all
 复制代码	Copy code
 全屏查看	View fullscreen
+自定义颜色	Custom color
+红	Red
+绿	Green
+蓝	Blue
+预设颜色	Presets
+恢复默认颜色	Reset to default
