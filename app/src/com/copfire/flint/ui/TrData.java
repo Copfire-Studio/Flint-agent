@@ -892,5 +892,7 @@ public final class TrData {
         {"已清空当前会话的聊天记录", "已清空當前會話的聊天記錄", "已清空當前會話的聊天記錄", "Chat history cleared"},
         {"推理强度已设为 ", "推理強度已設為 ", "推理強度已設為 ", "Reasoning effort set to "},
         {"QQ 对话暂不支持 /compact，可用 /clear 清空记录", "QQ 對話暫不支援 /compact，可用 /clear 清空記錄", "QQ 對話暫不支援 /compact，可用 /clear 清空記錄", "/compact isn't supported in QQ chats yet; use /clear to wipe history"},
+        {"思考强度", "思考強度", "思考強度", "Thinking effort"},
+        {"只影响 QQ 机器人的回复", "只影響 QQ 機器人的回覆", "只影響 QQ 機器人的回覆", "Affects QQ bot replies only"},
     };
 }

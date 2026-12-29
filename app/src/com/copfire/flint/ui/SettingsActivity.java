@@ -725,6 +725,48 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         promptCard.addView(hintRow(Tr.s("附加在 QQ 机器人默认提示词之后，只对 QQ 对话生效。")));
         body.addView(promptCard);
 
+        // ---- 思考强度（QQ 机器人专用，样式与主界面顶部一致） ----
+        body.addView(sectionLabel(Tr.s("思考强度")));
+        LinearLayout thinkCard = card();
+        final String curQqLevel = com.copfire.flint.kernel.C.normalizeLevel(
+                com.copfire.flint.kernel.QqConfig.thinking(this));
+        LinearLayout thinkHead = new LinearLayout(this);
+        thinkHead.setOrientation(LinearLayout.HORIZONTAL);
+        thinkHead.setGravity(Gravity.CENTER_VERTICAL);
+        thinkHead.setPadding(dp(16), dp(10), dp(16), dp(2));
+        TextView thinkLabel = new TextView(this);
+        thinkLabel.setText(Tr.s("思考强度"));
+        thinkLabel.setTextSize(13);
+        thinkLabel.setTextColor(Theme.text2());
+        thinkHead.addView(thinkLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView thinkValue = new TextView(this);
+        thinkValue.setText(com.copfire.flint.ui.ReasoningSlider.labelOf(curQqLevel));
+        thinkValue.setTextSize(13);
+        thinkValue.setTypeface(null, android.graphics.Typeface.BOLD);
+        thinkValue.setTextColor(Theme.text());
+        thinkHead.addView(thinkValue);
+        thinkCard.addView(thinkHead);
+        final com.copfire.flint.ui.ReasoningSlider qqSlider = new com.copfire.flint.ui.ReasoningSlider(this);
+        qqSlider.setLevel(curQqLevel);
+        LinearLayout.LayoutParams qslp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        qslp.setMargins(dp(12), dp(2), dp(12), dp(2));
+        thinkCard.addView(qqSlider, qslp);
+        final TextView thinkDesc = new TextView(this);
+        thinkDesc.setTextSize(12);
+        thinkDesc.setTextColor(Theme.text3());
+        thinkDesc.setPadding(dp(16), dp(2), dp(16), dp(12));
+        thinkDesc.setText(com.copfire.flint.ui.ReasoningSlider.descOf(curQqLevel) + " · " + Tr.s("只影响 QQ 机器人的回复"));
+        thinkCard.addView(thinkDesc);
+        qqSlider.setOnChangeListener(new com.copfire.flint.ui.ReasoningSlider.OnChange() {
+            public void onChanged(int index, String key) {
+                com.copfire.flint.kernel.QqConfig.setThinking(SettingsActivity.this, key);
+                thinkValue.setText(com.copfire.flint.ui.ReasoningSlider.labelOf(key));
+                thinkDesc.setText(com.copfire.flint.ui.ReasoningSlider.descOf(key) + " · " + Tr.s("只影响 QQ 机器人的回复"));
+            }
+        });
+        body.addView(thinkCard);
+
         body.addView(sectionLabel(Tr.s("任务与权限")));
         LinearLayout taskCard = card();
         taskCard.addView(switchRow(Tr.s("允许执行任务"), Tr.s("关闭时只聊天，不调用任何工具"), com.copfire.flint.kernel.QqConfig.tasksEnabled(this), new CompoundCallback() {

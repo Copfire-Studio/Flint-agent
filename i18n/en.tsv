@@ -883,3 +883,6 @@ QQ 机器人提示词	QQ bot prompt
 已清空当前会话的聊天记录	Chat history cleared
 推理强度已设为 	Reasoning effort set to 
 QQ 对话暂不支持 /compact，可用 /clear 清空记录	/compact isn't supported in QQ chats yet; use /clear to wipe history
+
+思考强度	Thinking effort
+只影响 QQ 机器人的回复	Affects QQ bot replies only
