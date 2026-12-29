@@ -113,6 +113,8 @@ public final class MainActivity extends Activity {
 
     /** 真正的初始化是否已经跑完（onResume 在它之前会被跳过）。 */
     private boolean bootDone = false;
+    /** 上次渲染时 SessionStore 的修订号；回到前台发现变了就重绘。 */
+    private int lastSessionsRev = -1;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -593,6 +595,12 @@ public final class MainActivity extends Activity {
         // 用户可能在设置页改了插件开关，或直接改了 plugin.json：
         // 空闲时重扫一次，保证模型下一轮看到的工具是最新的（生成中不动，避免抽掉正在等的工具）
         if (!running && plugins != null) plugins.reload();
+        // 在设置/QQ 机器人等别处删过、清空过会话：回到聊天页立刻按最新数据重绘，避免还显示旧消息
+        if (!running && SessionStore.revision() != lastSessionsRev) {
+            lastSessionsRev = SessionStore.revision();
+            renderHistory();
+            refreshDrawer();
+        }
         if (titleView != null) titleView.setText(currentTitle());
         // 设置页可能改过模型/等级，回来刷新胶囊上的字
         refreshModelPill();
@@ -2680,6 +2688,7 @@ public final class MainActivity extends Activity {
         if (shown > 0 && tailInterrupted(hist)) addContinuePill();
         refreshSendMode();
         scrollBottom();
+            lastSessionsRev = SessionStore.revision();
     }
 
     /** 聊天区里的「继续思考」胶囊：最后一条回答被暂停过时追加在它下面。 */

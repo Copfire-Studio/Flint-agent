@@ -15,6 +15,14 @@ import java.util.Iterator;
  * 用 SharedPreferences 存一个 JSON 索引 + 每个会话的完整历史。
  */
 public final class SessionStore {
+    /** 会话数据修订号：任何增删改都会 +1，聊天页回到前台时据此判断要不要重绘。 */
+    private static final java.util.concurrent.atomic.AtomicInteger REV =
+            new java.util.concurrent.atomic.AtomicInteger(1);
+
+    public static int revision() { return REV.get(); }
+
+    private static void bump() { REV.incrementAndGet(); }
+
     private final SharedPreferences sp;
     /** 设置偏好（与界面、余额、对话客户端同一份）。配置档案与 KEY_* 写在这里。 */
     private final SharedPreferences settings;
@@ -28,6 +36,7 @@ public final class SessionStore {
 
     /** 新建会话，返回 id。 */
     public String newSession(String title) {
+        bump();
         String id = Long.toHexString(System.currentTimeMillis()) + Integer.toHexString((int)(Math.random()*0xffff));
         JSONArray index = loadIndex();
         JSONObject meta = new JSONObject();
@@ -55,6 +64,7 @@ public final class SessionStore {
 
     /** 切换当前会话。 */
     public void setCurrent(String id) {
+        bump();
         sp.edit().putString("current", id).apply();
     }
 
@@ -80,6 +90,7 @@ public final class SessionStore {
 
     /** 切换当前分支末端（分支跳转 / 从某条消息继续写时调用）。 */
     public void setLeaf(String id, String leaf) {
+        bump();
         sp.edit().putString("leaf_" + id, leaf == null ? "" : leaf).apply();
     }
 
@@ -95,6 +106,7 @@ public final class SessionStore {
 
     /** 保存某会话历史（并更新标题为第一条用户消息前 20 字）。 */
     public void saveHistory(String id, JSONArray history) {
+        bump();
         Conversation.migrate(history);
         sp.edit().putString("hist_" + id, history.toString()).apply();
         sp.edit().putString("leaf_" + id, Conversation.lastId(history)).apply();
@@ -132,6 +144,7 @@ public final class SessionStore {
 
     /** 保存历史但保留现有标题（QQ 会话按群名/昵称命名，不随第一条消息变化）。 */
     public void saveHistoryKeepTitle(String id, JSONArray history) {
+        bump();
         Conversation.migrate(history);
         SharedPreferences.Editor e = sp.edit();
         e.putString("hist_" + id, history.toString());
@@ -153,6 +166,7 @@ public final class SessionStore {
     /** 删除会话。 */
     /** 重命名会话（自动标题时用）。 */
     public void renameSession(String id, String title) {
+        bump();
         if (id == null || title == null || title.length() == 0) return;
         JSONArray idx = loadIndex();
         try {
@@ -169,6 +183,7 @@ public final class SessionStore {
     }
 
     public void deleteSession(String id) {
+        bump();
         sp.edit().remove("hist_" + id).apply();
         JSONArray index = loadIndex();
         JSONArray next = new JSONArray();
@@ -241,6 +256,7 @@ public final class SessionStore {
 
     /** 新建分组（重名则忽略）。 */
     public void addGroup(String name) {
+        bump();
         if (name == null) return;
         name = name.trim();
         if (name.length() == 0) return;
@@ -252,6 +268,7 @@ public final class SessionStore {
 
     /** 删除分组：组内会话回到「未分组」，不会被删。 */
     public void removeGroup(String name) {
+        bump();
         if (name == null) return;
         List<String> cur = listGroups();
         cur.remove(name);
@@ -269,6 +286,7 @@ public final class SessionStore {
     /** 把会话移到某个分组；传空串表示移出分组。 */
     /** 置顶 / 取消置顶。 */
     public void setPinned(String id, boolean pinned) {
+        bump();
         JSONArray idx = loadIndex();
         try {
             for (int i = 0; i < idx.length(); i++) {
@@ -283,6 +301,7 @@ public final class SessionStore {
     }
 
     public void setGroup(String id, String group) {
+        bump();
         JSONArray idx = loadIndex();
         try {
             for (int i = 0; i < idx.length(); i++) {
@@ -341,6 +360,7 @@ public final class SessionStore {
      * @return 新会话 id
      */
     public String importSession(String title, String group, JSONArray messages) {
+        bump();
         String id = Long.toHexString(System.currentTimeMillis()) + Integer.toHexString((int) (Math.random() * 0xffff));
         JSONArray arr = messages == null ? new JSONArray() : messages;
         Conversation.migrate(arr);
@@ -361,6 +381,7 @@ public final class SessionStore {
 
     /** 删除所有会话与分组，并新建一个空会话。 */
     public void deleteAll() {
+        bump();
         JSONArray idx = loadIndex();
         SharedPreferences.Editor e = sp.edit();
         for (int i = 0; i < idx.length(); i++) {
@@ -376,12 +397,14 @@ public final class SessionStore {
 
     /** 整份写回，但不改 leaf（分支合并后由调用方决定 leaf）。 */
     public void saveAll(String id, JSONArray all) {
+        bump();
         sp.edit().putString("hist_" + id, all.toString()).apply();
         updateMeta(id, deriveTitle(all), System.currentTimeMillis());
     }
 
     /** 重命名分组：组内会话一起跟着改名。 */
     public void renameGroup(String from, String to) {
+        bump();
         if (from == null || to == null) return;
         String name = to.trim();
         if (name.length() == 0 || from.equals(name)) return;
