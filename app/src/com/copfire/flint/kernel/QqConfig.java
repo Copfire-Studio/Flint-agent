@@ -37,6 +37,31 @@ public final class QqConfig {
                 .apply();
     }
 
+    // ---------- 任务与权限开关（QQ 机器人专用） ----------
+    public static boolean tasksEnabled(Context c) { return sp(c).getBoolean("task_all", false); }
+    public static void setTasksEnabled(Context c, boolean on) { sp(c).edit().putBoolean("task_all", on).apply(); }
+    public static boolean allowA11y(Context c) { return sp(c).getBoolean("task_a11y", false); }
+    public static void setAllowA11y(Context c, boolean on) { sp(c).edit().putBoolean("task_a11y", on).apply(); }
+    public static boolean allowShell(Context c) { return sp(c).getBoolean("task_shell", false); }
+    public static void setAllowShell(Context c, boolean on) { sp(c).edit().putBoolean("task_shell", on).apply(); }
+    public static boolean allowWeb(Context c) { return sp(c).getBoolean("task_web", false); }
+    public static void setAllowWeb(Context c, boolean on) { sp(c).edit().putBoolean("task_web", on).apply(); }
+    public static boolean commandsEnabled(Context c) { return sp(c).getBoolean("task_commands", false); }
+    public static void setCommandsEnabled(Context c, boolean on) { sp(c).edit().putBoolean("task_commands", on).apply(); }
+
+    /** QQ 机器人的推理强度（0-5 字符串，默认 medium）。 */
+    public static String thinking(Context c) { return sp(c).getString("thinking", C.LEVEL_MEDIUM); }
+    public static void setThinking(Context c, String level) { sp(c).edit().putString("thinking", C.normalizeLevel(level)).apply(); }
+
+    /** QQ 机器人专属提示词：附加在默认 QQ 提示词后面，只对 QQ 对话生效。 */
+    public static String systemPrompt(Context ctx) {
+        return sp(ctx).getString("system_prompt", "");
+    }
+
+    public static void setSystemPrompt(Context ctx, String text) {
+        sp(ctx).edit().putString("system_prompt", text == null ? "" : text.trim()).apply();
+    }
+
     public static boolean enabled(Context ctx) {
         return sp(ctx).getBoolean("enabled", false);
     }

@@ -56,6 +56,26 @@ public final class ToolRuntime {
         registerShellTool();
     }
 
+    // ---------- QQ 机器人工具权限 ----------
+    private boolean qqGate = false;
+    private boolean qqAllowAll = true, qqAllowA11y = true, qqAllowShell = true, qqAllowWeb = true;
+
+    /** QQ 机器人专用：按开关限制可用工具；其它入口不调用则与原来一致。 */
+    public void setQqGate(boolean allowAll, boolean a11y, boolean shell, boolean web) {
+        qqGate = true;
+        qqAllowAll = allowAll; qqAllowA11y = a11y; qqAllowShell = shell; qqAllowWeb = web;
+    }
+
+    private boolean denied(String name) {
+        if (!qqGate) return false;
+        if (!qqAllowAll) return true;
+        String n = name == null ? "" : name.replace("__", ".");
+        if (n.startsWith("a11y.") && !qqAllowA11y) return true;
+        if (n.startsWith("shell") && !qqAllowShell) return true;
+        if (n.startsWith("web.") && !qqAllowWeb) return true;
+        return false;
+    }
+
     // ---------- 作用域 ----------
 
     public File workspaceDir() {
@@ -1115,6 +1135,7 @@ public final class ToolRuntime {
         JSONArray arr = new JSONArray();
         for (Map.Entry<String, ToolDef> e : registry.entrySet()) {
             ToolDef d = e.getValue();
+            if (denied(d.name)) continue;
             JSONObject o = new JSONObject();
             o.put("type", "function");
             JSONObject fn = new JSONObject();
@@ -1220,6 +1241,7 @@ public final class ToolRuntime {
         name = internalName(name);
         ToolDef def = registry.get(name);
         if (def == null) return err("unknown tool: " + name);
+        if (denied(name)) return err("QQ 机器人当前未开启该工具（可在 设置 → QQ 机器人 → 任务与权限 打开）");
         // 悬浮窗靠这里知道「现在在跑哪个工具、在浏览什么」
         com.copfire.flint.kernel.RunStatus.toolStart(name, describe(name, argsJson));
         boolean ok = true;

@@ -130,6 +130,26 @@ public final class SessionStore {
         } catch (Exception ignored) {}
     }
 
+    /** 保存历史但保留现有标题（QQ 会话按群名/昵称命名，不随第一条消息变化）。 */
+    public void saveHistoryKeepTitle(String id, JSONArray history) {
+        Conversation.migrate(history);
+        SharedPreferences.Editor e = sp.edit();
+        e.putString("hist_" + id, history.toString());
+        e.putString("leaf_" + id, Conversation.lastId(history));
+        JSONArray index = loadIndex();
+        try {
+            for (int i = 0; i < index.length(); i++) {
+                JSONObject m = index.optJSONObject(i);
+                if (m != null && id.equals(m.optString("id"))) {
+                    m.put("updatedAt", System.currentTimeMillis());
+                    break;
+                }
+            }
+            e.putString("index", index.toString());
+        } catch (Exception ignored) {}
+        e.apply();
+    }
+
     /** 删除会话。 */
     /** 重命名会话（自动标题时用）。 */
     public void renameSession(String id, String title) {

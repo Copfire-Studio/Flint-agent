@@ -58,6 +58,8 @@ public final class LlmClient {
     private final int maxTokens;
     /** 推理强度档位（六档之一），决定发给接口的 reasoning_effort。 */
     private String reasoningLevel = com.copfire.flint.kernel.C.LEVEL_MEDIUM;
+    /** 为 true 时联网工具是否声明由调用方（QQ 机器人权限开关）决定，不再看全局开关。 */
+    public boolean skipWebSwitch = false;
 
     /** 记录用量需要 Context；为空时统计跳过，不影响对话。 */
     private android.content.Context ctx;
@@ -678,6 +680,7 @@ public final class LlmClient {
 
     /** 「联网搜索」开关：开 → 保留本地 web__search / web__fetch；关 → 从工具表里去掉它们。 */
     private JSONArray applyWebSearchSwitch(JSONArray tools, boolean log) {
+        if (skipWebSwitch) return tools;
         if (ctx == null || tools == null) return tools;
         boolean on = ctx.getSharedPreferences(com.copfire.flint.kernel.C.SP_NAME,
                 android.content.Context.MODE_PRIVATE).getBoolean("web_search", false);

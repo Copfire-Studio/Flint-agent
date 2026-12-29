@@ -115,7 +115,6 @@ HELLO 心跳间隔=	log
 事件无法解析：	log
 收到 	log
 开始生成…	log
-你是通过 QQ 与用户对话的助手。回答简洁，不要使用 Markdown 表格。	prompt
 生成完成，长度 	log
 生成异常：	log
 回复失败：没有 token	log
@@ -126,3 +125,5 @@ HELLO 心跳间隔=	log
 已发送进度提醒	log
 生成超时，已取消	log
 事件自检：90 秒零事件	log
+QQ机器人	stored-key
+新建 QQ 会话：	log

@@ -15,6 +15,8 @@ import com.copfire.flint.kernel.QqProtocol;
 import com.copfire.flint.kernel.QqSocket;
 import com.copfire.flint.kernel.SecureStore;
 import com.copfire.flint.kernel.SessionStore;
+import com.copfire.flint.kernel.SessionMeta;
+import android.content.SharedPreferences;
 import com.copfire.flint.llm.AgentLoop;
 import com.copfire.flint.llm.LlmClient;
 import com.copfire.flint.tools.ToolRuntime;
@@ -39,6 +41,10 @@ public class QqBotService extends Service {
 
     private static final String CHANNEL = "dsh_qq_bot";
     private static final int NOTI_ID = 4300;
+    /** QQ 聊天记录统一放在这个分组里，每个群/好友各自一个会话。 */
+    private static final String CHAT_GROUP = "QQ机器人";
+    /** 每个聊天（kind:openid）对应哪个会话 id + 标题，重启后复用。 */
+    private static final String CHAT_MAP_PREFS = "qq_chat_sessions";
 
     /** 已处理过的消息 id，避免重连后重复回复。 */
     private final Set<String> seen = new LinkedHashSet<String>();
@@ -57,6 +63,9 @@ public class QqBotService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (!startForegroundCompat()) return START_NOT_STICKY;
+        try {
+            new SessionStore(this).addGroup(CHAT_GROUP);
+        } catch (Throwable ignored) {}
         status(Tr.s("服务已启动，正在连接…"));
         if (!running) {
             running = true;
@@ -295,8 +304,8 @@ public class QqBotService extends Service {
             QqConfig.bumpToday(this);
             if (in.content.trim().length() == 0) return;
 
-            // 先回「处理中」，因为被动回复窗口只有 5 分钟
-            reply(in, Tr.s("收到，正在处理…"), 1);
+            // 不再先回「收到，正在处理…」，生成完直接用这条 msg_id 被动回复；
+            // 只有超过 45 秒还没生成好才发一句进度提醒（见 startWatchdog）。
             final boolean[] done = {false};
             // 看门狗：先安抚一句，再硬性中止，避免用户那边一直「正在输入」
             startWatchdog(in, done, 45, 180);
@@ -304,7 +313,11 @@ public class QqBotService extends Service {
                 public void run() {
                     String answer;
                     try {
-                        answer = runAgent(in.content);
+                        if (QqConfig.commandsEnabled(QqBotService.this) && in.content.trim().startsWith("/")) {
+                            answer = handleCommand(in);
+                        } else {
+                            answer = runAgent(in);
+                        }
                     } catch (Throwable e) {
                         answer = Tr.s("处理时出错：") + e.getMessage();
                     }
@@ -318,8 +331,8 @@ public class QqBotService extends Service {
         }
     }
 
-    /** 跑一轮 Agent，返回文本结果；超过时限会中止并说明。 */
-    private String runAgent(String prompt) {
+    /** 跑一轮 Agent（每个聊天独立会话，群聊里按发送者区分身份），返回文本结果。 */
+    private String runAgent(final QqProtocol.Incoming in) {
         final StringBuilder out = new StringBuilder();
         QqConfig.log(this, "开始生成…");
         try {
@@ -330,12 +343,21 @@ public class QqBotService extends Service {
                     .getString(C.KEY_MODEL, C.MODEL_CHAT);
             if (key.length() == 0) return Tr.s("本机还没有配置 API Key。");
 
+            SessionStore sessions = new SessionStore(this);
+            sessions.addGroup(CHAT_GROUP);
+            String sid = ensureChatSession(sessions, in);
+            JSONArray history = loadModelHistory(sessions, sid);
+            String prompt = "group".equals(in.kind) ? speakerLine(in) : in.content;
+
             LlmClient client = new LlmClient(this, base, key, model, 8192);
+            client.setReasoningLevel(QqConfig.thinking(this));
+            client.skipWebSwitch = true; // 联网工具由 QQ 权限开关决定（ToolRuntime.setQqGate）
             ToolRuntime tools = new ToolRuntime(this);
-            AgentLoop loop = new AgentLoop(client, tools,
-                    "你是通过 QQ 与用户对话的助手。回答简洁，不要使用 Markdown 表格。");
+            // QQ 机器人工具权限：总开关 + 无障碍 / 终端 / 联网 独立开关
+            tools.setQqGate(QqConfig.tasksEnabled(this), QqConfig.allowA11y(this),
+                    QqConfig.allowShell(this), QqConfig.allowWeb(this));
+            AgentLoop loop = new AgentLoop(client, tools, systemPrompt());
             currentLoop = loop;
-            JSONArray history = new JSONArray();
             loop.run(history, prompt, new AgentLoop.Sink() {
                 public void onDelta(String d) { out.append(d); }
                 public void onToolCall(String name, String args) {}
@@ -344,11 +366,7 @@ public class QqBotService extends Service {
             });
 
             QqConfig.log(this, "生成完成，长度 " + out.length());
-
-            SessionStore sessions = new SessionStore(this);
-            if (QqConfig.keepHistory(this))
-                sessions.importSession("QQ · " + prompt.substring(0, Math.min(12, prompt.length())),
-                    Tr.s("QQ 机器人"), history);
+            if (QqConfig.keepHistory(this)) sessions.saveHistoryKeepTitle(sid, history);
         } catch (Throwable e) {
             QqConfig.log(this, "生成异常：" + e.getMessage());
             if (out.length() == 0) return Tr.s("处理失败：") + e.getMessage();
@@ -356,6 +374,132 @@ public class QqBotService extends Service {
         String text = out.toString().trim();
         if (text.length() == 0) text = Tr.s("（没有产生回复）");
         return text.length() > 1500 ? text.substring(0, 1500) + "…" : text;
+    }
+
+    /** QQ 里允许的 / 指令（需先在设置里打开「允许执行指令」）。 */
+    private String handleCommand(QqProtocol.Incoming in) {
+        String cmd = in.content.trim();
+        int sp = cmd.indexOf(' ');
+        String name = (sp < 0 ? cmd : cmd.substring(0, sp)).toLowerCase();
+        String arg = sp < 0 ? "" : cmd.substring(sp + 1).trim();
+        if ("/help".equals(name)) {
+            return Tr.s("可用指令：\n/clear 清空本会话的聊天记录\n/thinking 0-5 设置推理强度\n/memory on|off 开关提示词预设\n/help 查看这条说明");
+        }
+        SessionStore sessions = new SessionStore(this);
+        String sid = ensureChatSession(sessions, in);
+        if ("/clear".equals(name)) {
+            sessions.saveHistoryKeepTitle(sid, new JSONArray());
+            return Tr.s("已清空当前会话的聊天记录");
+        }
+        if ("/thinking".equals(name)) {
+            if (!arg.matches("\\d+")) return Tr.s("参数要是 0-5 的数字");
+            int lv = Integer.parseInt(arg);
+            if (lv < 0 || lv > 5) return Tr.s("参数超出范围，只接受 0-5");
+            QqConfig.setThinking(this, String.valueOf(lv));
+            return Tr.s("推理强度已设为 ") + lv;
+        }
+        if ("/memory".equals(name)) {
+            SharedPreferences p = getSharedPreferences(C.SP_NAME, MODE_PRIVATE);
+            boolean cur = p.getBoolean("presets_on", true);
+            boolean next;
+            if ("on".equalsIgnoreCase(arg)) next = true;
+            else if ("off".equalsIgnoreCase(arg)) next = false;
+            else if (arg.length() == 0 || "toggle".equalsIgnoreCase(arg)) next = !cur;
+            else next = cur;
+            p.edit().putBoolean("presets_on", next).apply();
+            return next ? Tr.s("提示词预设：已启用") : Tr.s("提示词预设：已停用");
+        }
+        if ("/compact".equals(name)) return Tr.s("QQ 对话暂不支持 /compact，可用 /clear 清空记录");
+        return Tr.s("没有这条指令，输入 /help 看可用列表");
+    }
+
+    private String systemPrompt() {
+        String base = Tr.s("你是通过 QQ 与用户对话的助手。回答简洁，不要使用 Markdown 表格。")
+                + Tr.s("群聊里可能有多个不同的人发言，每条用户消息前的【名字#短ID】标明发送者；请按发送者分别识别身份和偏好：某人让你称呼他为「主人」，只对这个人有效；别人问「我是谁」时不能套用别人的称呼。");
+        // 继承应用整体的提示词预设（设置 → 提示词预设，受 /memory 开关控制）
+        if (getSharedPreferences(C.SP_NAME, MODE_PRIVATE).getBoolean("presets_on", true)) {
+            String presets = com.copfire.flint.kernel.Presets.activeText(this);
+            if (presets != null && presets.length() > 0) base = base + "\n\n" + presets;
+        }
+        String extra = QqConfig.systemPrompt(this);
+        if (extra != null && extra.length() > 0) base = base + "\n\n" + extra;
+        return base;
+    }
+
+    /** 群聊里区分每个发送者：消息前加【显示名#短ID】，同一人前后发言可对应上。 */
+    private String speakerLine(QqProtocol.Incoming in) {
+        return "【" + senderLabel(in) + "】" + in.content;
+    }
+
+    private String senderLabel(QqProtocol.Incoming in) {
+        String name = in.senderName;
+        if (name == null || name.length() == 0) {
+            name = "group".equals(in.kind) ? Tr.s("群成员") : Tr.s("QQ 好友");
+        }
+        String id = in.senderId.length() > 0 ? in.senderId : in.openid;
+        return name + "#" + shortId(id);
+    }
+
+    private static String shortId(String id) {
+        if (id == null) return "";
+        if (id.length() <= 6) return id;
+        return id.substring(id.length() - 6);
+    }
+
+    /** 会话标题：群名 / 对方昵称；事件里拿不到就退回「QQ群+短ID」/「QQ+短ID」。 */
+    private String chatTitle(QqProtocol.Incoming in) {
+        if (in.chatName != null && in.chatName.length() > 0) return in.chatName;
+        if ("group".equals(in.kind)) return Tr.s("QQ群 ") + shortId(in.openid);
+        if (in.senderName != null && in.senderName.length() > 0) return in.senderName;
+        return "QQ " + shortId(in.openid);
+    }
+
+    /** 找到（或新建）这个聊天的会话：固定放在「QQ机器人」分组里，标题就是群名/昵称。 */
+    private String ensureChatSession(SessionStore sessions, QqProtocol.Incoming in) {
+        String chatKey = in.kind + ":" + in.openid;
+        SharedPreferences sp = getSharedPreferences(CHAT_MAP_PREFS, MODE_PRIVATE);
+        JSONObject map;
+        try {
+            map = new JSONObject(sp.getString("map", "{}"));
+        } catch (Throwable t) {
+            map = new JSONObject();
+        }
+        String id = map.optString(chatKey, "");
+        boolean exists = false;
+        if (id.length() > 0) {
+            for (SessionMeta m : sessions.listSessions()) {
+                if (id.equals(m.id)) { exists = true; break; }
+            }
+        }
+        String title = chatTitle(in);
+        if (!exists) {
+            id = sessions.importSession(title, CHAT_GROUP, new JSONArray());
+            QqConfig.log(this, "新建 QQ 会话：" + title + " -> " + id);
+        } else if (!title.equals(map.optString(chatKey + ":title", ""))) {
+            sessions.renameSession(id, title);
+        }
+        try {
+            map.put(chatKey, id);
+            map.put(chatKey + ":title", title);
+            sp.edit().putString("map", map.toString()).apply();
+        } catch (Throwable ignored) {}
+        return id;
+    }
+
+    /** 取出该聊天的历史给模型：去掉旧 system 消息，只保留最近 60 条。 */
+    private JSONArray loadModelHistory(SessionStore sessions, String sid) {
+        JSONArray all = sessions.loadPath(sid);
+        java.util.ArrayList<JSONObject> keep = new java.util.ArrayList<JSONObject>();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject m = all.optJSONObject(i);
+            if (m == null) continue;
+            if ("system".equals(m.optString("role", ""))) continue;
+            keep.add(m);
+        }
+        JSONArray out = new JSONArray();
+        int start = Math.max(0, keep.size() - 60);
+        for (int i = start; i < keep.size(); i++) out.put(keep.get(i));
+        return out;
     }
 
     /** 发送回复；无论成败都写日志，避免「界面没反应」却查不到原因。 */

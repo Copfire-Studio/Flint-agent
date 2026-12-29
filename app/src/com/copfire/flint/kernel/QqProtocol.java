@@ -120,11 +120,23 @@ public final class QqProtocol {
         public String msgId = "";     // 被动回复必须带上
         public String content = "";
         public String authorId = "";
+        /** 发送者显示名（事件里带昵称就用昵称，否则用短 ID）。 */
+        public String senderName = "";
+        /** 发送者 id（群成员 openid / 好友 openid）。 */
+        public String senderId = "";
+        /** 聊天名：群聊用群名（事件里没有则留空），单聊为对方昵称或留空。 */
+        public String chatName = "";
 
         /** 用于去重：同一个 msg_id 只处理一次。 */
         public String dedupKey() {
             return kind + ":" + msgId;
         }
+    }
+
+    private static String firstNonEmpty(String a, String b, String c) {
+        if (a != null && a.length() > 0) return a;
+        if (b != null && b.length() > 0) return b;
+        return c == null ? "" : c;
     }
 
     /**
@@ -143,8 +155,16 @@ public final class QqProtocol {
         in.content = cleanContent(f.d.optString("content", ""));
         JSONObject author = f.d.optJSONObject("author");
         in.authorId = author == null ? "" : author.optString("id", "");
+        if (author != null) {
+            in.senderName = firstNonEmpty(author.optString("nickname", ""), author.optString("username", ""),
+                    author.optString("name", ""));
+            in.senderId = firstNonEmpty(author.optString("member_openid", ""), author.optString("user_openid", ""),
+                    in.authorId);
+        }
+        if (in.senderId.length() == 0) in.senderId = in.authorId;
         if (EVENT_GROUP_AT.equals(f.type)) {
             in.openid = f.d.optString("group_openid", "");
+            in.chatName = f.d.optString("group_name", "");
         } else {
             // 单聊回复走 /v2/users/{openid}，用的是 author.user_openid
             String uo = author == null ? "" : author.optString("user_openid", "");

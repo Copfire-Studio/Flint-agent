@@ -716,6 +716,38 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 new String[]{"on", "off"}, new String[]{Tr.s("保留"), Tr.s("不保留")}, null));
         body.addView(scope);
 
+        body.addView(sectionLabel(Tr.s("提示词")));
+        LinearLayout promptCard = card();
+        promptCard.addView(actionRow(Tr.s("QQ 机器人提示词"), new View.OnClickListener() {
+            public void onClick(View v) { editQqPrompt(); }
+        }));
+        promptCard.addView(divider());
+        promptCard.addView(hintRow(Tr.s("附加在 QQ 机器人默认提示词之后，只对 QQ 对话生效。")));
+        body.addView(promptCard);
+
+        body.addView(sectionLabel(Tr.s("任务与权限")));
+        LinearLayout taskCard = card();
+        taskCard.addView(switchRow(Tr.s("允许执行任务"), Tr.s("关闭时只聊天，不调用任何工具"), com.copfire.flint.kernel.QqConfig.tasksEnabled(this), new CompoundCallback() {
+            public void onChanged(boolean on) { com.copfire.flint.kernel.QqConfig.setTasksEnabled(SettingsActivity.this, on); }
+        }));
+        taskCard.addView(divider());
+        taskCard.addView(switchRow(Tr.s("屏幕操作（无障碍）"), Tr.s("让 QQ 机器人读屏、点击、输入"), com.copfire.flint.kernel.QqConfig.allowA11y(this), new CompoundCallback() {
+            public void onChanged(boolean on) { com.copfire.flint.kernel.QqConfig.setAllowA11y(SettingsActivity.this, on); }
+        }));
+        taskCard.addView(divider());
+        taskCard.addView(switchRow(Tr.s("终端命令"), Tr.s("允许通过 shell 执行本机命令"), com.copfire.flint.kernel.QqConfig.allowShell(this), new CompoundCallback() {
+            public void onChanged(boolean on) { com.copfire.flint.kernel.QqConfig.setAllowShell(SettingsActivity.this, on); }
+        }));
+        taskCard.addView(divider());
+        taskCard.addView(switchRow(Tr.s("联网搜索"), Tr.s("允许联网搜索与读取网页"), com.copfire.flint.kernel.QqConfig.allowWeb(this), new CompoundCallback() {
+            public void onChanged(boolean on) { com.copfire.flint.kernel.QqConfig.setAllowWeb(SettingsActivity.this, on); }
+        }));
+        taskCard.addView(divider());
+        taskCard.addView(switchRow(Tr.s("允许执行指令"), Tr.s("允许在 QQ 里使用 /clear、/thinking、/memory 等指令"), com.copfire.flint.kernel.QqConfig.commandsEnabled(this), new CompoundCallback() {
+            public void onChanged(boolean on) { com.copfire.flint.kernel.QqConfig.setCommandsEnabled(SettingsActivity.this, on); }
+        }));
+        body.addView(taskCard);
+
         body.addView(sectionLabel(Tr.s("名单")));
         LinearLayout listCard = card();
         StringBuilder cur = new StringBuilder();
@@ -2461,6 +2493,33 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     }
 
     /** QQ 连接日志（独立页面）。 */
+    /** 编辑 QQ 机器人专属提示词。 */
+    private void editQqPrompt() {
+        final EditText et = new EditText(this);
+        et.setText(com.copfire.flint.kernel.QqConfig.systemPrompt(this));
+        et.setTextSize(13);
+        et.setTextColor(Theme.text());
+        et.setHintTextColor(Theme.caption());
+        et.setHint(Tr.s("例如：回答尽量简短，遇到不确定的先承认不知道"));
+        et.setMinLines(5);
+        et.setGravity(Gravity.TOP | Gravity.START);
+        et.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
+        et.setPadding(dp(12), dp(10), dp(12), dp(10));
+        new AppDialog.Builder(this)
+                .setTitle(Tr.s("QQ 机器人提示词"))
+                .setView(et)
+                .setPositiveButton(Tr.s("保存"), new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        com.copfire.flint.kernel.QqConfig.setSystemPrompt(SettingsActivity.this,
+                                et.getText() == null ? "" : et.getText().toString());
+                        toast(Tr.s("已保存"));
+                        fillBody();
+                    }
+                })
+                .setNegativeButton(Tr.s("取消"), null)
+                .show();
+    }
+
     private void pageQqLog(LinearLayout body) {
         java.util.List<String> logs = com.copfire.flint.kernel.QqConfig.logs(this);
         StringBuilder sb = new StringBuilder();
