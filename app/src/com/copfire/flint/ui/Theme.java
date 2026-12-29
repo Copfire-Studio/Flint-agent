@@ -29,11 +29,6 @@ public final class Theme {
     private static boolean dark = false;
     private static boolean inited = false;
 
-    /** 用户自定义的强调色（RGB，无 alpha）；0 表示用默认配色。 */
-    public static final String PREF_ACCENT = "accent_color";
-    private static int customAccent = 0;
-    private static int customAdjusted = 0;
-    private static int customSoft = 0;
 
     private Theme() {}
 
@@ -50,77 +45,8 @@ public final class Theme {
                     & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
             dark = night == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         }
-        loadAccent(ctx);
         inited = true;
         applyDirection(ctx);
-    }
-
-    // ---------- 自定义强调色（调色盘） ----------
-    private static void loadAccent(Context ctx) {
-        try {
-            customAccent = ctx.getSharedPreferences("dshandroid", Context.MODE_PRIVATE)
-                    .getInt(PREF_ACCENT, 0) & 0x00FFFFFF;
-        } catch (Throwable t) {
-            customAccent = 0;
-        }
-        recomputeAccent();
-    }
-
-    private static void recomputeAccent() {
-        if (customAccent == 0) {
-            customAdjusted = 0;
-            customSoft = 0;
-            return;
-        }
-        customAdjusted = adjustAccent(customAccent, dark);
-        customSoft = withAlpha(customAdjusted, dark ? 0x33 : 0x22);
-    }
-
-    /** 当前保存的自定义色（0 表示无）。 */
-    public static int customAccent(Context ctx) {
-        return ctx.getSharedPreferences("dshandroid", Context.MODE_PRIVATE).getInt(PREF_ACCENT, 0) & 0x00FFFFFF;
-    }
-
-    /** 保存 / 清除自定义强调色（传 0 恢复默认），并立刻生效。 */
-    public static void setAccentColor(Context ctx, int rgb) {
-        SharedPreferences.Editor e = ctx.getSharedPreferences("dshandroid", Context.MODE_PRIVATE).edit();
-        if (rgb == 0) e.remove(PREF_ACCENT);
-        else e.putInt(PREF_ACCENT, rgb & 0x00FFFFFF);
-        e.apply();
-        init(ctx);
-    }
-
-    /** 按背景深浅微调用户挑的颜色：深色背景太暗就提亮，浅色背景太浅就压暗，保证看得清。 */
-    public static int adjustAccent(int rgb, boolean darkBg) {
-        rgb &= 0x00FFFFFF;
-        int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
-        float l = (0.299f * r + 0.587f * g + 0.114f * b) / 255f;
-        if (darkBg && l < 0.42f) {
-            float t = Math.min(0.85f, (0.42f - l) / 0.42f * 0.72f);
-            return blend(rgb, 0xFFFFFF, t);
-        }
-        if (!darkBg && l > 0.55f) {
-            float t = Math.min(0.8f, (l - 0.55f) / 0.45f * 0.55f);
-            return blend(rgb, 0x000000, t);
-        }
-        return rgb;
-    }
-
-    /** 亮度是否偏亮（决定按钮上用深色字还是白字）。 */
-    public static boolean isBright(int rgb) {
-        int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
-        return (0.299f * r + 0.587f * g + 0.114f * b) > 155f;
-    }
-
-    static int blend(int a, int b, float t) {
-        int ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
-        int br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
-        int r = Math.round(ar + (br - ar) * t), g = Math.round(ag + (bg - ag) * t), bl = Math.round(ab + (bb - ab) * t);
-        return 0xFF000000 | (r << 16) | (g << 8) | bl;
-    }
-
-    private static int withAlpha(int color, int alpha) {
-        return (color & 0x00FFFFFF) | (alpha << 24);
     }
 
     /** 让状态栏 / 导航栏颜色与图标明暗跟随应用主题（深色 → 白图标，浅色 → 黑图标）。 */
@@ -220,20 +146,14 @@ public final class Theme {
     /** 主按钮底：浅色近黑，深色近白（brand-primary 反转）。 */
     /** 主色的极浅底（选择题选中态用）。 */
     public static int primarySoft() {
-        if (customSoft != 0) return customSoft;
         return dark ? 0x1FF9FAFB : 0x0F0F1115;
     }
 
     public static int primary() {
-        // 主按钮默认近黑/近白；设置了自定义强调色则用它
-        if (customAdjusted != 0) return customAdjusted;
         return dark ? 0xFFF9FAFB : 0xFF0F1115;
     }
     /** 主按钮上的文字。 */
-    public static int onPrimary() {
-        if (customAdjusted != 0) return isBright(customAdjusted) ? 0xFF151517 : 0xFFFFFFFF;
-        return dark ? 0xFF151517 : 0xFFFFFFFF;
-    }
+    public static int onPrimary() { return dark ? 0xFF151517 : 0xFFFFFFFF; }
     public static int link() {
         // 深色底上深蓝读不清，暗色模式用更亮的蓝
         return dark ? 0xFF7FB0FF : 0xFF4176E6;
@@ -252,7 +172,6 @@ public final class Theme {
     }
     /** 强调蓝（深色下更亮）。 */
     public static int accent() {
-        if (customAdjusted != 0) return customAdjusted;
         return dark ? 0xFF8AB4FF : 0xFF4176E6;
     }
 

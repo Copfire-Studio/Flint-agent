@@ -1456,43 +1456,50 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         else if (page == 21) pageAuthMethod(bodyBox);
         else if (page == 22) pageProviderConfig(bodyBox);
         else if (page == 23) pageFontSize(bodyBox);
-        else if (page == 24) pageAccentColor(bodyBox);
         else pageAbout(bodyBox);
     }
 
-    /** 根菜单：顶部三个数值 + 分组入口。 */
+    /** 根菜单：顶部三个数值 + 按功能分组入口。 */
     private void pageRoot(LinearLayout body) {
         statsHeader(body);
-        body.addView(sectionLabel(Texts.t(this, "settings")));
-        LinearLayout c = card();
-        c.addView(menuRow(IconView.KEY, Texts.t(this, "endpoint"), Texts.t(this, "sub_endpoint"), 1));
-        c.addView(divider());
-        c.addView(menuRow(IconView.WRENCH, Tr.s("功能设置"), Tr.s("悬浮窗、无障碍、上下文记忆"), 2));
-        c.addView(divider());
-        c.addView(menuRow(IconView.PLUGIN, Texts.t(this, "plugins"), Texts.t(this, "sub_plugins"), 3));
-        c.addView(divider());
-        c.addView(menuRow(IconView.PALETTE, Texts.t(this, "appearance"), Texts.t(this, "sub_appearance"), 4));
-        c.addView(divider());
-        c.addView(menuRow(IconView.GLOBE, Texts.t(this, "language"), Texts.t(this, "sub_language"), 7));
-        c.addView(divider());
-        c.addView(menuRow(IconView.LOCK, Texts.t(this, "vault"), Tr.s("给 AI 用的凭据，不进聊天记录"), 8));
-        c.addView(divider());
-        c.addView(menuRow(IconView.DOC, Texts.t(this, "presets"), Tr.s("提前交代工作环境与背景"), 9));
-        c.addView(divider());
-        c.addView(menuRow(IconView.TERMINAL, Texts.t(this, "terminal"), Tr.s("在应用内执行系统命令"), 10));
-        c.addView(divider());
-        c.addView(menuRow(IconView.WINDOW, Tr.s("内置虚拟机"), Tr.s("实时画面与截图"), 12));
-        c.addView(divider());
-        c.addView(menuRow(IconView.BAG, Texts.t(this, "browser"), Tr.s("查看 AI 正在访问的页面"), 11));
-        c.addView(divider());
-        c.addView(menuRow(IconView.BOOKMARK, Tr.s("长期记忆"), Tr.s("AI 跨对话记住的事实，可查看与编辑"), 14));
-        c.addView(menuRow(IconView.REFRESH, Tr.s("定时任务"), Tr.s("到点自动执行一条提示词"), 15));
-        c.addView(menuRow(IconView.PLUGIN, Tr.s("MCP 服务器"), Tr.s("接入外部工具服务器（HTTP）"), 16));
-        c.addView(menuRow(IconView.GLOBE, Tr.s("QQ 机器人"), Tr.s("接入官方 QQ 机器人"), 17));
-        c.addView(menuRow(IconView.BOOKMARK, Tr.s("数据管理"), Tr.s("导入 / 导出对话记录、清空历史"), 13));
-        c.addView(divider());
-        c.addView(menuRow(IconView.INFO, Texts.t(this, "about"), Texts.t(this, "sub_about"), 5));
-        body.addView(c);
+
+        body.addView(sectionLabel(Tr.s("模型与对话")));
+        LinearLayout talk = card();
+        addMenu(talk, menuRow(IconView.KEY, Texts.t(this, "endpoint"), Texts.t(this, "sub_endpoint"), 1));
+        addMenu(talk, menuRow(IconView.WRENCH, Tr.s("功能设置"), Tr.s("联网、屏幕操作、悬浮窗、上下文记忆"), 2));
+        addMenu(talk, menuRow(IconView.DOC, Texts.t(this, "presets"), Tr.s("提前交代工作环境与背景"), 9));
+        addMenu(talk, menuRow(IconView.BOOKMARK, Tr.s("长期记忆"), Tr.s("AI 跨对话记住的事实，可查看与编辑"), 14));
+        addMenu(talk, menuRow(IconView.PLUGIN, Texts.t(this, "plugins"), Texts.t(this, "sub_plugins"), 3));
+        addMenu(talk, menuRow(IconView.PLUGIN, Tr.s("MCP 服务器"), Tr.s("接入外部工具服务器（HTTP）"), 16));
+        addMenu(talk, menuRow(IconView.REFRESH, Tr.s("定时任务"), Tr.s("到点自动执行一条提示词"), 15));
+        body.addView(talk);
+
+        body.addView(sectionLabel(Tr.s("工具与能力")));
+        LinearLayout tools = card();
+        addMenu(tools, menuRow(IconView.TERMINAL, Texts.t(this, "terminal"), Tr.s("在应用内执行系统命令"), 10));
+        addMenu(tools, menuRow(IconView.WINDOW, Tr.s("内置虚拟机"), Tr.s("实时画面与截图"), 12));
+        addMenu(tools, menuRow(IconView.BAG, Texts.t(this, "browser"), Tr.s("查看 AI 正在访问的页面"), 11));
+        addMenu(tools, menuRow(IconView.GLOBE, Tr.s("QQ 机器人"), Tr.s("接入官方 QQ 机器人"), 17));
+        addMenu(tools, menuRow(IconView.LOCK, Tr.s("凭据库"), Tr.s("给 AI 用的凭据，不进聊天记录"), 8));
+        body.addView(tools);
+
+        body.addView(sectionLabel(Tr.s("外观与语言")));
+        LinearLayout look = card();
+        addMenu(look, menuRow(IconView.PALETTE, Texts.t(this, "appearance"), Texts.t(this, "sub_appearance"), 4));
+        addMenu(look, menuRow(IconView.GLOBE, Texts.t(this, "language"), Texts.t(this, "sub_language"), 7));
+        body.addView(look);
+
+        body.addView(sectionLabel(Tr.s("数据与关于")));
+        LinearLayout sys = card();
+        addMenu(sys, menuRow(IconView.BOOKMARK, Tr.s("数据管理"), Tr.s("导入 / 导出对话记录、清空历史"), 13));
+        addMenu(sys, menuRow(IconView.INFO, Texts.t(this, "about"), Texts.t(this, "sub_about"), 5));
+        body.addView(sys);
+    }
+
+    /** 菜单里连续加一行：中间自动补分隔线。 */
+    private void addMenu(LinearLayout card, View row) {
+        if (card.getChildCount() > 0) card.addView(divider());
+        card.addView(row);
     }
 
     /** 顶部数值：余额与请求数并排，token 单独一行。 */
@@ -2091,20 +2098,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
      * 现在按能力分组：屏幕操作、悬浮窗、上下文记忆，以后新增的能力也加在这里。
      */
     private void pageFeatures(LinearLayout body) {
-        // ---- 联网搜索 ----
-        body.addView(sectionLabel(Tr.s("联网搜索")));
-        LinearLayout webCard = card();
-        webCard.addView(switchRow(Tr.s("联网搜索"), Tr.s("开启后模型可用本地 web__search / web__fetch 查资料"),
-                sp.getBoolean("web_search", false),
-                new CompoundCallback() {
-                    public void onChanged(boolean checked) {
-                        sp.edit().putBoolean("web_search", checked).apply();
-                    }
-                }));
-        body.addView(webCard);
-        body.addView(hintRow(Tr.s("开启时，工具表里会带上本地 web__search（搜索）与 web__fetch（读网页）；")
-                + Tr.s("关闭时这两个工具不声明，模型不能联网。终端、文件、屏幕等本地工具不受影响。")));
-
         // ---- 屏幕操作 ----
         body.addView(sectionLabel(Tr.s("屏幕操作")));
         LinearLayout a11yCard = card();
@@ -2262,7 +2255,21 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             }
         }));
         body.addView(memCard);
-    }
+            // ---- 联网搜索 ----
+        body.addView(sectionLabel(Tr.s("联网搜索")));
+        LinearLayout webCard = card();
+        webCard.addView(switchRow(Tr.s("联网搜索"), Tr.s("开启后模型可用本地 web__search / web__fetch 查资料"),
+                sp.getBoolean("web_search", false),
+                new CompoundCallback() {
+                    public void onChanged(boolean checked) {
+                        sp.edit().putBoolean("web_search", checked).apply();
+                    }
+                }));
+        body.addView(webCard);
+        body.addView(hintRow(Tr.s("开启时，工具表里会带上本地 web__search（搜索）与 web__fetch（读网页）；")
+                + Tr.s("关闭时这两个工具不声明，模型不能联网。终端、文件、屏幕等本地工具不受影响。")));
+
+}
 
     // ------------------------------------------------------------ 插件
 
@@ -2338,11 +2345,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             public void onClick(View v) { gotoPage(23); }
         }));
 
-        // 调色盘：自定义强调色（手动 RGB）
-        uiCard.addView(divider());
-        uiCard.addView(actionRow(Tr.s("自定义颜色"), new View.OnClickListener() {
-            public void onClick(View v) { gotoPage(24); }
-        }));
         body.addView(uiCard);
     }
 
@@ -2876,149 +2878,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     }
 
     /** 第 23 页：字体大小 —— 预览区实时随滑块变化，底部「跟随系统」开关 + 拖动滑块。 */
-    /** 调色盘：手动 RGB 自定义强调色，拖动实时预览，松手后应用。 */
-    private void pageAccentColor(LinearLayout body) {
-        final int saved = Theme.customAccent(SettingsActivity.this);
-        int seed = saved != 0 ? saved : (Theme.isDark() ? 0x8AB4FF : 0x4176E6);
-        final int[] rgb = {(seed >> 16) & 255, (seed >> 8) & 255, seed & 255};
-
-        body.addView(sectionLabel(Tr.s("自定义颜色")));
-        LinearLayout card = card();
-
-        // 预览：色块 + 当前颜色值 + 主按钮示例
-        LinearLayout pvRow = new LinearLayout(this);
-        pvRow.setOrientation(LinearLayout.HORIZONTAL);
-        pvRow.setGravity(Gravity.CENTER_VERTICAL);
-        pvRow.setPadding(dp(16), dp(14), dp(16), dp(14));
-        final View swatch = new View(this);
-        pvRow.addView(swatch, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        final TextView hex = new TextView(this);
-        hex.setTextSize(16);
-        hex.setTypeface(android.graphics.Typeface.MONOSPACE);
-        hex.setTextColor(Theme.text());
-        hex.setPadding(dp(14), 0, 0, 0);
-        pvRow.addView(hex, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        final TextView sample = new TextView(this);
-        sample.setText("Aa");
-        sample.setTextSize(15);
-        sample.setTypeface(null, android.graphics.Typeface.BOLD);
-        sample.setPadding(dp(16), dp(8), dp(16), dp(8));
-        pvRow.addView(sample);
-        card.addView(pvRow);
-
-        final Runnable refresh = new Runnable() {
-            public void run() {
-                int raw = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
-                int adj = Theme.adjustAccent(raw, Theme.isDark());
-                hex.setText(String.format("#%06X", raw));
-                swatch.setBackground(Theme.round(adj, 999f, SettingsActivity.this));
-                sample.setBackground(Theme.round(adj, 999f, SettingsActivity.this));
-                sample.setTextColor(Theme.isBright(adj) ? 0xFF151517 : 0xFFFFFFFF);
-            }
-        };
-
-        final Runnable apply = new Runnable() {
-            public void run() {
-                int c = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
-                Theme.setAccentColor(SettingsActivity.this, c);
-                applyThemeReveal();
-            }
-        };
-
-        final String[] names = {Tr.s("红"), Tr.s("绿"), Tr.s("蓝")};
-        final android.widget.SeekBar[] bars = new android.widget.SeekBar[3];
-        final TextView[] vals = new TextView[3];
-        for (int i = 0; i < 3; i++) {
-            card.addView(divider());
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(16), dp(4), dp(16), dp(4));
-            TextView name = new TextView(this);
-            name.setText(names[i]);
-            name.setTextSize(14);
-            name.setTextColor(Theme.text());
-            row.addView(name, new LinearLayout.LayoutParams(dp(30), ViewGroup.LayoutParams.WRAP_CONTENT));
-            final int idx = i;
-            android.widget.SeekBar sb = new android.widget.SeekBar(this);
-            sb.setMax(255);
-            sb.setProgress(rgb[i]);
-            android.content.res.ColorStateList tint = android.content.res.ColorStateList.valueOf(Theme.primary());
-            sb.setProgressTintList(tint);
-            sb.setThumbTintList(tint);
-            sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
-                public void onProgressChanged(android.widget.SeekBar seek, int progress, boolean fromUser) {
-                    rgb[idx] = progress;
-                    vals[idx].setText(String.valueOf(progress));
-                    refresh.run();
-                }
-                public void onStartTrackingTouch(android.widget.SeekBar seek) {}
-                public void onStopTrackingTouch(android.widget.SeekBar seek) {
-                    if (rgb[0] != ((seed >> 16) & 255) || rgb[1] != ((seed >> 8) & 255) || rgb[2] != (seed & 255)) apply.run();
-                }
-            });
-            row.addView(sb, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            TextView v = new TextView(this);
-            v.setText(String.valueOf(rgb[i]));
-            v.setTextSize(13);
-            v.setTextColor(Theme.text2());
-            v.setGravity(Gravity.END);
-            row.addView(v, new LinearLayout.LayoutParams(dp(34), ViewGroup.LayoutParams.WRAP_CONTENT));
-            bars[i] = sb;
-            vals[i] = v;
-            card.addView(row);
-        }
-
-        // 预设色块
-        card.addView(divider());
-        LinearLayout presetRow = new LinearLayout(this);
-        presetRow.setOrientation(LinearLayout.HORIZONTAL);
-        presetRow.setGravity(Gravity.CENTER_VERTICAL);
-        presetRow.setPadding(dp(16), dp(12), dp(16), dp(12));
-        TextView pl = new TextView(this);
-        pl.setText(Tr.s("预设颜色"));
-        pl.setTextSize(14);
-        pl.setTextColor(Theme.text());
-        presetRow.addView(pl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        int[] presets = {0x4176E6, 0x8AB4FF, 0xFF8A3D, 0x22C55E, 0x14B8A6, 0x8B5CF6, 0xEC4899, 0xEF4444};
-        for (final int pc : presets) {
-            View dot = new View(this);
-            dot.setBackground(Theme.round(pc, 999f, this));
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(24), dp(24));
-            dlp.leftMargin = dp(6);
-            dot.setLayoutParams(dlp);
-            dot.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    rgb[0] = (pc >> 16) & 255; rgb[1] = (pc >> 8) & 255; rgb[2] = pc & 255;
-                    bars[0].setProgress(rgb[0]); bars[1].setProgress(rgb[1]); bars[2].setProgress(rgb[2]);
-                    apply.run();
-                }
-            });
-            presetRow.addView(dot);
-        }
-        card.addView(presetRow);
-        body.addView(card);
-
-        // 恢复默认
-        LinearLayout resetCard = card();
-        TextView reset = new TextView(this);
-        reset.setText(Tr.s("恢复默认颜色"));
-        reset.setTextSize(14);
-        reset.setTextColor(Theme.primary());
-        reset.setPadding(dp(16), dp(14), dp(16), dp(14));
-        reset.setBackground(pressable());
-        reset.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                Theme.setAccentColor(SettingsActivity.this, 0);
-                applyThemeReveal();
-            }
-        });
-        resetCard.addView(reset);
-        body.addView(resetCard);
-
-        refresh.run();
-    }
-
     private void pageFontSize(LinearLayout body) {
         final String cur = FontScale.keyOf(SettingsActivity.this);
         final boolean followSys = "sys".equals(cur);
@@ -3447,7 +3306,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         java.util.List<com.copfire.flint.kernel.Vault.Item> items =
                 com.copfire.flint.kernel.Vault.list(this);
 
-        body.addView(sectionLabel(Tr.s("记忆库")));
+        body.addView(sectionLabel(Tr.s("凭据库")));
         body.addView(hintRow(Tr.s("这里的值加密保存在本机，AI 只能把值直接填进屏幕输入框，")
                 + Tr.s("不会读到内容，也不会出现在聊天记录里。")));
 
@@ -3847,7 +3706,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 5) return Texts.t(this, "about");
         if (page == 6) return Texts.t(this, "license");
         if (page == 7) return Texts.t(this, "language");
-        if (page == 8) return Tr.s("记忆库");
+        if (page == 8) return Tr.s("凭据库");
         if (page == 9) return Tr.s("提示词预设");
         if (page == 10) return Tr.s("终端");
         if (page == 11) return Tr.s("浏览器");
@@ -3858,7 +3717,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 21) return Tr.s("认证方式");
         if (page == 22) return editIdx >= 0 ? Tr.s("编辑配置") : Tr.s("配置 ") + addProvShort;
         if (page == 23) return Tr.s("字体大小");
-        if (page == 24) return Tr.s("自定义颜色");
         return Texts.t(this, "settings");
     }
 

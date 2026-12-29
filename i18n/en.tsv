@@ -530,7 +530,6 @@ Claude 导出（zip 直读）、本应用的导出包，以及含 role/content �
 导出失败	Export failed
 已导出 	Exported 
 功能设置	Features
-悬浮窗、无障碍、上下文记忆	Floating bubble, accessibility, context memory
 给 AI 用的凭据，不进聊天记录	Credentials for the AI — never shown in chat
 提前交代工作环境与背景	Brief the AI on your setup and context
 在应用内执行系统命令	Run shell commands in the app
@@ -704,7 +703,6 @@ Copfire工作室	Copfire Studio
 语言包已是最新	Language packs are up to date
 有 	Failed to update 
  个更新失败	 packs
-记忆库	Vault
 这里的值加密保存在本机，AI 只能把值直接填进屏幕输入框，	Values are stored encrypted on this device; the AI can only type them into screen fields,
 不会读到内容，也不会出现在聊天记录里。	never sees the content, and they never appear in chat history.
 新增条目	New entry
@@ -854,9 +852,9 @@ QQ 机器人运行中	QQ bot running
 复制全部	Copy all
 复制代码	Copy code
 全屏查看	View fullscreen
-自定义颜色	Custom color
-红	Red
-绿	Green
-蓝	Blue
-预设颜色	Presets
-恢复默认颜色	Reset to default
+模型与对话	Models & chat
+工具与能力	Tools & capabilities
+外观与语言	Appearance & language
+数据与关于	Data & about
+凭据库	Credential vault
+联网、屏幕操作、悬浮窗、上下文记忆	Web search, screen control, bubble, context memory
