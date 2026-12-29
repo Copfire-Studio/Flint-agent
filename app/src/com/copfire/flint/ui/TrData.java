@@ -870,5 +870,7 @@ public final class TrData {
         {"数据与关于", "資料與關於", "數據與關於", "Data & about"},
         {"凭据库", "憑據庫", "憑據庫", "Credential vault"},
         {"联网、屏幕操作、悬浮窗、上下文记忆", "聯網、螢幕操作、懸浮窗、上下文記憶", "聯網、螢幕操作、懸浮窗、上下文記憶", "Web search, screen control, bubble, context memory"},
+        {"诊断", "診斷", "診斷", "Diagnostics"},
+        {"排查问题时可导出日志发给开发者。", "排查問題時可匯出日誌發給開發者。", "排查問題時可匯出日誌發給開發者。", "Export the log and send it over when reporting a problem."},
     };
 }

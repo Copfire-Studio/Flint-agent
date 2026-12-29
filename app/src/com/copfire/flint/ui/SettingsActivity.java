@@ -716,7 +716,44 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 new String[]{"on", "off"}, new String[]{Tr.s("保留"), Tr.s("不保留")}, null));
         body.addView(scope);
 
-        body.addView(sectionLabel(Tr.s("最近收到的来源")));
+        body.addView(sectionLabel(Tr.s("名单")));
+        LinearLayout listCard = card();
+        StringBuilder cur = new StringBuilder();
+        java.util.List<String> list = com.copfire.flint.kernel.QqConfig.whitelist(this);
+        for (int i = 0; i < list.size(); i++) {
+            if (cur.length() > 0) cur.append('\n');
+            cur.append(list.get(i));
+        }
+        final EditText etList = new EditText(this);
+        etList.setText(cur.toString());
+        etList.setTextSize(13);
+        etList.setTextColor(Theme.text());
+        etList.setHintTextColor(Theme.caption());
+        etList.setHint(Tr.s("群 openid 或用户 openid，一行一个"));
+        etList.setMinLines(4);
+        etList.setGravity(Gravity.TOP | Gravity.START);
+        etList.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
+        etList.setPadding(dp(12), dp(10), dp(12), dp(10));
+        listCard.addView(etList);
+        listCard.addView(divider());
+        listCard.addView(actionRow(Tr.s("保存名单"), new View.OnClickListener() {
+            public void onClick(View v) {
+                java.util.List<String> out = new java.util.ArrayList<String>();
+                String[] parts = etList.getText().toString().split("\n");
+                for (int i = 0; i < parts.length; i++) {
+                    if (parts[i].trim().length() > 0) out.add(parts[i].trim());
+                }
+                com.copfire.flint.kernel.QqConfig.setWhitelist(SettingsActivity.this, out);
+                toast(out.isEmpty() && "white".equals(com.copfire.flint.kernel.QqConfig.mode(SettingsActivity.this))
+                        ? Tr.s("白名单为空：当前不会响应任何人") : Tr.s("已保存 ") + out.size() + Tr.s(" 项"));
+                fillBody();
+            }
+        }));
+        body.addView(listCard);
+
+        body.addView(hintRow(Tr.s("被动回复有 5 分钟窗口，因此机器人会先回「处理中」，")
+                + Tr.s("再把 Agent 的结果作为第二条发出。仅支持官方平台，不使用任何个人号协议。")));
+            body.addView(sectionLabel(Tr.s("最近收到的来源")));
         LinearLayout recentCard = card();
         java.util.List<String> recent = com.copfire.flint.kernel.QqConfig.recent(this);
         if (recent.isEmpty()) {
@@ -793,44 +830,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         recentCard.addView(limitRow);
         body.addView(recentCard);
 
-        body.addView(sectionLabel(Tr.s("名单")));
-        LinearLayout listCard = card();
-        StringBuilder cur = new StringBuilder();
-        java.util.List<String> list = com.copfire.flint.kernel.QqConfig.whitelist(this);
-        for (int i = 0; i < list.size(); i++) {
-            if (cur.length() > 0) cur.append('\n');
-            cur.append(list.get(i));
-        }
-        final EditText etList = new EditText(this);
-        etList.setText(cur.toString());
-        etList.setTextSize(13);
-        etList.setTextColor(Theme.text());
-        etList.setHintTextColor(Theme.caption());
-        etList.setHint(Tr.s("群 openid 或用户 openid，一行一个"));
-        etList.setMinLines(4);
-        etList.setGravity(Gravity.TOP | Gravity.START);
-        etList.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
-        etList.setPadding(dp(12), dp(10), dp(12), dp(10));
-        listCard.addView(etList);
-        listCard.addView(divider());
-        listCard.addView(actionRow(Tr.s("保存名单"), new View.OnClickListener() {
-            public void onClick(View v) {
-                java.util.List<String> out = new java.util.ArrayList<String>();
-                String[] parts = etList.getText().toString().split("\n");
-                for (int i = 0; i < parts.length; i++) {
-                    if (parts[i].trim().length() > 0) out.add(parts[i].trim());
-                }
-                com.copfire.flint.kernel.QqConfig.setWhitelist(SettingsActivity.this, out);
-                toast(out.isEmpty() && "white".equals(com.copfire.flint.kernel.QqConfig.mode(SettingsActivity.this))
-                        ? Tr.s("白名单为空：当前不会响应任何人") : Tr.s("已保存 ") + out.size() + Tr.s(" 项"));
-                fillBody();
-            }
-        }));
-        body.addView(listCard);
-
-        body.addView(hintRow(Tr.s("被动回复有 5 分钟窗口，因此机器人会先回「处理中」，")
-                + Tr.s("再把 Agent 的结果作为第二条发出。仅支持官方平台，不使用任何个人号协议。")));
-    }
+}
 
     /** 展示最近收到的原始帧，排查「未连接灵魂」这类问题用。 */
     private void showQqLogs() {
@@ -1132,7 +1132,22 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 + Tr.s("换设备时导入它即可完整搬过去。")));
         body.addView(importCard);
 
-        body.addView(sectionLabel(Tr.s("清空")));
+        body.addView(sectionLabel(Tr.s("应用设置备份")));
+        LinearLayout backupCard = card();
+        backupCard.addView(actionRow(Tr.s("导出应用设置"), new View.OnClickListener() {
+            public void onClick(View v) { pickSettingsExport(); }
+        }));
+        backupCard.addView(divider());
+        backupCard.addView(actionRow(Tr.s("导入应用设置"), new View.OnClickListener() {
+            public void onClick(View v) { pickSettingsImport(); }
+        }));
+        backupCard.addView(divider());
+        backupCard.addView(hintRow(Tr.s("备份包含：设置参数、API Key、各套接口配置、QQ 机器人、")
+                + Tr.s("MCP 与定时任务。\n")
+                + Tr.s("注意：为便于跨设备恢复，API Key 与 QQ AppSecret 在备份文件中是明文，")
+                + Tr.s("请妥善保管该文件。导入会覆盖当前同名设置。")));
+        body.addView(backupCard);
+            body.addView(sectionLabel(Tr.s("清空")));
         LinearLayout dangerCard = card();
         dangerCard.addView(actionRow(Tr.s("删除所有历史对话"), Theme.danger(), new View.OnClickListener() {
             public void onClick(View v) {
@@ -1155,22 +1170,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         dangerCard.addView(hintRow(Tr.s("只影响本机的会话记录，不影响 API Key、插件与凭据库。")));
         body.addView(dangerCard);
 
-        body.addView(sectionLabel(Tr.s("应用设置备份")));
-        LinearLayout backupCard = card();
-        backupCard.addView(actionRow(Tr.s("导出应用设置"), new View.OnClickListener() {
-            public void onClick(View v) { pickSettingsExport(); }
-        }));
-        backupCard.addView(divider());
-        backupCard.addView(actionRow(Tr.s("导入应用设置"), new View.OnClickListener() {
-            public void onClick(View v) { pickSettingsImport(); }
-        }));
-        backupCard.addView(divider());
-        backupCard.addView(hintRow(Tr.s("备份包含：设置参数、API Key、各套接口配置、QQ 机器人、")
-                + Tr.s("MCP 与定时任务。\n")
-                + Tr.s("注意：为便于跨设备恢复，API Key 与 QQ AppSecret 在备份文件中是明文，")
-                + Tr.s("请妥善保管该文件。导入会覆盖当前同名设置。")));
-        body.addView(backupCard);
-    }
+}
 
     private void pickSettingsExport() {
         String name = "dshandroid-settings-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmm",
@@ -2280,6 +2280,16 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         pluginCard.addView(hintRow(Tr.s("把 plugin.json 放进下面这个目录，工具就会出现在对话里。")
                 + Tr.s("一个插件一个文件夹，或者直接放单个 .json 文件都可以。")));
         pluginCard.addView(divider());
+        pluginCard.addView(actionRow(Tr.s("打开插件市场"), new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(SettingsActivity.this, MarketActivity.class));
+                } catch (Exception e) {
+                    toast(Tr.s("无法打开插件市场"));
+                }
+            }
+        }));
+        pluginCard.addView(divider());
         pluginCard.addView(actionRow(Tr.s("插件目录 · 点击复制路径"), new View.OnClickListener() {
             public void onClick(View v) {
                 String p = pluginMgr().store().primaryPath();
@@ -2294,16 +2304,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             public void onClick(View v) { rescanPlugins(); }
         }));
         pluginCard.addView(divider());
-        pluginCard.addView(actionRow(Tr.s("打开插件市场"), new View.OnClickListener() {
-            public void onClick(View v) {
-                try {
-                    startActivity(new Intent(SettingsActivity.this, MarketActivity.class));
-                } catch (Exception e) {
-                    toast(Tr.s("无法打开插件市场"));
-                }
-            }
-        }));
-        pluginCard.addView(divider());
         pluginCard.addView(actionRow(Tr.s("查看插件格式示例"), new View.OnClickListener() {
             public void onClick(View v) { showPluginSample(); }
         }));
@@ -2311,7 +2311,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         pluginHost.setOrientation(LinearLayout.VERTICAL);
         pluginCard.addView(pluginHost);
         body.addView(pluginCard);
-        pluginSection.rebuild(false);
         pluginSection.rebuild(false);
     }
 
@@ -2782,7 +2781,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(c3);
 
         // ---- API FORMAT ----
-        body.addView(sectionLabel("API FORMAT"));
+        body.addView(sectionLabel(Tr.s("接口格式")));
         LinearLayout c4 = card();
         c4.addView(fieldLabel(Tr.s("接口格式")));
         LinearLayout seg = new LinearLayout(this);
@@ -3053,10 +3052,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         verCard.addView(row(Tr.s("当前版本"), null, new Fmt() {
             public String get() { return C.VERSION; }
         }, null, false));
-        verCard.addView(divider());
-        verCard.addView(actionRow(Tr.s("运行日志"), new View.OnClickListener() {
-            public void onClick(View v) { gotoPage(18); }
-        }));
         body.addView(verCard);
 
         // ---- 更新 ----
@@ -3087,6 +3082,16 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     }
                 }));
         body.addView(upCard);
+
+        // ---- 诊断 ----
+        body.addView(sectionLabel(Tr.s("诊断")));
+        LinearLayout diagCard = card();
+        diagCard.addView(actionRow(Tr.s("运行日志"), new View.OnClickListener() {
+            public void onClick(View v) { gotoPage(18); }
+        }));
+        diagCard.addView(divider());
+        diagCard.addView(hintRow(Tr.s("排查问题时可导出日志发给开发者。")));
+        body.addView(diagCard);
 
         // ---- 开源 ----
         body.addView(sectionLabel(Tr.s("开源")));
@@ -3711,6 +3716,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 10) return Tr.s("终端");
         if (page == 11) return Tr.s("浏览器");
         if (page == 12) return Tr.s("内置虚拟机");
+        if (page == 13) return Tr.s("数据管理");
         if (page == 18) return Tr.s("运行日志");
         if (page == 19) return Tr.s("QQ 连接日志");
         if (page == 20) return Tr.s("添加 AI 服务商");

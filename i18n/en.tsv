@@ -858,3 +858,5 @@ QQ 机器人运行中	QQ bot running
 数据与关于	Data & about
 凭据库	Credential vault
 联网、屏幕操作、悬浮窗、上下文记忆	Web search, screen control, bubble, context memory
+诊断	Diagnostics
+排查问题时可导出日志发给开发者。	Export the log and send it over when reporting a problem.
