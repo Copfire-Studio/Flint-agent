@@ -4007,10 +4007,6 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         body.addView(sectionLabel(Tr.s("镜像")));
         LinearLayout mr = card();
-        mr.addView(actionRow(Tr.s("检测最快镜像"), new View.OnClickListener() {
-            public void onClick(View v) { detectFastestMirror(); }
-        }));
-        mr.addView(divider());
         mr.addView(actionRow("Alpine APK · " + currentMirrorName(com.copfire.flint.tools.ShellEngine.ALPINE_MIRRORS,
                 com.copfire.flint.tools.ShellEngine.useMirror(this) ? com.copfire.flint.tools.ShellEngine.alpineMirror(this)
                         : com.copfire.flint.tools.ShellEngine.ALPINE_MIRRORS.length - 1), new View.OnClickListener() {
@@ -4086,7 +4082,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(sectionLabel(Tr.s("镜像")));
         LinearLayout list = card();
         list.addView(actionRow(Tr.s("检测最快镜像"), new View.OnClickListener() {
-            public void onClick(View v) { detectFastestMirror(); }
+            public void onClick(View v) { detectFastestMirror(1); }
         }));
         for (int i = 0; i < com.copfire.flint.tools.ShellEngine.ALPINE_MIRRORS.length; i++) {
             list.addView(divider());
@@ -4102,21 +4098,40 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         }
         body.addView(list);
         body.addView(hintRow(Tr.s("apk 源会写入 rootfs 的 /etc/apk/repositories，新装包立即生效。")));
-        probeMirrors(com.copfire.flint.tools.ShellEngine.ALPINE_MIRRORS, 1);
+        probeMirrors(com.copfire.flint.tools.ShellEngine.ALPINE_MIRRORS, 1, 1);
     }
 
     private void pagePipNpmMirror(LinearLayout body, final boolean pip) {
-        body.addView(sectionLabel(Tr.s("镜像")));
-        LinearLayout list = card();
         final String[][] arr = pip ? com.copfire.flint.tools.ShellEngine.PIP_MIRRORS
                 : com.copfire.flint.tools.ShellEngine.NPM_MIRRORS;
-        int sel = pip ? com.copfire.flint.tools.ShellEngine.pipMirror(this)
-                : com.copfire.flint.tools.ShellEngine.npmMirror(this);
+        final boolean use = pip ? com.copfire.flint.tools.ShellEngine.usePipMirror(this)
+                : com.copfire.flint.tools.ShellEngine.useNpmMirror(this);
+        final int curIdx = !use ? arr.length - 1
+                : (pip ? com.copfire.flint.tools.ShellEngine.pipMirror(this) : com.copfire.flint.tools.ShellEngine.npmMirror(this));
+        body.addView(sectionLabel(Tr.s("当前")));
+        LinearLayout cur = card();
+        cur.addView(switchRow(Tr.s("使用镜像"), Tr.s("关闭后改用官方源"), use, new CompoundCallback() {
+            public void onChanged(boolean on) {
+                if (pip) com.copfire.flint.tools.ShellEngine.setUsePipMirror(SettingsActivity.this, on);
+                else com.copfire.flint.tools.ShellEngine.setUseNpmMirror(SettingsActivity.this, on);
+                fillBody();
+            }
+        }));
+        cur.addView(divider());
+        cur.addView(infoRow(arr[curIdx][0], arr[curIdx][2]));
+        body.addView(cur);
+
+        body.addView(sectionLabel(Tr.s("镜像")));
+        LinearLayout list = card();
+        list.addView(actionRow(Tr.s("检测最快镜像"), new View.OnClickListener() {
+            public void onClick(View v) { detectFastestMirror(pip ? 2 : 3); }
+        }));
         for (int i = 0; i < arr.length; i++) {
-            if (i > 0) list.addView(divider());
+            list.addView(divider());
             final int mi = i;
             String[] m = arr[i];
-            list.addView(mirrorRow(sel == i, m[0], null, m[1], null, new View.OnClickListener() {
+            boolean selected = use && curIdx == i;
+            list.addView(mirrorRow(selected, m[0], m[1], m[2], mirrorLat.get(m[2]), new View.OnClickListener() {
                 public void onClick(View v) {
                     if (pip) com.copfire.flint.tools.ShellEngine.setPipMirror(SettingsActivity.this, mi);
                     else com.copfire.flint.tools.ShellEngine.setNpmMirror(SettingsActivity.this, mi);
@@ -4126,7 +4141,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         }
         body.addView(list);
         body.addView(hintRow(pip ? Tr.s("pip 源写入 /root/.config/pip/pip.conf") : Tr.s("npm 源写入 /root/.npmrc")));
+        probeMirrors(arr, 1, pip ? 2 : 3);
     }
+
 
     private void pageRootfsFiles(LinearLayout body) {
         File rootDir = com.copfire.flint.tools.ShellEngine.alpineRoot(this);
@@ -4148,13 +4165,16 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(list);
     }
 
-    private void detectFastestMirror() {
+    private void detectFastestMirror(int kind) {
         Snack.show(this, Tr.s("正在检测最快镜像…"));
-        probeMirrors(com.copfire.flint.tools.ShellEngine.ALPINE_MIRRORS, 2);
+        String[][] arr = kind == 1 ? com.copfire.flint.tools.ShellEngine.ALPINE_MIRRORS
+                : (kind == 2 ? com.copfire.flint.tools.ShellEngine.PIP_MIRRORS
+                : com.copfire.flint.tools.ShellEngine.NPM_MIRRORS);
+        probeMirrors(arr, 2, kind);
     }
 
-    /** 后台探测镜像延迟；mode=1 只刷新徽标，mode=2 选最快并保存。 */
-    private void probeMirrors(final String[][] arr, final int mode) {
+    /** 后台探测镜像延迟；mode=1 只刷新徽标，mode=2 选最快并保存。kind：1 Alpine 2 pip 3 npm。 */
+    private void probeMirrors(final String[][] arr, final int mode, final int kind) {
         if (mirrorProbing) return;
         final java.util.List<String> todo = new java.util.ArrayList<String>();
         for (int i = 0; i < arr.length; i++) {
@@ -4182,7 +4202,9 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         if (done[0] == n) {
                             mirrorProbing = false;
                             if (mode == 2 && bestIdx[0] >= 0) {
-                                com.copfire.flint.tools.ShellEngine.setAlpineMirror(SettingsActivity.this, bestIdx[0]);
+                                if (kind == 1) com.copfire.flint.tools.ShellEngine.setAlpineMirror(SettingsActivity.this, bestIdx[0]);
+                                else if (kind == 2) com.copfire.flint.tools.ShellEngine.setPipMirror(SettingsActivity.this, bestIdx[0]);
+                                else com.copfire.flint.tools.ShellEngine.setNpmMirror(SettingsActivity.this, bestIdx[0]);
                             }
                             runOnUiThread(new Runnable() {
                                 public void run() {
@@ -4190,7 +4212,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                                         Snack.show(SettingsActivity.this, Tr.s("已选择最快镜像：")
                                                 + arr[Math.max(0, bestIdx[0])][0]);
                                     }
-                                    if (page == 10 || page == 30) fillBody();
+                                    if ((kind == 1 && (page == 10 || page == 30))
+                                            || (kind == 2 && page == 31) || (kind == 3 && page == 32)) fillBody();
                                 }
                             });
                         }

@@ -141,17 +141,17 @@ public final class ShellEngine {
             {"Official CDN", "Global", "https://dl-cdn.alpinelinux.org/alpine/"},
     };
     public static final String[][] PIP_MIRRORS = {
-            {"Tencent", "https://mirrors.cloud.tencent.com/pypi/simple/"},
-            {"Alibaba", "https://mirrors.aliyun.com/pypi/simple/"},
-            {"Tsinghua TUNA", "https://pypi.tuna.tsinghua.edu.cn/simple/"},
-            {"USTC", "https://pypi.mirrors.ustc.edu.cn/simple/"},
-            {"官方", "https://pypi.org/simple/"},
+            {"Tencent", "China", "https://mirrors.cloud.tencent.com/pypi/simple/"},
+            {"Alibaba", "China", "https://mirrors.aliyun.com/pypi/simple/"},
+            {"Tsinghua TUNA", "China", "https://pypi.tuna.tsinghua.edu.cn/simple/"},
+            {"USTC", "China", "https://pypi.mirrors.ustc.edu.cn/simple/"},
+            {"Official PyPI", "Global", "https://pypi.org/simple/"},
     };
     public static final String[][] NPM_MIRRORS = {
-            {"npmmirror", "https://registry.npmmirror.com/"},
-            {"Tencent", "https://mirrors.cloud.tencent.com/npm/"},
-            {"Huawei", "https://repo.huaweicloud.com/repository/npm/"},
-            {"官方", "https://registry.npmjs.org/"},
+            {"npmmirror", "China", "https://registry.npmmirror.com/"},
+            {"Tencent", "China", "https://mirrors.cloud.tencent.com/npm/"},
+            {"Huawei", "China", "https://repo.huaweicloud.com/repository/npm/"},
+            {"Official npm", "Global", "https://registry.npmjs.org/"},
     };
 
     private static android.content.SharedPreferences cfg(Context ctx) {
@@ -162,6 +162,8 @@ public final class ShellEngine {
     public static int alpineMirror(Context ctx) { return cfg(ctx).getInt("alpine_mirror", 0); }
     public static int pipMirror(Context ctx) { return cfg(ctx).getInt("pip_mirror", 0); }
     public static int npmMirror(Context ctx) { return cfg(ctx).getInt("npm_mirror", 0); }
+    public static boolean usePipMirror(Context ctx) { return cfg(ctx).getBoolean("use_pip_mirror", true); }
+    public static boolean useNpmMirror(Context ctx) { return cfg(ctx).getBoolean("use_npm_mirror", true); }
 
     public static void setUseMirror(Context ctx, boolean on) {
         cfg(ctx).edit().putBoolean("use_mirror", on).apply();
@@ -171,12 +173,20 @@ public final class ShellEngine {
         cfg(ctx).edit().putInt("alpine_mirror", idx).putBoolean("use_mirror", true).apply();
         applyMirrors(ctx);
     }
+    public static void setUsePipMirror(Context ctx, boolean on) {
+        cfg(ctx).edit().putBoolean("use_pip_mirror", on).apply();
+        applyMirrors(ctx);
+    }
+    public static void setUseNpmMirror(Context ctx, boolean on) {
+        cfg(ctx).edit().putBoolean("use_npm_mirror", on).apply();
+        applyMirrors(ctx);
+    }
     public static void setPipMirror(Context ctx, int idx) {
-        cfg(ctx).edit().putInt("pip_mirror", idx).apply();
+        cfg(ctx).edit().putInt("pip_mirror", idx).putBoolean("use_pip_mirror", true).apply();
         applyMirrors(ctx);
     }
     public static void setNpmMirror(Context ctx, int idx) {
-        cfg(ctx).edit().putInt("npm_mirror", idx).apply();
+        cfg(ctx).edit().putInt("npm_mirror", idx).putBoolean("use_npm_mirror", true).apply();
         applyMirrors(ctx);
     }
 
@@ -207,17 +217,20 @@ public final class ShellEngine {
             fo.write((baseUrl + ver + "/main\n" + baseUrl + ver + "/community\n").getBytes("UTF-8"));
             fo.close();
             // pip
-            String[] pip = PIP_MIRRORS[Math.max(0, Math.min(PIP_MIRRORS.length - 1, pipMirror(ctx)))];
+            int pIdx = usePipMirror(ctx) ? pipMirror(ctx) : PIP_MIRRORS.length - 1;
+            String[] pip = PIP_MIRRORS[Math.max(0, Math.min(PIP_MIRRORS.length - 1, pIdx))];
+            String pipUrl = pip[2];
             File pipConf = new File(root, "root/.config/pip/pip.conf");
             pipConf.getParentFile().mkdirs();
             fo = new java.io.FileOutputStream(pipConf);
-            fo.write(("[global]\nindex-url = " + pip[1] + "\ntrusted-host = " + hostOf(pip[1]) + "\n").getBytes("UTF-8"));
+            fo.write(("[global]\nindex-url = " + pipUrl + "\ntrusted-host = " + hostOf(pipUrl) + "\n").getBytes("UTF-8"));
             fo.close();
             // npm
-            String[] npm = NPM_MIRRORS[Math.max(0, Math.min(NPM_MIRRORS.length - 1, npmMirror(ctx)))];
+            int nIdx = useNpmMirror(ctx) ? npmMirror(ctx) : NPM_MIRRORS.length - 1;
+            String[] npm = NPM_MIRRORS[Math.max(0, Math.min(NPM_MIRRORS.length - 1, nIdx))];
             File npmrc = new File(root, "root/.npmrc");
             fo = new java.io.FileOutputStream(npmrc);
-            fo.write(("registry=" + npm[1] + "\n").getBytes("UTF-8"));
+            fo.write(("registry=" + npm[2] + "\n").getBytes("UTF-8"));
             fo.close();
         } catch (Throwable ignored) {}
     }
