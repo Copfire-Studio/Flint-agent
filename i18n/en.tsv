@@ -899,13 +899,8 @@ Shell 容器	Shell container
 路径	Path
 浏览	Browse
 浏览文件	Browse files
-镜像源、重置 Rootfs 等请在 终端 → 设置 里调整。	Mirror sources and Rootfs reset are in Terminal → Settings.
-终端设置	Terminal settings
-正在计算…	Calculating…
 重置 Rootfs	Reset Rootfs
-删除全部并重新安装	Delete everything and reinstall
 重置并备份用户数据	Reset and back up user data
-重置前保存 /root	Keep /root before resetting
 检测最快镜像	Detect fastest mirror
 当前	Current
 使用镜像	Use mirror
@@ -916,7 +911,6 @@ npm 源写入 /root/.npmrc	npm mirror is written to /root/.npmrc
 超时	Timeout
 正在检测最快镜像…	Detecting fastest mirror…
 已选择最快镜像：	Selected fastest mirror: 
-目录	Folder
 目录为空	This folder is empty
 确定要重置 Rootfs 吗？所有装在里面的包和文件都会被删除。	Reset the Rootfs? Everything installed inside will be deleted.
 正在重置 Rootfs…	Resetting Rootfs…
@@ -926,10 +920,11 @@ Rootfs 已重置	Rootfs reset
 首次使用需要解压 Linux rootfs（Alpine），请稍候…\n	Extracting the Linux rootfs (Alpine) for first use, please wait…\n
 Linux rootfs 不可用	Linux rootfs unavailable
 请点上方「设置」→ 重置 Rootfs 重试。\n	Tap Settings above → Reset Rootfs to retry.\n
-Linux rootfs（Alpine）	Linux rootfs (Alpine)
 已启动 Linux rootfs 终端（Alpine / proot）：有 apk / apk add 装包，/root 为工作目录。\n	Linux rootfs terminal started (Alpine / proot): apk / apk add available, working dir /root.\n
 会话数	Chats
 点击会话查看详情与删除，不会自动打开聊天。	Tap a chat to see details or delete it; it will not open the chat automatically.
-设置	Settings
 Linux rootfs 准备失败：	Failed to prepare Linux rootfs: 
-
+镜像源、重置 Rootfs 等请在 设置 → 终端 里调整。	Mirror sources and Rootfs reset are in Settings → Terminal.
+镜像会写入 rootfs：/etc/apk/repositories、/root/.config/pip/pip.conf、/root/.npmrc	Mirrors are written into the rootfs: /etc/apk/repositories, /root/.config/pip/pip.conf, /root/.npmrc
+重置 Rootfs 会删除全部已安装的包并重新解压；备份模式会在重置前保存 /root 再恢复。	Resetting Rootfs deletes everything installed and extracts it again; backup mode saves /root before and restores it afterwards.
+关闭后改用官方源	Use the official source when off

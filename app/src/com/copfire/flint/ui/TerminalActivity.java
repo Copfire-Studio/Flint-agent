@@ -80,17 +80,6 @@ public final class TerminalActivity extends Activity {
         tools.addView(status, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        tools.addView(btn(Tr.s("设置"), new View.OnClickListener() {
-            public void onClick(View v) {
-                TerminalPanel.show(TerminalActivity.this, new Runnable() {
-                    public void run() {
-                        stopSession();
-                        print(Tr.s("\n—— 会话已重置 ——\n"));
-                        startSession();
-                    }
-                });
-            }
-        }));
         tools.addView(btn(Tr.s("清屏"), new View.OnClickListener() {
             public void onClick(View v) { out.setText(""); }
         }));
