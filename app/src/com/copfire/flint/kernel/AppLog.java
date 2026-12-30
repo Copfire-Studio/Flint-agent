@@ -152,6 +152,17 @@ public final class AppLog {
         return sb.toString();
     }
 
+    /** 删除单个日志文件（含外部镜像）。 */
+    public static void deleteFile(Context ctx, File f) {
+        if (f == null) return;
+        String name = f.getName();
+        try { f.delete(); } catch (Throwable ignored) {}
+        try {
+            File ext = ctx.getExternalFilesDir(null);
+            if (ext != null) new File(new File(ext, "logs"), name).delete();
+        } catch (Throwable ignored) {}
+    }
+
     /** 清空所有按天日志文件。 */
     public static void clear(Context ctx) {
         try {

@@ -2532,19 +2532,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(top);
         body.addView(hintRow(Tr.s("每天一个日志，版本更新后会自动换新文件。")));
 
-        java.util.List<File> files = com.copfire.flint.kernel.AppLog.listFiles(this);
-        LinearLayout list = card();
-        if (files.isEmpty()) {
-            list.addView(hintRow(Tr.s("（暂无运行日志）")));
-        } else {
-            for (int i = 0; i < files.size(); i++) {
-                if (i > 0) list.addView(divider());
-                list.addView(logRow(files.get(i)));
-            }
-        }
-        body.addView(list);
-
-        body.addView(sectionLabel(Tr.s("操作")));
+        // 操作放在日志文件列表上方
         LinearLayout ops = card();
         ops.addView(actionRow(Tr.s("导出日志"), new View.OnClickListener() {
             public void onClick(View v) {
@@ -2560,6 +2548,19 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             }
         }));
         body.addView(ops);
+
+        java.util.List<File> files = com.copfire.flint.kernel.AppLog.listFiles(this);
+        LinearLayout list = card();
+        if (files.isEmpty()) {
+            list.addView(hintRow(Tr.s("（暂无运行日志）")));
+        } else {
+            for (int i = 0; i < files.size(); i++) {
+                if (i > 0) list.addView(divider());
+                list.addView(logRow(files.get(i)));
+            }
+        }
+        body.addView(list);
+        body.addView(hintRow(Tr.s("长按日志可删除或导出。")));
     }
 
     /** 日志文件行：文件名（最多两行）+ 大小 + ›。 */
@@ -2594,7 +2595,39 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 gotoPage(34);
             }
         });
+        row.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) {
+                final String[] items = {Tr.s("导出"), Tr.s("删除")};
+                new android.app.AlertDialog.Builder(SettingsActivity.this)
+                        .setTitle(f.getName())
+                        .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                if (which == 0) {
+                                    exportLog(com.copfire.flint.kernel.AppLog.readFile(f), f.getName());
+                                } else {
+                                    confirmDeleteLog(f);
+                                }
+                            }
+                        }).show();
+                return true;
+            }
+        });
         return row;
+    }
+
+    /** 确认删除单个日志文件。 */
+    private void confirmDeleteLog(final File f) {
+        new AppDialog.Builder(this)
+                .setTitle(Tr.s("删除"))
+                .setMessage(f.getName())
+                .setNegativeButton(Tr.s("取消"), null)
+                .setPositiveButton(Tr.s("删除"), new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        com.copfire.flint.kernel.AppLog.deleteFile(SettingsActivity.this, f);
+                        toast(Tr.s("已删除"));
+                        gotoPage(18);
+                    }
+                }).show();
     }
 
     /** 单个日志文件内容页。 */
@@ -2604,6 +2637,31 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             body.addView(hintRow(Tr.s("（暂无运行日志）")));
             return;
         }
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.END);
+        bar.setPadding(dp(16), dp(4), dp(12), dp(0));
+        TextView exp = new TextView(this);
+        exp.setText(Tr.s("导出"));
+        exp.setTextSize(14f);
+        exp.setTextColor(Theme.primary());
+        exp.setPadding(dp(10), dp(8), dp(10), dp(8));
+        exp.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                exportLog(com.copfire.flint.kernel.AppLog.readFile(f), f.getName());
+            }
+        });
+        bar.addView(exp);
+        TextView del = new TextView(this);
+        del.setText(Tr.s("删除"));
+        del.setTextSize(14f);
+        del.setTextColor(0xFFE5484D);
+        del.setPadding(dp(10), dp(8), dp(10), dp(8));
+        del.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { confirmDeleteLog(f); }
+        });
+        bar.addView(del);
+        body.addView(bar);
         body.addView(hintRow(f.getName() + " · " + fmtSize(f.length())));
         String log = com.copfire.flint.kernel.AppLog.readFile(f);
         LinearLayout card = card();

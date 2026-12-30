@@ -952,5 +952,8 @@ public final class TrData {
         {"记录日志", "記錄日誌", "記錄日誌", "Record logs"},
         {"关闭后不再写入新的日志", "關閉後不再寫入新的日誌", "關閉後不再寫入新的日誌", "No new logs are written when off"},
         {"每天一个日志，版本更新后会自动换新文件。", "每天一個日誌，版本更新後會自動換新檔案。", "每天一個日誌，版本更新後會自動換新檔案。", "One log per day; a new file starts after an app update."},
+        {"长按日志可删除或导出。", "長按日誌可刪除或匯出。", "長按日誌可刪除或匯出。", "Long-press a log to delete or export it."},
+        {"导出", "匯出", "匯出", "Export"},
+        {"已删除", "已刪除", "已刪除", "Deleted"},
     };
 }
