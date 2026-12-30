@@ -163,6 +163,13 @@ public final class SessionStore {
         e.apply();
     }
 
+    /** 某个会话历史正文的存储大小（字节，UTF-8）。 */
+    public long historyBytes(String id) {
+        String v = sp.getString("hist_" + id, "");
+        if (v == null) return 0;
+        try { return v.getBytes("UTF-8").length; } catch (Throwable t) { return v.length() * 2L; }
+    }
+
     /** 删除会话。 */
     /** 重命名会话（自动标题时用）。 */
     public void renameSession(String id, String title) {

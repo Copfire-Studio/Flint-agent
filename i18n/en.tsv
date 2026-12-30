@@ -886,3 +886,15 @@ QQ 对话暂不支持 /compact，可用 /clear 清空记录	/compact isn't suppo
 
 思考强度	Thinking effort
 只影响 QQ 机器人的回复	Affects QQ bot replies only
+存储	Storage
+查看各类数据占用与会话大小	Data usage and per-chat storage
+概览	Overview
+Shell 容器	Shell container
+对话数据库	Chat database
+会话文件	Session files
+会话	Sessions
+还没有会话	No chats yet
+点击会话可回到该聊天；点击概览项查看存放位置。	Tap a chat to open it; tap an overview item to see where it is stored.
+Alpine 沙箱（proot）的 rootfs 与装在里面的包	Rootfs of the Alpine sandbox (proot) and packages installed inside
+会话索引与历史保存的位置（SharedPreferences dsh_sessions）	Where the chat index and history are stored (SharedPreferences dsh_sessions)
+全部会话历史正文合计	Total size of all chat history text

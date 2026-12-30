@@ -894,5 +894,17 @@ public final class TrData {
         {"QQ 对话暂不支持 /compact，可用 /clear 清空记录", "QQ 對話暫不支援 /compact，可用 /clear 清空記錄", "QQ 對話暫不支援 /compact，可用 /clear 清空記錄", "/compact isn't supported in QQ chats yet; use /clear to wipe history"},
         {"思考强度", "思考強度", "思考強度", "Thinking effort"},
         {"只影响 QQ 机器人的回复", "只影響 QQ 機器人的回覆", "只影響 QQ 機器人的回覆", "Affects QQ bot replies only"},
+        {"存储", "儲存", "儲存", "Storage"},
+        {"查看各类数据占用与会话大小", "檢視各類資料佔用與會話大小", "檢視各類數據佔用與會話大小", "Data usage and per-chat storage"},
+        {"概览", "概覽", "概覽", "Overview"},
+        {"Shell 容器", "Shell 容器", "Shell 容器", "Shell container"},
+        {"对话数据库", "對話資料庫", "對話數據庫", "Chat database"},
+        {"会话文件", "會話檔案", "會話檔案", "Session files"},
+        {"会话", "會話", "會話", "Sessions"},
+        {"还没有会话", "還沒有會話", "還沒有會話", "No chats yet"},
+        {"点击会话可回到该聊天；点击概览项查看存放位置。", "點選會話可回到該聊天；點選概覽項檢視存放位置。", "點選會話可回到該聊天；點選概覽項檢視存放位置。", "Tap a chat to open it; tap an overview item to see where it is stored."},
+        {"Alpine 沙箱（proot）的 rootfs 与装在里面的包", "Alpine 沙箱（proot）的 rootfs 與裝在裡面的包", "Alpine 沙箱（proot）的 rootfs 與裝在裡面的包", "Rootfs of the Alpine sandbox (proot) and packages installed inside"},
+        {"会话索引与历史保存的位置（SharedPreferences dsh_sessions）", "會話索引與歷史儲存的位置（SharedPreferences dsh_sessions）", "會話索引與歷史儲存的位置（SharedPreferences dsh_sessions）", "Where the chat index and history are stored (SharedPreferences dsh_sessions)"},
+        {"全部会话历史正文合计", "全部會話歷史正文合計", "全部會話歷史正文合計", "Total size of all chat history text"},
     };
 }

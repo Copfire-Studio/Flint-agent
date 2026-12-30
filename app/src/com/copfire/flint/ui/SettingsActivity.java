@@ -1,5 +1,7 @@
 package com.copfire.flint.ui;
 
+import android.graphics.drawable.GradientDrawable;
+import java.io.File;
 import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -24,6 +26,7 @@ import android.widget.Toast;
 
 import com.copfire.flint.a11y.A11yService;
 import com.copfire.flint.kernel.C;
+import com.copfire.flint.kernel.SessionMeta;
 import com.copfire.flint.kernel.Updater;
 import com.copfire.flint.llm.LlmClient;
 import com.copfire.flint.kernel.EventBus;
@@ -1521,6 +1524,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         else if (page == 12) pageComputer(bodyBox);
         else if (page == 13) pageData(bodyBox);
         else if (page == 14) pageMemory(bodyBox);
+        else if (page == 25) pageStorage(bodyBox);
         else if (page == 15) pageSchedules(bodyBox);
         else if (page == 16) pageMcp(bodyBox);
         else if (page == 17) pageQq(bodyBox);
@@ -1565,6 +1569,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
         body.addView(sectionLabel(Tr.s("数据与关于")));
         LinearLayout sys = card();
+        addMenu(sys, menuRow(IconView.BAG, Tr.s("存储"), Tr.s("查看各类数据占用与会话大小"), 25));
         addMenu(sys, menuRow(IconView.BOOKMARK, Tr.s("数据管理"), Tr.s("导入 / 导出对话记录、清空历史"), 13));
         addMenu(sys, menuRow(IconView.INFO, Texts.t(this, "about"), Texts.t(this, "sub_about"), 5));
         body.addView(sys);
@@ -2978,6 +2983,148 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     }
 
     /** 第 23 页：字体大小 —— 预览区实时随滑块变化，底部「跟随系统」开关 + 拖动滑块。 */
+    /** 存储：各类数据占用概览 + 每个会话占用大小。 */
+    private void pageStorage(LinearLayout body) {
+        final long alpineBytes = dirSize(com.copfire.flint.tools.ShellEngine.alpineRoot(this));
+        final long dbBytes = fileSize(new File(getApplicationInfo().dataDir + "/shared_prefs/dsh_sessions.xml"));
+        final com.copfire.flint.kernel.SessionStore store = new com.copfire.flint.kernel.SessionStore(this);
+        final java.util.List<SessionMeta> sessions = store.listSessions();
+        long totalHist = 0;
+        final java.util.HashMap<String, Long> sizes = new java.util.HashMap<String, Long>();
+        for (SessionMeta m : sessions) {
+            long b = store.historyBytes(m.id);
+            sizes.put(m.id, b);
+            totalHist += b;
+        }
+
+        body.addView(sectionLabel(Tr.s("概览")));
+        LinearLayout over = card();
+        over.addView(storageRow(0xFF9AA0A6, Tr.s("Shell 容器"), fmtSize(alpineBytes), new View.OnClickListener() {
+            public void onClick(View v) {
+                showStorageInfo(Tr.s("Shell 容器"), Tr.s("Alpine 沙箱（proot）的 rootfs 与装在里面的包")
+                        + "\n" + com.copfire.flint.tools.ShellEngine.alpineRoot(SettingsActivity.this).getAbsolutePath());
+            }
+        }));
+        over.addView(divider());
+        over.addView(storageRow(0xFF3B82F6, Tr.s("对话数据库"), fmtSize(dbBytes), new View.OnClickListener() {
+            public void onClick(View v) {
+                showStorageInfo(Tr.s("对话数据库"), Tr.s("会话索引与历史保存的位置（SharedPreferences dsh_sessions）"));
+            }
+        }));
+        over.addView(divider());
+        over.addView(storageRow(0xFF8B5CF6, Tr.s("会话文件"), fmtSize(totalHist), new View.OnClickListener() {
+            public void onClick(View v) {
+                showStorageInfo(Tr.s("会话文件"), Tr.s("全部会话历史正文合计"));
+            }
+        }));
+        body.addView(over);
+
+        body.addView(sectionLabel(Tr.s("会话")));
+        LinearLayout list = card();
+        if (sessions.isEmpty()) {
+            list.addView(hintRow(Tr.s("还没有会话")));
+        } else {
+            java.util.List<SessionMeta> sorted = new java.util.ArrayList<SessionMeta>(sessions);
+            java.util.Collections.sort(sorted, new java.util.Comparator<SessionMeta>() {
+                public int compare(SessionMeta a, SessionMeta b) {
+                    return a.updatedAt > b.updatedAt ? -1 : (a.updatedAt < b.updatedAt ? 1 : 0);
+                }
+            });
+            for (int i = 0; i < sorted.size(); i++) {
+                if (i > 0) list.addView(divider());
+                final SessionMeta m = sorted.get(i);
+                long b = sizes.containsKey(m.id) ? sizes.get(m.id) : 0;
+                String title = (m.title == null || m.title.length() == 0) ? Tr.s("未命名") : m.title;
+                list.addView(storageRow(0, title, fmtSize(b), new View.OnClickListener() {
+                    public void onClick(View v) { openSessionFromStorage(m); }
+                }));
+            }
+        }
+        body.addView(list);
+        body.addView(hintRow(Tr.s("点击会话可回到该聊天；点击概览项查看存放位置。")));
+    }
+
+    /** 概览/会话行：圆点（可选）+ 名称 + 大小 + ›。 */
+    private View storageRow(int dotColor, String title, String size, View.OnClickListener click) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
+        if (dotColor != 0) {
+            View dot = new View(this);
+            GradientDrawable gd = new GradientDrawable();
+            gd.setShape(GradientDrawable.OVAL);
+            gd.setColor(dotColor);
+            dot.setBackground(gd);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(22), dp(22));
+            dlp.rightMargin = dp(14);
+            row.addView(dot, dlp);
+        }
+        TextView name = new TextView(this);
+        name.setText(title);
+        name.setTextSize(15);
+        name.setTextColor(Theme.text());
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView sz = new TextView(this);
+        sz.setText(size);
+        sz.setTextSize(13.5f);
+        sz.setTextColor(Theme.text2());
+        sz.setPadding(dp(10), 0, 0, 0);
+        row.addView(sz);
+        TextView arrow = new TextView(this);
+        arrow.setText("›");
+        arrow.setTextSize(20);
+        arrow.setTextColor(Theme.text3());
+        arrow.setPadding(dp(8), 0, 0, 0);
+        row.addView(arrow);
+        row.setBackground(pressable());
+        if (click != null) row.setOnClickListener(click);
+        return row;
+    }
+
+    private void showStorageInfo(String title, String msg) {
+        new AppDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(msg)
+                .setPositiveButton(Tr.s("确定"), new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {}
+                })
+                .show();
+    }
+
+    private void openSessionFromStorage(SessionMeta m) {
+        new com.copfire.flint.kernel.SessionStore(this).setCurrent(m.id);
+        startActivity(new android.content.Intent(this, MainActivity.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        finish();
+    }
+
+    private static String fmtSize(long b) {
+        if (b < 1024) return b + " B";
+        if (b < 1024L * 1024) return String.format(java.util.Locale.US, "%.2f KB", b / 1024.0);
+        if (b < 1024L * 1024 * 1024) return String.format(java.util.Locale.US, "%.2f MB", b / 1048576.0);
+        return String.format(java.util.Locale.US, "%.2f GB", b / 1073741824.0);
+    }
+
+    private static long fileSize(File f) {
+        return f != null && f.exists() ? f.length() : 0;
+    }
+
+    private static long dirSize(File d) {
+        try {
+            if (d == null || !d.exists()) return 0;
+            if (d.isFile()) return d.length();
+            long sum = 0;
+            File[] arr = d.listFiles();
+            if (arr != null) for (File f : arr) sum += dirSize(f);
+            return sum;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
     private void pageFontSize(LinearLayout body) {
         final String cur = FontScale.keyOf(SettingsActivity.this);
         final boolean followSys = "sys".equals(cur);
@@ -3818,6 +3965,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 11) return Tr.s("浏览器");
         if (page == 12) return Tr.s("内置虚拟机");
         if (page == 13) return Tr.s("数据管理");
+        if (page == 25) return Tr.s("存储");
         if (page == 18) return Tr.s("运行日志");
         if (page == 19) return Tr.s("QQ 连接日志");
         if (page == 20) return Tr.s("添加 AI 服务商");
