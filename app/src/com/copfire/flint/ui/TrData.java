@@ -945,5 +945,7 @@ public final class TrData {
         {"包名", "包名", "包名", "Package"},
         {"分类", "分類", "分類", "Category"},
         {"主页", "主頁", "主頁", "Homepage"},
+        {"下载源", "下載源", "下載源", "Download source"},
+        {"选择下载源", "選擇下載源", "選擇下載源", "Choose download source"},
     };
 }
