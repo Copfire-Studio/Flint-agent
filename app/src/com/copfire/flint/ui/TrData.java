@@ -703,7 +703,6 @@ public final class TrData {
         {"接收 Beta 版本", "接收 Beta 版本", "接收 Beta 版本", "Receive beta builds"},
         {"开启后，测试版本也会提示更新", "開啟後，測試版本也會提示更新", "開啟後，測試版本也會提示更新", "When on, prereleases are offered too"},
         {"开源", "開源", "開源", "Open source"},
-        {"本项目以 MIT 协议开源，构建脚本随源码一起提供，可以自己跑一遍再签名。", "本專案以 MIT 協議開源，構建指令碼隨原始碼一起提供，可以自己跑一遍再簽名。", "本專案以 MIT 協議開源，構建指令碼隨原始碼一起提供，可以自己跑一遍再簽名。", "Open-sourced under MIT; build scripts ship with the source, so you can build and sign it yourself."},
         {"源码仓库", "原始碼倉庫", "原始碼倉庫", "Source repository"},
         {"开源许可", "開源許可", "開源許可", "Licence"},
         {"开发者团队", "開發者團隊", "開發者團隊", "Developer team"},
@@ -940,5 +939,6 @@ public final class TrData {
         {"镜像会写入 rootfs：/etc/apk/repositories、/root/.config/pip/pip.conf、/root/.npmrc", "映象會寫入 rootfs：/etc/apk/repositories、/root/.config/pip/pip.conf、/root/.npmrc", "映象會寫入 rootfs：/etc/apk/repositories、/root/.config/pip/pip.conf、/root/.npmrc", "Mirrors are written into the rootfs: /etc/apk/repositories, /root/.config/pip/pip.conf, /root/.npmrc"},
         {"重置 Rootfs 会删除全部已安装的包并重新解压；备份模式会在重置前保存 /root 再恢复。", "重置 Rootfs 會刪除全部已安裝的包並重新解壓；備份模式會在重置前儲存 /root 再恢復。", "重置 Rootfs 會刪除全部已安裝的包並重新解壓；備份模式會在重置前儲存 /root 再恢復。", "Resetting Rootfs deletes everything installed and extracts it again; backup mode saves /root before and restores it afterwards."},
         {"关闭后改用官方源", "關閉後改用官方源", "關閉後改用官方源", "Use the official source when off"},
+        {"本项目以 PolyForm Noncommercial 1.0.0 协议开放源码（仅限非商业用途），构建脚本随源码一起提供，可以自己跑一遍再签名。", "本專案以 PolyForm Noncommercial 1.0.0 協議開放原始碼（僅限非商業用途），構建指令碼隨原始碼一起提供，可以自己跑一遍再簽名。", "本專案以 PolyForm Noncommercial 1.0.0 協議開放原始碼（僅限非商業用途），構建指令碼隨原始碼一起提供，可以自己跑一遍再簽名。", "Source-available under the PolyForm Noncommercial 1.0.0 License (noncommercial use only); build scripts ship with the source, so you can build and sign it yourself."},
     };
 }

@@ -268,7 +268,7 @@ test/            純 JVM テスト
 
 ## ライセンス
 
-MIT。[LICENSE](LICENSE) を参照。
+PolyForm Noncommercial 1.0.0。[LICENSE](LICENSE) を参照。
 
 スライダーの見た目は [dsh-effort-switcher](https://github.com/lemonorangeapple/dsh-effort-switcher) を参考にしています。
 並行ツールのスケジューリング、リクエスト再試行、圧縮後の再試行の考え方は

@@ -268,7 +268,7 @@ test/            Pure-JVM tests
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+PolyForm Noncommercial 1.0.0. See [LICENSE](LICENSE).
 
 Slider visuals reference [dsh-effort-switcher](https://github.com/lemonorangeapple/dsh-effort-switcher);
 concurrent tool scheduling, request retry and compaction-retry follow the approach of

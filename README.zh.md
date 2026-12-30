@@ -268,7 +268,7 @@ test/            纯 JVM 测试
 
 ## 许可
 
-MIT。见 [LICENSE](LICENSE)。
+PolyForm Noncommercial 1.0.0。见 [LICENSE](LICENSE)。
 
 滑块视觉参数参考了 [dsh-effort-switcher](https://github.com/lemonorangeapple/dsh-effort-switcher)；
 并发工具调度、请求重试与压缩重试的思路参考了 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（MIT）。
