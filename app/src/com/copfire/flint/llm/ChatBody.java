@@ -83,6 +83,94 @@ public final class ChatBody {
         return out;
     }
 
+    /**
+     * 清理历史里的孤儿 tool 消息：服务端要求 role=tool 必须紧跟在带对应 tool_calls 的
+     * assistant 消息之后，否则整单 400。裁剪历史（QQ 会话只保留最近 N 条、压缩、删除）
+     * 后可能出现孤立的 tool 结果，这里统一修掉：
+     * 1. 没有对应 tool_call 的 tool 消息直接丢弃；
+     * 2. assistant 里没有收到结果的 tool_call 从 tool_calls 数组里剔除。
+     */
+    public static JSONArray sanitizeHistory(JSONArray messages) {
+        JSONArray out = new JSONArray();
+        if (messages == null) return out;
+        java.util.ArrayList<String> pending = null;
+        int asstIndex = -1;
+        for (int i = 0; i < messages.length(); i++) {
+            JSONObject m = messages.optJSONObject(i);
+            if (m == null) continue;
+            String role = m.optString("role", "");
+            if ("tool".equals(role)) {
+                String id = m.optString("tool_call_id", "");
+                if (pending != null && id.length() > 0 && pending.remove(id)) out.put(m);
+                continue;
+            }
+            if (pending != null) {
+                finishPending(out, asstIndex, pending);
+                pending = null;
+                asstIndex = -1;
+            }
+            if ("assistant".equals(role)) {
+                java.util.ArrayList<String> ids = callIds(m);
+                if (ids != null && ids.size() > 0) {
+                    pending = ids;
+                    asstIndex = out.length();
+                }
+            }
+            out.put(m);
+        }
+        if (pending != null) finishPending(out, asstIndex, pending);
+        return out;
+    }
+
+    private static java.util.ArrayList<String> callIds(JSONObject assistant) {
+        java.util.ArrayList<String> ids = new java.util.ArrayList<String>();
+        JSONArray tc = assistant.optJSONArray("tool_calls");
+        if (tc != null) {
+            for (int i = 0; i < tc.length(); i++) {
+                JSONObject t = tc.optJSONObject(i);
+                if (t == null) continue;
+                String id = t.optString("id", "");
+                if (id.length() > 0) ids.add(id);
+            }
+        }
+        JSONArray st = assistant.optJSONArray("server_tool_calls");
+        if (st != null) {
+            for (int i = 0; i < st.length(); i++) {
+                JSONObject t = st.optJSONObject(i);
+                if (t == null) continue;
+                String id = t.optString("id", "");
+                if (id.length() > 0) ids.add(id);
+            }
+        }
+        return ids.isEmpty() ? null : ids;
+    }
+
+    private static void finishPending(JSONArray out, int asstIndex, java.util.ArrayList<String> stillPending) {
+        try {
+        if (stillPending.isEmpty() || asstIndex < 0 || asstIndex >= out.length()) return;
+        JSONObject a = out.optJSONObject(asstIndex);
+        if (a == null) return;
+        JSONArray tc = a.optJSONArray("tool_calls");
+        if (tc == null) return;
+        JSONArray kept = new JSONArray();
+        for (int i = 0; i < tc.length(); i++) {
+            JSONObject t = tc.optJSONObject(i);
+            if (t == null) continue;
+            String id = t.optString("id", "");
+            if (!stillPending.contains(id)) kept.put(t);
+        }
+        if (kept.length() == tc.length()) return;
+        if (kept.length() == 0) {
+            a.remove("tool_calls");
+            if (a.optString("content", "").length() == 0 && a.optJSONArray("server_tool_calls") == null) {
+                out.remove(asstIndex);
+            }
+        } else {
+            a.put("tool_calls", kept);
+        }
+        } catch (Throwable ignored) {}
+    }
+
     public static JSONObject build(String model, JSONArray messages, JSONArray tools,
                                    boolean stream, int maxTokens,
                                    String effort, boolean thinkingOff) throws Exception {
@@ -90,6 +178,9 @@ public final class ChatBody {
         body.put("model", model);
 
         boolean hasTools = tools != null && tools.length() > 0;
+
+        // 先修好 tool / tool_calls 配对，避免裁剪历史后出现孤儿 tool 消息导致 400
+        messages = sanitizeHistory(messages);
 
         // 历史里可能混有界面专用的记录（role 不是标准角色），
         // 直接发过去会被服务端当成非法格式整单拒绝，这里先筛一遍。

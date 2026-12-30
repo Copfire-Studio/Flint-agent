@@ -342,6 +342,7 @@ public final class LlmClient {
     private static JSONArray toResponsesInput(JSONArray messages, StringBuilder sysOut) throws Exception {
         JSONArray input = new JSONArray();
         if (messages == null) return input;
+        messages = ChatBody.sanitizeHistory(messages);
         for (int i = 0; i < messages.length(); i++) {
             JSONObject m = messages.optJSONObject(i);
             if (m == null) continue;
