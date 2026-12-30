@@ -151,8 +151,7 @@ final class PluginSection {
             com.copfire.flint.plugins.js.NodePluginHost.unload(info.id);
         } catch (Throwable ignored) {}
         try {
-            java.io.File entry = info.source == null ? null : new java.io.File(info.source);
-            java.io.File dir = entry == null ? null : entry.getParentFile();
+            java.io.File dir = info.source == null ? null : info.source.getParentFile();
             if (dir != null) deleteTree(dir);
         } catch (Throwable ignored) {}
         host.rebuildPlugins(true);

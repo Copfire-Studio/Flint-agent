@@ -34,6 +34,32 @@ public final class MarketActivity extends Activity {
 
     /** 缓存：进过一次就不再重复拉 3MB 索引（已算过 hay / installed）。 */
     private static List<MarketClient.Item> CACHE;
+
+    private String source() { return getSharedPreferences("dsh_market", MODE_PRIVATE).getString("market_source", ""); }
+    private void setSource(String s) {
+        getSharedPreferences("dsh_market", MODE_PRIVATE).edit().putString("market_source", s).apply();
+        MarketClient.setSource(s);
+        CACHE = null;
+    }
+
+    /** 下载源选择：首次强制选一次，之后可从右上角改。 */
+    private void chooseSource(final boolean first, final Runnable after) {
+        final String[] keys = {"github", "gitee"};
+        final String[] labels = {"GitHub", "Gitee"};
+        int cur = "gitee".equals(source()) ? 1 : 0;
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
+                .setTitle(Tr.s("选择下载源"))
+                .setSingleChoiceItems(labels, cur, new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        setSource(keys[which]);
+                        d.dismiss();
+                        if (after != null) after.run();
+                    }
+                })
+                .setCancelable(!first);
+        if (!first) b.setNegativeButton(Tr.s("取消"), null);
+        b.show();
+    }
     /** 磁盘缓存文件名：精简后的索引，下次打开直接读它。 */
     private static final String CACHE_FILE = "market_index.json";
 
@@ -77,10 +103,15 @@ public final class MarketActivity extends Activity {
         Theme.init(this);
         Theme.applySystemBars(this);
         setContentView(build());
-        if (CACHE != null) {
-            adopt(CACHE);
+        if (source().length() == 0) {
+            chooseSource(true, new Runnable() {
+                public void run() {
+                    if (CACHE != null) adopt(CACHE); else loadFromDisk();
+                }
+            });
         } else {
-            loadFromDisk();
+            MarketClient.setSource(source());
+            if (CACHE != null) adopt(CACHE); else loadFromDisk();
         }
     }
 
@@ -206,6 +237,19 @@ public final class MarketActivity extends Activity {
         title.setTextColor(Theme.text());
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        TextView srcBtn = new TextView(this);
+        srcBtn.setText("gitee".equals(source()) ? "Gitee" : "GitHub");
+        srcBtn.setTextSize(13);
+        srcBtn.setTextColor(Theme.link());
+        srcBtn.setPadding(dp(6), dp(8), dp(6), dp(8));
+        srcBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                chooseSource(false, new Runnable() {
+                    public void run() { page = 0; load(); }
+                });
+            }
+        });
+        bar.addView(srcBtn);
         TextView refresh = new TextView(this);
         refresh.setText(Tr.s("刷新"));
         refresh.setTextSize(13);

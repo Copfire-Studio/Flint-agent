@@ -22,9 +22,15 @@ import java.util.zip.GZIPInputStream;
  */
 public final class MarketClient {
 
-    private static final String INDEX_URL = "https://raw.githubusercontent.com/Copfire-Studio/Flint_plugin/main/index.json";
+    private static final String GH_INDEX = "https://raw.githubusercontent.com/Copfire-Studio/Flint_plugin/main/index.json";
+    private static final String GITEE_INDEX = "https://gitee.com/Copfire-Studio/Flint_plugin/raw/main/index.json";
+    private static final String GH_RAW = "https://raw.githubusercontent.com/Copfire-Studio/Flint_plugin/main/";
+    private static final String GITEE_RAW = "https://gitee.com/Copfire-Studio/Flint_plugin/raw/main/";
+    private static String source = "github";
+    public static void setSource(String s) { source = "gitee".equals(s) ? "gitee" : "github"; }
+    public static String rawRoot() { return "gitee".equals(source) ? GITEE_RAW : GH_RAW; }
+    private static String indexUrl() { return "gitee".equals(source) ? GITEE_INDEX : GH_INDEX; }
     /** 插件文件下载根地址（raw）。 */
-    public static final String RAW_ROOT = "https://raw.githubusercontent.com/Copfire-Studio/Flint_plugin/main/";
     private static final int TIMEOUT_MS = 20000;
     private static final int MAX_BYTES = 12 * 1024 * 1024;
 
@@ -53,7 +59,7 @@ public final class MarketClient {
 
     /** 抓取索引并在解析时逐项回调（无需等整份解析完）。 */
     public static List<Item> fetchStream(ItemSink sink) throws Exception {
-        String raw = download(INDEX_URL);
+        String raw = download(indexUrl());
         return parseStream(raw, sink);
     }
 
@@ -130,7 +136,7 @@ public final class MarketClient {
 
     /** 抓取并解析。阻塞调用，放后台线程。 */
     public static List<Item> fetch() throws Exception {
-        String raw = download(INDEX_URL);
+        String raw = download(indexUrl());
         return parse(raw);
     }
 

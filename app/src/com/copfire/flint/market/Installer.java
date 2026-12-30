@@ -48,7 +48,7 @@ public final class Installer {
             int count = 0;
             for (String rel : files) {
                 if (rel.length() == 0) continue;
-                String url = MarketClient.RAW_ROOT + it.path + "/" + rel;
+                String url = MarketClient.rawRoot() + it.path + "/" + rel;
                 byte[] data = MarketClient.downloadBytes(url, MAX_TGZ);
                 File out = new File(dir, rel);
                 File parent = out.getParentFile();

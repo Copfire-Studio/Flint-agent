@@ -44,6 +44,18 @@ public final class Updater {
     public static final String KEY_LAST_ERR = "update_last_err";
     /** 用户点过「稍后」的版本，同一个版本不再弹窗打扰。 */
     public static final String KEY_SKIP = "update_skip";
+    /** 下载源：github（默认）/ gitee。 */
+    public static final String KEY_SOURCE = "update_source";
+    private static String curSource = "github";
+
+    public static String source(Context ctx) {
+        return ctx.getSharedPreferences(C.SP_NAME, Context.MODE_PRIVATE).getString(KEY_SOURCE, "github");
+    }
+
+    public static void setSource(Context ctx, String src) {
+        ctx.getSharedPreferences(C.SP_NAME, Context.MODE_PRIVATE).edit().putString(KEY_SOURCE, src).apply();
+        curSource = src;
+    }
 
     private Updater() {}
 
@@ -73,6 +85,7 @@ public final class Updater {
 
     /** 后台查一次，回调在主线程。 */
     public static void checkAsync(final Context ctx, final Callback cb) {
+        curSource = source(ctx);
         final Handler ui = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             public void run() {
@@ -155,6 +168,16 @@ public final class Updater {
                     r.apkSize = a.optLong("size", 0);
                     break;
                 }
+            }
+        }
+        if ("gitee".equals(curSource) && r.tag.length() > 0) {
+            r.pageUrl = "https://gitee.com/Copfire-Studio/Flint-agent/releases/tag/" + r.tag;
+            if (r.apkUrl != null && r.apkUrl.length() > 0) {
+                String n = r.apkUrl;
+                int q = n.indexOf('?');
+                if (q >= 0) n = n.substring(0, q);
+                n = n.substring(n.lastIndexOf('/') + 1);
+                r.apkUrl = "https://gitee.com/Copfire-Studio/Flint-agent/releases/download/" + r.tag + "/" + n;
             }
         }
         return r;
