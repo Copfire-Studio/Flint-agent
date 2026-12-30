@@ -2,6 +2,9 @@
 
 [English](README.md) | [中文](README.zh.md) | 日本語 | [公式サイト](https://flint.copfire.com.cn/)
 
+> **Copfire Studio · 2 プラットフォームでホスティング**：Flint-agent（GitHub）· [Gitee](https://gitee.com/Copfire-Studio/Flint-agent)。プラグイン倉庫 Flint_plugin：[GitHub](https://github.com/Copfire-Studio/Flint_plugin) · [Gitee](https://gitee.com/Copfire-Studio/Flint_plugin)。
+
+
 > **DShAndroid は Flint に改名されました。** プロジェクトは **Copfire Studio** という組織の新しいリポジトリ [`Copfire-Studio/Flint-agent`](https://github.com/Copfire-Studio/Flint-agent) に移転しました。
 > 旧リポジトリ（`kekejiang114514/deepseek-harness-android`）は履歴としてのみ残し、今後は更新されません。
 > バージョン 1.0 からパッケージ名は `com.copfire.flint` になり、旧版とは別のアプリとしてインストールされます。旧版のデータは「設定 → データ管理」でエクスポートし、Flint でインポートしてください。
