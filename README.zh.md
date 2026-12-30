@@ -6,7 +6,7 @@
 > 旧仓库（`kekejiang114514/deepseek-harness-android`）仅作历史保留，不再更新。
 > 自 1.0 起包名为 `com.copfire.flint`，会作为独立应用与旧版并存 —— 旧版数据请先在旧版里用「设置 → 数据管理」导出，再在 Flint 里导入。
 
-把 DeepSeek（以及任何 OpenAI 兼容接口）做成一个**能在手机上真正干活**的 Agent 客户端。
+支持 DeepSeek、OpenAI、Claude、Gemini、Grok、Kimi、通义千问、智谱 GLM、OpenRouter、Ollama 等模型（官方 API 或任意 OpenAI 兼容接口），做一个**能在手机上真正干活**的 Agent 客户端。
 
 不是又一个聊天套壳。区别在于几件硬事：上下文能自己压缩、多个工具能并发执行、能通过无障碍服务操作手机本身、内置真正的终端、能装第三方插件。
 
@@ -125,43 +125,12 @@ Android 不允许应用自行授予无障碍权限，必须在系统设置里手
 
 ### 插件
 
-两类插件共用同一目录 `/sdcard/Flint/plugins/`，靠入口文件区分。
+Flint 有自己的插件生态，插件仓库在 **[Copfire-Studio/Flint_plugin](https://github.com/Copfire-Studio/Flint_plugin)**（规范、Schema、校验脚本、示例插件都在里面）：
 
-#### 声明式 HTTP 插件
-
-放一个 `plugin.json` 即可接入任意 HTTP 接口，不需要写代码：
-
-```json
-{
-  "id": "weather",
-  "name": "天气",
-  "version": "1.0.0",
-  "baseUrl": "https://api.example.com",
-  "headers": { "Authorization": "Bearer ${TOKEN}" },
-  "secrets": { "TOKEN": "你的密钥" },
-  "tools": [{
-    "name": "weather.now",
-    "description": "查询城市当前天气",
-    "parameters": {
-      "type": "object",
-      "properties": { "city": { "type": "string" } },
-      "required": ["city"]
-    },
-    "request": { "method": "GET", "url": "/v1/now?city={city}", "resultPath": "data.temperature" }
-  }]
-}
-```
-
-- 占位符：`{参数}` 做 URL 编码、`{参数|raw}` 原样、`{参数|json}` JSON 转义
-- 密钥：`${NAME}` 从 `secrets` 取，header 与 url 都可用
-- `resultPath` 支持 `a.b` 与 `list[0].name`，只把需要的字段交给模型
-- 允许 http/https；响应最多读 512KB、交给模型前截到 2 万字符
-
-#### 插件市场
-
-设置 → 插件 → 打开插件市场，数据来自 dshmarket 的开源索引，可直接搜索并一键安装：自动下载、解包到插件目录、立即重载。索引会精简后缓存在磁盘并按每页 20 条分页，顶栏 **刷新** 可手动重新拉取。
-
----
+- 插件运行在 Linux rootfs 的真实 **Node.js** 上（先在终端 `apk add nodejs npm`），支持 npm 包、ESM 和完整 Node API
+- 扩展点（Flint Plugin API v1）：`ctx.tools.register` 工具、`ctx.command` 命令、`ctx.prompt` 系统提示、`ctx.storage` 插件存储、`ctx.service/get` 服务、`ctx.plugin` 子插件、`ctx.effect/dispose`、`ctx.on/once` 事件、`ctx.logger`、`ctx.config`、`ctx.timer`
+- 插件页面：设置 → 插件（长按插件可删除，点击插件名有按压反馈）；插件市场（设置 → 插件 → 打开插件市场）直接读取 Flint_plugin 的 `index.json`，边解析边渲染、点击卡片查看详情、按仓库文件一键安装
+- 欢迎社区贡献插件：在 Flint_plugin 里新增 `plugins/<目录>/plugin.json` + 入口代码，运行 `python3 scripts/validate.py` 与 `python3 scripts/build_index.py` 后提 PR 即可上架
 
 ## 安装
 
@@ -258,7 +227,6 @@ test/            纯 JVM 测试
 
 ## 已知限制
 
-- 界面类 Flint JS 插件无法运行（缺前端渲染体系）
 - `child_process`、`net`、`dgram`、`worker_threads` 等 Node 能力不可用
 - 终端没有真正的 root，也不是 Play 商店那套包 —— 它是 Alpine PRoot 沙箱，包从 `apk` 来
 - 无障碍权限必须由用户在系统设置里手动开启一次

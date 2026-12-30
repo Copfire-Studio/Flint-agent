@@ -6,7 +6,7 @@ English | [中文](README.zh.md) | [日本語](README.ja.md) | [Website](https:/
 > The old repository (`kekejiang114514/deepseek-harness-android`) is kept for history only and no longer receives updates.
 > From 1.0 the application ID is `com.copfire.flint`, so Flint installs as a separate app next to the old one — export your data in the old app (设置 → 数据管理) and import it in Flint.
 
-An Agent client that makes DeepSeek (or any OpenAI-compatible endpoint) **actually do work on a phone**.
+An Agent client that makes DeepSeek, OpenAI, Claude, Gemini, Grok, Kimi, Qwen, Zhipu GLM, OpenRouter, Ollama and any OpenAI-compatible endpoint **actually do work on a phone**.
 
 Not another chat wrapper. What sets it apart: context compacts itself, many tools run concurrently, the phone itself can be driven through the accessibility service, a real terminal is built in, and third-party plugins can be installed.
 
@@ -125,43 +125,12 @@ It runs as a foreground service; that notification keeps the process alive, whic
 
 ### Plugins
 
-Two kinds share one directory, `/sdcard/Flint/plugins/`, distinguished by their entry file.
+Flint has its own plugin ecosystem in **[Copfire-Studio/Flint_plugin](https://github.com/Copfire-Studio/Flint_plugin)** (spec, schemas, validators and example plugins included):
 
-#### Declarative HTTP plugins
-
-A single `plugin.json` connects any HTTP API, no code required:
-
-```json
-{
-  "id": "weather",
-  "name": "Weather",
-  "version": "1.0.0",
-  "baseUrl": "https://api.example.com",
-  "headers": { "Authorization": "Bearer ${TOKEN}" },
-  "secrets": { "TOKEN": "your-key" },
-  "tools": [{
-    "name": "weather.now",
-    "description": "Current weather for a city",
-    "parameters": {
-      "type": "object",
-      "properties": { "city": { "type": "string" } },
-      "required": ["city"]
-    },
-    "request": { "method": "GET", "url": "/v1/now?city={city}", "resultPath": "data.temperature" }
-  }]
-}
-```
-
-- Placeholders: `{arg}` URL-encoded, `{arg|raw}` verbatim, `{arg|json}` JSON-escaped
-- Secrets: `${NAME}` resolves from `secrets`, usable in headers and URLs
-- `resultPath` supports `a.b` and `list[0].name` so only the needed fields reach the model
-- http/https only; responses are capped at 512 KB on read and 20k characters before reaching the model
-
-#### Plugin market
-
-Settings → Plugins → Open plugin market. The index comes from dshmarket's open data; search and install in one tap — download, unpack into the plugin directory, reload immediately. The index is cached on disk and paginated (20 per page); tap **Refresh** in the top bar to pull the latest one.
-
----
+- Plugins run on a real **Node.js** inside the Linux rootfs (`apk add nodejs npm` in the terminal) — npm packages, ESM and the full Node API work
+- Extension points (Flint Plugin API v1): `ctx.tools.register`, `ctx.command`, `ctx.prompt`, `ctx.storage`, `ctx.service/get`, `ctx.plugin`, `ctx.effect/dispose`, `ctx.on/once`, `ctx.logger`, `ctx.config`, `ctx.timer`
+- Settings → Plugins: long-press a plugin to delete it, tapping the name gives press feedback; the plugin market reads `index.json` from Flint_plugin, renders items while streaming, shows a detail dialog on tap and installs from repo files
+- Community contributions are welcome: add `plugins/<dir>/plugin.json` + entry code in Flint_plugin, run `python3 scripts/validate.py` and `python3 scripts/build_index.py`, then open a PR
 
 ## Install
 
@@ -258,7 +227,6 @@ test/            Pure-JVM tests
 
 ## Known limitations
 
-- UI-type Flint JS plugins cannot run (no frontend rendering layer)
 - Node-only capabilities such as `child_process`, `net`, `dgram`, `worker_threads` are unavailable
 - The terminal has no real root and no Play Store packages — it is an Alpine PRoot sandbox, packages come from `apk`
 - Accessibility must be enabled once by the user in system settings

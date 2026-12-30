@@ -125,43 +125,12 @@ Android はアプリが自分でユーザー補助を付与することを許し
 
 ### プラグイン
 
-2 種類のプラグインが同じディレクトリ `/sdcard/Flint/plugins/` を共有し、エントリファイルで区別します。
+Flint のプラグインエコシステムは **[Copfire-Studio/Flint_plugin](https://github.com/Copfire-Studio/Flint_plugin)** にあります（仕様・スキーマ・検証スクリプト・サンプル入り）：
 
-#### 宣言型 HTTP プラグイン
-
-`plugin.json` を 1 つ置くだけで任意の HTTP API に接続、コード不要：
-
-```json
-{
-  "id": "weather",
-  "name": "Weather",
-  "version": "1.0.0",
-  "baseUrl": "https://api.example.com",
-  "headers": { "Authorization": "Bearer ${TOKEN}" },
-  "secrets": { "TOKEN": "your-key" },
-  "tools": [{
-    "name": "weather.now",
-    "description": "Current weather for a city",
-    "parameters": {
-      "type": "object",
-      "properties": { "city": { "type": "string" } },
-      "required": ["city"]
-    },
-    "request": { "method": "GET", "url": "/v1/now?city={city}", "resultPath": "data.temperature" }
-  }]
-}
-```
-
-- プレースホルダ：`{arg}` は URL エンコード、`{arg|raw}` はそのまま、`{arg|json}` は JSON エスケープ
-- シークレット：`${NAME}` は `secrets` から解決、ヘッダーと URL の両方で使用可
-- `resultPath` は `a.b` と `list[0].name` に対応、必要なフィールドだけモデルに渡す
-- http/https のみ、応答は読み込み 512 KB・モデルへ渡す前に 2 万文字で切り詰め
-
-#### プラグインマーケット
-
-設定 → プラグイン → プラグインマーケットを開く。索引は dshmarket のオープンデータから取得、検索してワンタップでインストール：ダウンロード、プラグインディレクトリへ展開、即リロード。索引はディスクに圧縮キャッシュされ 20 件ずつページ分割、トップバーの **更新** で最新を再取得できます。
-
----
+- プラグインは Linux rootfs の実 **Node.js** 上で動作（端末で `apk add nodejs npm`）— npm パッケージ、ESM、Node API が利用可能
+- 拡張ポイント（Flint Plugin API v1）：`ctx.tools.register`、`ctx.command`、`ctx.prompt`、`ctx.storage`、`ctx.service/get`、`ctx.plugin`、`ctx.effect/dispose`、`ctx.on/once`、`ctx.logger`、`ctx.config`、`ctx.timer`
+- 設定 → プラグイン：長押しでプラグイン削除、名前タップでフィードバック；マーケットは Flint_plugin の `index.json` を読み、ストリーミング表示・タップで詳細・リポジトリからインストール
+- コミュニティの投稿を歓迎：Flint_plugin に `plugins/<dir>/plugin.json` とエントリを追加し、`python3 scripts/validate.py` と `scripts/build_index.py` を実行して PR
 
 ## インストール
 
@@ -258,7 +227,6 @@ test/            純 JVM テスト
 
 ## 既知の制限
 
-- UI 系 DSH プラグインは動作しない（フロントエンド描画層がない）
 - `child_process`、`net`、`dgram`、`worker_threads` などの Node 機能は使えない
 - ターミナルに本物の root はなく、Play ストアのパッケージも使えない —— Alpine の PRoot サンドボックスで、パッケージは `apk` から入れる
 - ユーザー補助権限はユーザーがシステム設定で 1 回手動で有効化する必要がある
