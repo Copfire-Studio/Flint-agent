@@ -1534,6 +1534,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         else if (page == 16) pageMcp(bodyBox);
         else if (page == 17) pageQq(bodyBox);
         else if (page == 18) pageRunLog(bodyBox);
+        else if (page == 34) pageLogFile(bodyBox);
         else if (page == 19) pageQqLog(bodyBox);
         else if (page == 20) pageAddProvider(bodyBox);
         else if (page == 21) pageAuthMethod(bodyBox);
@@ -2515,33 +2516,105 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         }
     }
 
-    /** 运行日志（独立页面）。 */
+    private String logViewPath;
+
+    /** 运行日志：顶部总开关 + 按文件列表，点击查看文件内容。 */
     private void pageRunLog(LinearLayout body) {
-        String log = com.copfire.flint.kernel.AppLog.read(this);
         body.addView(sectionLabel(Tr.s("运行日志")));
-        LinearLayout card = card();
-        card.addView(actionRow(Tr.s("导出日志"), new View.OnClickListener() {
+        LinearLayout top = card();
+        top.addView(switchRow(Tr.s("记录日志"), Tr.s("关闭后不再写入新的日志"),
+                com.copfire.flint.kernel.AppLog.isEnabled(this), new CompoundCallback() {
+                    public void onChanged(boolean on) {
+                        com.copfire.flint.kernel.AppLog.setEnabled(SettingsActivity.this, on);
+                        fillBody();
+                    }
+                }));
+        body.addView(top);
+        body.addView(hintRow(Tr.s("每天一个日志，版本更新后会自动换新文件。")));
+
+        java.util.List<File> files = com.copfire.flint.kernel.AppLog.listFiles(this);
+        LinearLayout list = card();
+        if (files.isEmpty()) {
+            list.addView(hintRow(Tr.s("（暂无运行日志）")));
+        } else {
+            for (int i = 0; i < files.size(); i++) {
+                if (i > 0) list.addView(divider());
+                list.addView(logRow(files.get(i)));
+            }
+        }
+        body.addView(list);
+
+        body.addView(sectionLabel(Tr.s("操作")));
+        LinearLayout ops = card();
+        ops.addView(actionRow(Tr.s("导出日志"), new View.OnClickListener() {
             public void onClick(View v) {
                 exportLog(com.copfire.flint.kernel.AppLog.read(SettingsActivity.this), "dshandroid-run-log");
             }
         }));
-        card.addView(divider());
-        card.addView(actionRow(Tr.s("清空日志"), Theme.danger(), new View.OnClickListener() {
+        ops.addView(divider());
+        ops.addView(actionRow(Tr.s("清空日志"), Theme.danger(), new View.OnClickListener() {
             public void onClick(View v) {
                 com.copfire.flint.kernel.AppLog.clear(SettingsActivity.this);
                 toast(Tr.s("已清空运行日志"));
                 fillBody();
             }
         }));
-        body.addView(card);
+        body.addView(ops);
+    }
 
+    /** 日志文件行：文件名（最多两行）+ 大小 + ›。 */
+    private View logRow(final File f) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
+        TextView name = new TextView(this);
+        name.setText(f.getName());
+        name.setTextSize(15f);
+        name.setTextColor(Theme.text());
+        name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView sz = new TextView(this);
+        sz.setText(fmtSize(f.length()));
+        sz.setTextSize(13.5f);
+        sz.setTextColor(Theme.text2());
+        sz.setPadding(dp(10), 0, 0, 0);
+        row.addView(sz);
+        TextView arrow = new TextView(this);
+        arrow.setText("›");
+        arrow.setTextSize(20);
+        arrow.setTextColor(Theme.text3());
+        arrow.setPadding(dp(8), 0, 0, 0);
+        row.addView(arrow);
+        row.setBackground(pressable());
+        row.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                logViewPath = f.getAbsolutePath();
+                gotoPage(34);
+            }
+        });
+        return row;
+    }
+
+    /** 单个日志文件内容页。 */
+    private void pageLogFile(LinearLayout body) {
+        File f = logViewPath == null ? null : new File(logViewPath);
+        if (f == null || !f.exists()) {
+            body.addView(hintRow(Tr.s("（暂无运行日志）")));
+            return;
+        }
+        body.addView(hintRow(f.getName() + " · " + fmtSize(f.length())));
+        String log = com.copfire.flint.kernel.AppLog.readFile(f);
+        LinearLayout card = card();
         TextView tv = new TextView(this);
         tv.setText(log.trim().length() == 0 ? Tr.s("（暂无运行日志）") : log);
         tv.setTextSize(11);
         tv.setTextColor(Theme.text2());
         tv.setTextIsSelectable(true);
         tv.setPadding(dp(14), dp(12), dp(14), dp(12));
-        body.addView(tv);
+        card.addView(tv);
+        body.addView(card);
     }
 
     /** QQ 连接日志（独立页面）。 */
@@ -4538,7 +4611,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 27) return Tr.s("对话数据库");
         if (page == 28) return Tr.s("会话文件");
         if (page == 29) return Tr.s("会话文件");
-        if (page == 18) return Tr.s("运行日志");
+        if (page == 18 || page == 34) return Tr.s("运行日志");
         if (page == 19) return Tr.s("QQ 连接日志");
         if (page == 20) return Tr.s("添加 AI 服务商");
         if (page == 21) return Tr.s("认证方式");

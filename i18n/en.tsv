@@ -938,3 +938,6 @@ Linux rootfs 准备失败：	Failed to prepare Linux rootfs:
 选择下载源	Choose download source
 从 GitHub 下载	Download from GitHub
 从 Gitee 下载	Download from Gitee
+记录日志	Record logs
+关闭后不再写入新的日志	No new logs are written when off
+每天一个日志，版本更新后会自动换新文件。	One log per day; a new file starts after an app update.

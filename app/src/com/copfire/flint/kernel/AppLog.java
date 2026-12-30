@@ -22,7 +22,8 @@ import java.util.Locale;
  */
 public final class AppLog {
 
-    private static final String PREFIX = "Flint_logs";
+    private static final String PREFIX = "Flint_logs-";
+    private static final String KEY_ENABLED = "logs_enabled";
     private static final String SUFFIX = ".log";
     private static final int MAX_LINES_PER_DAY = 2000;
     private static final int RECENT_DAYS = 3;
@@ -37,8 +38,23 @@ public final class AppLog {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
+    /** 是否开启日志记录（设置 → 运行日志 顶部开关）。 */
+    public static boolean isEnabled(Context ctx) {
+        try {
+            return ctx.getSharedPreferences(com.copfire.flint.kernel.C.SP_NAME, Context.MODE_PRIVATE)
+                    .getBoolean(KEY_ENABLED, true);
+        } catch (Throwable t) { return true; }
+    }
+
+    public static void setEnabled(Context ctx, boolean on) {
+        ctx.getSharedPreferences(com.copfire.flint.kernel.C.SP_NAME, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_ENABLED, on).apply();
+    }
+
+    /** 文件名：Flint_logs-V<版本号>-YYYY-MM-DD.log（版本更新或跨天都会换新文件）。 */
     private static File fileFor(Context ctx, String day) {
-        return new File(dir(ctx), PREFIX + day + SUFFIX);
+        String ver = "V" + com.copfire.flint.kernel.C.VERSION;
+        return new File(dir(ctx), PREFIX + ver + "-" + day + SUFFIX);
     }
 
     public static File todayFile(Context ctx) {
@@ -46,7 +62,7 @@ public final class AppLog {
     }
 
     public static synchronized void i(Context ctx, String tag, String msg) {
-        if (ctx == null) return;
+        if (ctx == null || !isEnabled(ctx)) return;
         try {
             String day = day();
             String ts = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
@@ -152,7 +168,8 @@ public final class AppLog {
         try { new File(ctx.getFilesDir(), "run.log").delete(); } catch (Throwable ignored) {}
     }
 
-    private static List<File> recentFiles(Context ctx, int days) {
+    /** 所有日志文件，按修改时间倒序（最新在前）。 */
+    public static List<File> listFiles(Context ctx) {
         List<File> out = new ArrayList<File>();
         File[] arr = dir(ctx).listFiles();
         if (arr == null) return out;
@@ -161,13 +178,21 @@ public final class AppLog {
             if (f.isFile() && n.startsWith(PREFIX) && n.endsWith(SUFFIX)) out.add(f);
         }
         Collections.sort(out, new Comparator<File>() {
-            public int compare(File a, File b) { return a.getName().compareTo(b.getName()); }
+            public int compare(File a, File b) { return Long.compare(b.lastModified(), a.lastModified()); }
         });
-        if (out.size() > days) out = out.subList(out.size() - days, out.size());
         return out;
     }
 
-    private static String readFile(File f) {
+    private static List<File> recentFiles(Context ctx, int days) {
+        List<File> all = listFiles(ctx);
+        if (all.size() <= days) return all;
+        List<File> out = new ArrayList<File>(all.subList(0, days));
+        Collections.reverse(out);
+        return out;
+    }
+
+    /** 读取单个日志文件的全文。 */
+    public static String readFile(File f) {
         try {
             if (f == null || !f.exists()) return "";
             FileInputStream in = new FileInputStream(f);

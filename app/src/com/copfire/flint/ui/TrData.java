@@ -949,5 +949,8 @@ public final class TrData {
         {"选择下载源", "選擇下載源", "選擇下載源", "Choose download source"},
         {"从 GitHub 下载", "從 GitHub 下載", "從 GitHub 下載", "Download from GitHub"},
         {"从 Gitee 下载", "從 Gitee 下載", "從 Gitee 下載", "Download from Gitee"},
+        {"记录日志", "記錄日誌", "記錄日誌", "Record logs"},
+        {"关闭后不再写入新的日志", "關閉後不再寫入新的日誌", "關閉後不再寫入新的日誌", "No new logs are written when off"},
+        {"每天一个日志，版本更新后会自动换新文件。", "每天一個日誌，版本更新後會自動換新檔案。", "每天一個日誌，版本更新後會自動換新檔案。", "One log per day; a new file starts after an app update."},
     };
 }
