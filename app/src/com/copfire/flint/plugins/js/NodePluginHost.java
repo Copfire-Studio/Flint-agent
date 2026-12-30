@@ -208,6 +208,67 @@ public final class NodePluginHost {
         } catch (Throwable ignored) {}
     }
 
+    /** 向所有 Node 插件广播事件（turn/start、tool/call、tool/result、message）。 */
+    public static void emitAsync(final String event, final JSONObject payload) {
+        if (proc == null) return;
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    JSONObject req = new JSONObject();
+                    req.put("op", "event");
+                    req.put("event", event);
+                    req.put("payload", payload == null ? new JSONObject() : payload);
+                    synchronized (LOCK) {
+                        if (in == null) return;
+                        in.write(req.toString());
+                        in.write("\n");
+                        in.flush();
+                    }
+                } catch (Throwable ignored) {}
+            }
+        }, "node-host-event").start();
+    }
+
+    /** 所有 Node 插件注册的命令。 */
+    public static JSONArray commands() {
+        if (proc == null) return new JSONArray();
+        try {
+            JSONObject req = new JSONObject();
+            req.put("op", "commands");
+            JSONObject r = rpc(req, 4000);
+            JSONArray a = r.optJSONArray("commands");
+            return a == null ? new JSONArray() : a;
+        } catch (Throwable t) {
+            return new JSONArray();
+        }
+    }
+
+    /** 执行 Node 插件命令；返回 {"ok":...,"value"/"error":...} JSON 字符串。 */
+    public static String runCommand(String pluginId, String name, String argsJson) {
+        try {
+            JSONObject req = new JSONObject();
+            req.put("op", "command");
+            req.put("plugin", pluginId);
+            req.put("name", name);
+            JSONObject args;
+            try { args = new JSONObject(argsJson == null ? "{}" : argsJson); } catch (Throwable t) { args = new JSONObject(); }
+            req.put("args", args);
+            JSONObject r = rpc(req, 15000);
+            JSONObject out = new JSONObject();
+            out.put("ok", r.optBoolean("ok", false));
+            if (r.optBoolean("ok", false)) out.put("value", r.optString("value", ""));
+            else out.put("error", r.optString("error", ""));
+            return out.toString();
+        } catch (Throwable t) {
+            try {
+                JSONObject out = new JSONObject();
+                out.put("ok", false);
+                out.put("error", t.getMessage() == null ? String.valueOf(t) : t.getMessage());
+                return out.toString();
+            } catch (Throwable ignored) { return "{\"ok\":false}"; }
+        }
+    }
+
     public static String call(String pluginId, String tool, JSONObject args, long timeoutMs) throws Exception {
         JSONObject req = new JSONObject();
         req.put("op", "call");

@@ -365,6 +365,7 @@ public final class AgentLoop {
     private static void emit(String event, JSONObject payload) {
         try {
             com.copfire.flint.plugins.js.JsHost.emitAsync(event, payload);
+            com.copfire.flint.plugins.js.NodePluginHost.emitAsync(event, payload);
         } catch (Throwable ignored) {}
     }
 

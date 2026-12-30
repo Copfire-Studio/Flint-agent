@@ -642,6 +642,42 @@ public final class MainActivity extends Activity {
         super.onBackPressed();
     }
 
+    /** 两个宿主（WebView JS + Node.js）注册的插件命令合集，带 runtime 字段。 */
+    private static org.json.JSONArray allPluginCommands() {
+        org.json.JSONArray out = new org.json.JSONArray();
+        try {
+            org.json.JSONArray js = com.copfire.flint.plugins.js.JsHost.commands();
+            for (int i = 0; i < js.length(); i++) {
+                org.json.JSONObject o = js.optJSONObject(i);
+                if (o != null) { o.put("runtime", "js"); out.put(o); }
+            }
+        } catch (Throwable ignored) {}
+        try {
+            org.json.JSONArray nd = com.copfire.flint.plugins.js.NodePluginHost.commands();
+            for (int i = 0; i < nd.length(); i++) {
+                org.json.JSONObject o = nd.optJSONObject(i);
+                if (o != null) { o.put("runtime", "node"); out.put(o); }
+            }
+        } catch (Throwable ignored) {}
+        return out;
+    }
+
+    private static String runPluginCommand(String runtime, String pid, String name, String argsJson) {
+        try {
+            if ("node".equals(runtime)) {
+                return com.copfire.flint.plugins.js.NodePluginHost.runCommand(pid, name, argsJson);
+            }
+            return com.copfire.flint.plugins.js.JsHost.runCommand(pid, name, argsJson);
+        } catch (Throwable t) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("ok", false);
+                o.put("error", t.getMessage() == null ? String.valueOf(t) : t.getMessage());
+                return o.toString();
+            } catch (Throwable ignored2) { return "{\"ok\":false}"; }
+        }
+    }
+
     @Override
     protected void onDestroy() {
         Speaker.stop();
@@ -1385,7 +1421,7 @@ public final class MainActivity extends Activity {
             public void run() {
                 final org.json.JSONArray got;
                 try {
-                    got = com.copfire.flint.plugins.js.JsHost.commands();
+                    got = allPluginCommands();
                 } catch (Throwable t) {
                     return;
                 }
@@ -1582,26 +1618,28 @@ public final class MainActivity extends Activity {
 
         org.json.JSONArray cmds;
         try {
-            cmds = com.copfire.flint.plugins.js.JsHost.commands();
+            cmds = allPluginCommands();
         } catch (Throwable t) {
             return false;
         }
         String plugin = null;
+        String runtime = "js";
         for (int i = 0; i < cmds.length(); i++) {
             org.json.JSONObject c = cmds.optJSONObject(i);
             if (c != null && name.equals(c.optString("name"))) {
                 plugin = c.optString("plugin");
+                runtime = c.optString("runtime", "js");
                 break;
             }
         }
         if (plugin == null) return false;
+        final String rt = runtime;
 
         messages.addView(makeSystemLine("/" + name));
         final String pid = plugin;
         new Thread(new Runnable() {
             public void run() {
-                final String res = com.copfire.flint.plugins.js.JsHost.runCommand(
-                        pid, name, "{\"text\":" + org.json.JSONObject.quote(rest) + "}");
+                final String res = runPluginCommand(rt, pid, name, "{\"text\":" + org.json.JSONObject.quote(rest) + "}");
                 String out;
                 try {
                     org.json.JSONObject o = new org.json.JSONObject(res);

@@ -268,6 +268,7 @@
   var handlers = {};    // 事件名 -> [{id, fn}]
   var services = {};    // 服务名 -> 实现
   var commands = {};    // "插件id/命令名" -> {plugin, name, desc, fn}
+  var disposers = {};   // 插件id -> [fn]，卸载时调用
   function noteDegraded(id, what) {
     var list = degraded[id] = degraded[id] || [];
     if (list.indexOf(what) < 0) list.push(what);
@@ -343,8 +344,23 @@
         return function () { delete commands[id + '/' + name]; };
       },
       set: function () { return function () {}; },
-      effect: function () { return function () {}; },
-      plugin: function () { noteDegraded(id, 'ctx.plugin'); return function () {}; },
+      // 作用域：fn 里注册的 on/command/effect 在插件卸载时统一清理
+      effect: function (fn) {
+        try { var d = typeof fn === 'function' ? fn() : null; if (typeof d === 'function') (disposers[id] = disposers[id] || []).push(d); } catch (e) {}
+        return function () {};
+      },
+      dispose: function (fn) { if (typeof fn === 'function') (disposers[id] = disposers[id] || []).push(fn); },
+      // 子插件：支持函数/对象形式的 apply，模块名交给 __mod（拿不到会记为降级）
+      plugin: function (p, cfg) {
+        try {
+          if (typeof p === 'function') { p(ctxFor(id), cfg); return function () {}; }
+          if (p && typeof p.apply === 'function') { p.apply(ctxFor(id), cfg); return function () {}; }
+          noteDegraded(id, 'ctx.plugin');
+        } catch (e) { noteDegraded(id, 'ctx.plugin'); }
+        return function () {};
+      },
+      inject: function (deps, fn) { if (typeof fn === 'function') try { fn(ctxFor(id)); } catch (e) {} return function () {}; },
+      using: function () { return ctxFor(id); },
       // 以下是没有等价渲染能力的面板类 API：保留调用入口，插件不会崩
       slots: stub('ctx.slots'),
       client: stub('ctx.client'),
