@@ -308,6 +308,7 @@ public final class PluginManager {
                 info.toolCount = 0;
                 tools.unregisterPlugin(id);
                 JsHost.unload(id);
+                try { com.copfire.flint.plugins.js.NodePluginHost.unload(id); } catch (Throwable ignored) {}
                 stat.errors.add(info.name + "：" + err);
                 continue;
             }
