@@ -929,3 +929,8 @@ Linux rootfs 准备失败：	Failed to prepare Linux rootfs:
 关闭后改用官方源	Use the official source when off
 
 本项目以 PolyForm Noncommercial 1.0.0 协议开放源码（仅限非商业用途），构建脚本随源码一起提供，可以自己跑一遍再签名。	Source-available under the PolyForm Noncommercial 1.0.0 License (noncommercial use only); build scripts ship with the source, so you can build and sign it yourself.
+删除插件	Delete plugin
+删除后插件文件会被彻底移除，无法恢复。	The plugin files will be permanently removed; this cannot be undone.
+包名	Package
+分类	Category
+主页	Homepage

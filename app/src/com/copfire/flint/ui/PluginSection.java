@@ -107,6 +107,29 @@ final class PluginSection {
         col.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { detail(info); }
         });
+        // 点击插件名称时短暂变紫作为按压反馈
+        title.setOnTouchListener(new android.view.View.OnTouchListener() {
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) title.setTextColor(0xFF8B5CF6);
+                else if (e.getAction() == android.view.MotionEvent.ACTION_UP
+                        || e.getAction() == android.view.MotionEvent.ACTION_CANCEL) title.setTextColor(Theme.text());
+                return false;
+            }
+        });
+        if (!info.builtin) {
+            col.setOnLongClickListener(new android.view.View.OnLongClickListener() {
+                public boolean onLongClick(View v) {
+                    new AppDialog.Builder(a)
+                            .setTitle(Tr.s("删除插件"))
+                            .setMessage(Tr.s("删除后插件文件会被彻底移除，无法恢复。"))
+                            .setNegativeButton(Tr.s("取消"), null)
+                            .setPositiveButton(Tr.s("删除"), new android.content.DialogInterface.OnClickListener() {
+                                public void onClick(android.content.DialogInterface d, int w) { deletePlugin(info); }
+                            }).show();
+                    return true;
+                }
+            });
+        }
         r.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         Toggle sw = new Toggle(a);
@@ -120,6 +143,28 @@ final class PluginSection {
         });
         r.addView(sw);
         return r;
+    }
+
+    /** 删除插件目录并卸载其 Node 运行时。 */
+    private void deletePlugin(PluginManager.Info info) {
+        try {
+            com.copfire.flint.plugins.js.NodePluginHost.unload(info.id);
+        } catch (Throwable ignored) {}
+        try {
+            java.io.File entry = info.source == null ? null : new java.io.File(info.source);
+            java.io.File dir = entry == null ? null : entry.getParentFile();
+            if (dir != null) deleteTree(dir);
+        } catch (Throwable ignored) {}
+        host.rebuildPlugins(true);
+    }
+
+    private static void deleteTree(java.io.File f) {
+        if (f == null) return;
+        if (f.isDirectory()) {
+            java.io.File[] kids = f.listFiles();
+            if (kids != null) for (java.io.File k : kids) deleteTree(k);
+        }
+        f.delete();
     }
 
     private static String subtitle(PluginManager.Info info) {

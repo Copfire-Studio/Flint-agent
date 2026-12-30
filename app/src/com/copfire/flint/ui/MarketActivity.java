@@ -386,6 +386,27 @@ public final class MarketActivity extends Activity {
         }
     }
 
+    /** 插件详情弹窗：完整描述、包名/版本/分类/主页、可用的安装按钮。 */
+    private void showDetail(final MarketClient.Item it, final TextView action) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(Tr.s("包名")).append(": ").append(it.npm).append('\n');
+        if (it.version != null && it.version.length() > 0) sb.append(Tr.s("版本")).append(": ").append(it.version).append('\n');
+        if (it.category != null && it.category.length() > 0) sb.append(Tr.s("分类")).append(": ").append(it.category).append('\n');
+        if (it.homepage != null && it.homepage.length() > 0) sb.append(Tr.s("主页")).append(": ").append(it.homepage).append('\n');
+        String d = it.description();
+        if (d != null && d.length() > 0) sb.append('\n').append(d);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(it.title == null || it.title.length() == 0 ? it.npm : it.title)
+                .setMessage(sb.toString())
+                .setNegativeButton(Tr.s("关闭"), null)
+                .setPositiveButton(it.installed ? Tr.s("已安装") : Tr.s("安装"), new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        if (!it.installed) install(it, action);
+                    }
+                })
+                .show();
+    }
+
     private View row(final MarketClient.Item it) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -445,6 +466,9 @@ public final class MarketActivity extends Activity {
                 }
             });
         }
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showDetail(it, action); }
+        });
         return card;
     }
 
