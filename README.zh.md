@@ -157,39 +157,6 @@ Android 不允许应用自行授予无障碍权限，必须在系统设置里手
 - `resultPath` 支持 `a.b` 与 `list[0].name`，只把需要的字段交给模型
 - 允许 http/https；响应最多读 512KB、交给模型前截到 2 万字符
 
-#### DSH 兼容插件
-
-支持 DeepSeek Harness 的工具类插件：
-
-```js
-import { defineTool } from '@deepseek-ai/dsh-tools'
-
-export function apply(ctx) {
-  ctx.tools.register(defineTool({
-    name: 'greet',
-    description: 'Greet someone by name.',
-    parameters: { name: { type: 'string', required: true } },
-    async execute(args) { return `Hello, ${args.name}!` },
-  }))
-}
-```
-
-已实现的扩展点：
-
-| 扩展点 | 说明 |
-|---|---|
-| `ctx.tools.register` | 注册工具 |
-| `ctx.on(name, fn)` | 事件订阅：`turn/start`、`tool/call`、`tool/result`、`message` |
-| `ctx.command(name, desc, fn)` | 输入框以 `/名字 参数` 触发，支持异步 |
-| `ctx.service` / `ctx.get` | 同进程服务注册表，插件间共享 |
-| `fs` / `path` / `os` / `process` / `util` / `url` / `crypto` | 兼容层，文件访问限制在插件自身数据目录 |
-
-执行在系统 WebView 中进行，原生支持 `async / await` 与 `fetch`。TypeScript 类型标注与 ESM 语法在装载前自动改写。
-
-未实现的能力不会让插件崩溃：未知模块返回宽松占位对象，`apply()` 中途异常会保留已注册的工具。
-
-**界面类插件（`ctx.slots` / `ctx.client` / `ctx.render`）无法使用**：DSH 的客户端插件是 React 组件，渲染在它的前端里，Android 侧没有对应的组件树可以挂载。
-
 #### 插件市场
 
 设置 → 插件 → 打开插件市场，数据来自 dshmarket 的开源索引，可直接搜索并一键安装：自动下载、解包到插件目录、立即重载。索引会精简后缓存在磁盘并按每页 20 条分页，顶栏 **刷新** 可手动重新拉取。
@@ -291,7 +258,7 @@ test/            纯 JVM 测试
 
 ## 已知限制
 
-- 界面类 DSH 插件无法运行（缺前端渲染体系）
+- 界面类 Flint JS 插件无法运行（缺前端渲染体系）
 - `child_process`、`net`、`dgram`、`worker_threads` 等 Node 能力不可用
 - 终端没有真正的 root，也不是 Play 商店那套包 —— 它是 Alpine PRoot 沙箱，包从 `apk` 来
 - 无障碍权限必须由用户在系统设置里手动开启一次

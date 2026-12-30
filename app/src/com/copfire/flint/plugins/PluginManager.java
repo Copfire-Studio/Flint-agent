@@ -4,7 +4,6 @@ import android.content.Context;
 
 import com.copfire.flint.kernel.EventBus;
 import com.copfire.flint.plugins.js.Esm;
-import com.copfire.flint.plugins.js.JsHost;
 import com.copfire.flint.plugins.js.JsPluginStore;
 import com.copfire.flint.plugins.js.Schema;
 import com.copfire.flint.plugins.js.Ts;
@@ -192,6 +191,7 @@ public final class PluginManager {
     }
 
     /** DSH 风格的 JS 插件：靠系统 WebView 执行，支持 async/await。 */
+    /** JS 插件：统一在 Linux rootfs 的 Node.js 运行时里加载（Flint Plugin API v1）。 */
     private void loadJsPlugins(Reload stat) {
         JsPluginStore jsStore = new JsPluginStore(ctx);
         java.util.List<JsPluginStore.JsPlugin> list;
@@ -202,20 +202,9 @@ public final class PluginManager {
             return;
         }
         if (list.isEmpty()) return;
-
-        // WebView 初始化是异步的；没好之前先把插件列出来标为「等待」，就绪后靠事件触发重载
-        final boolean jsReady = JsHost.available();
-        if (!jsReady) {
-            JsHost.ensureAsync(ctx, new Runnable() {
-                public void run() {
-                    bus.emit("plugins.js.ready", null);
-                }
-            });
-        }
         for (int i = 0; i < list.size(); i++) {
             final JsPluginStore.JsPlugin jp = list.get(i);
             final String id = "js." + jp.id;
-
             Info info = new Info();
             info.id = id;
             info.name = jp.name;
@@ -223,95 +212,42 @@ public final class PluginManager {
             info.description = jp.description;
             info.author = "";
             info.builtin = false;
-            info.kind = "js";
-            info.source = jp.entry;
+            info.kind = "node";
+            info.source = jp.entry != null ? jp.entry : new java.io.File(jp.dir, "index.js");
             info.enabled = store.isEnabled(id);
             all.put(id, info);
-
             if (jp.error != null) {
                 info.error = jp.error;
                 stat.errors.add(info.name + "：" + jp.error);
                 continue;
             }
-            if (store.isNew(id)) {
-                stat.newCount++;
-                store.markSeen(id);
-            }
             if (!info.enabled) continue;
-
-            if (!jsReady) {
-                info.pending = true;
-                continue;
-            }
-
-            // 目录里有 package.json 的插件交给 Linux rootfs 里的真实 Node.js 跑（支持 npm 包 / ESM / 全部 Node API）
-            java.io.File pkgFile = jp.dir == null ? null : new java.io.File(jp.dir, "package.json");
-            if (pkgFile != null && pkgFile.exists()) {
-                info.kind = "node";
-                String nerr = com.copfire.flint.plugins.js.NodePluginHost.load(ctx, id, jp.dir, null);
-                if (nerr == null) {
-                    org.json.JSONArray ntools = com.copfire.flint.plugins.js.NodePluginHost.describe(id);
-                    for (int k = 0; k < ntools.length(); k++) {
-                        org.json.JSONObject t = ntools.optJSONObject(k);
-                        if (t == null) continue;
-                        final String toolName = t.optString("name", "");
-                        if (toolName.length() == 0) continue;
-                        final String pid = id;
-                        tools_runtime_register(pid, toolName, t.optString("description", toolName),
-                                t.optJSONObject("parameters"), new ToolExecutor() {
-                                    public String execute(org.json.JSONObject args) throws Exception {
-                                        return com.copfire.flint.plugins.js.NodePluginHost.call(pid, toolName, args, 60000);
-                                    }
-                                });
-                        info.toolNames.add(toolName);
-                    }
-                    info.toolCount = info.toolNames.size();
-                } else {
-                    info.error = nerr;
-                    tools.unregisterPlugin(id);
-                    stat.errors.add(info.name + "：" + nerr);
-                    continue;
-                }
-                stat.enabledCount++;
-                stat.toolCount += info.toolCount;
-                continue;
-            }
-            String err = null;
-            try {
-                String src = JsPluginStore.sourceOf(jp);
-                String transformed = Esm.transform(Ts.strip(src));
-                err = JsHost.load(id, transformed);
-                if (err == null) {
-                    org.json.JSONArray tools = JsHost.describe(id);
-                    for (int k = 0; k < tools.length(); k++) {
-                        org.json.JSONObject t = tools.optJSONObject(k);
-                        if (t == null) continue;
-                        final String toolName = t.optString("name", "");
-                        if (toolName.length() == 0) continue;
-                        org.json.JSONObject schema = Schema.toJsonSchema(t.optJSONObject("parameters"));
-                        final String pid = id;
-                        tools_runtime_register(pid, toolName, t.optString("description", toolName),
-                                schema, new ToolExecutor() {
-                                    public String execute(org.json.JSONObject args) throws Exception {
-                                        return JsHost.call(pid, toolName, args, 30000);
-                                    }
-                                });
-                        info.toolNames.add(toolName);
-                    }
-                    info.toolCount = info.toolNames.size();
-                }
-            } catch (Throwable t) {
-                err = t.getClass().getSimpleName() + "：" + t.getMessage();
-            }
-            if (err != null) {
-                info.error = err;
+            java.io.File entryFile = jp.entry != null ? jp.entry : new java.io.File(jp.dir, "index.js");
+            String nerr = com.copfire.flint.plugins.js.NodePluginHost.load(ctx, id, jp.dir, entryFile);
+            if (nerr != null) {
+                info.error = nerr;
                 info.toolCount = 0;
                 tools.unregisterPlugin(id);
-                JsHost.unload(id);
                 try { com.copfire.flint.plugins.js.NodePluginHost.unload(id); } catch (Throwable ignored) {}
-                stat.errors.add(info.name + "：" + err);
+                stat.errors.add(info.name + "：" + nerr);
                 continue;
             }
+            org.json.JSONArray ntools = com.copfire.flint.plugins.js.NodePluginHost.describe(id);
+            for (int t = 0; t < ntools.length(); t++) {
+                org.json.JSONObject td = ntools.optJSONObject(t);
+                if (td == null) continue;
+                final String toolName = td.optString("name", "");
+                if (toolName.length() == 0) continue;
+                final String pid = id;
+                tools_runtime_register(pid, toolName, td.optString("description", toolName),
+                        td.optJSONObject("parameters"), new ToolExecutor() {
+                            public String execute(org.json.JSONObject args) throws Exception {
+                                return com.copfire.flint.plugins.js.NodePluginHost.call(pid, toolName, args, 60000);
+                            }
+                        });
+                info.toolNames.add(toolName);
+            }
+            info.toolCount = info.toolNames.size();
             stat.enabledCount++;
             stat.toolCount += info.toolCount;
         }

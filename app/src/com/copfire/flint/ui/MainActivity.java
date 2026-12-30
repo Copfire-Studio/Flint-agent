@@ -646,13 +646,6 @@ public final class MainActivity extends Activity {
     private static org.json.JSONArray allPluginCommands() {
         org.json.JSONArray out = new org.json.JSONArray();
         try {
-            org.json.JSONArray js = com.copfire.flint.plugins.js.JsHost.commands();
-            for (int i = 0; i < js.length(); i++) {
-                org.json.JSONObject o = js.optJSONObject(i);
-                if (o != null) { o.put("runtime", "js"); out.put(o); }
-            }
-        } catch (Throwable ignored) {}
-        try {
             org.json.JSONArray nd = com.copfire.flint.plugins.js.NodePluginHost.commands();
             for (int i = 0; i < nd.length(); i++) {
                 org.json.JSONObject o = nd.optJSONObject(i);
@@ -664,10 +657,7 @@ public final class MainActivity extends Activity {
 
     private static String runPluginCommand(String runtime, String pid, String name, String argsJson) {
         try {
-            if ("node".equals(runtime)) {
-                return com.copfire.flint.plugins.js.NodePluginHost.runCommand(pid, name, argsJson);
-            }
-            return com.copfire.flint.plugins.js.JsHost.runCommand(pid, name, argsJson);
+            return com.copfire.flint.plugins.js.NodePluginHost.runCommand(pid, name, argsJson);
         } catch (Throwable t) {
             try {
                 org.json.JSONObject o = new org.json.JSONObject();

@@ -22,7 +22,7 @@ import java.util.Set;
  * 有 {@code plugin.json} 的按声明式 HTTP 插件处理；有 {@code package.json} 或
  * {@code plugin.js}/{@code index.js} 的按 DSH JS 插件处理。
  *
- * <p>只做发现与读取，装载交给 {@link JsHost}。
+ * <p>只做发现与读取，装载交给 NodePluginHost（rootfs 里的 Node.js）。
  */
 public final class JsPluginStore {
 

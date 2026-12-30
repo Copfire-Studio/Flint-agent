@@ -458,7 +458,7 @@ public final class MarketActivity extends Activity {
 
         new Thread(new Runnable() {
             public void run() {
-                final Installer.Result r = installer().install(it.npm, it.version);
+                final Installer.Result r = (it.path != null && it.path.length() > 0) ? installer().installRepo(it) : installer().install(it.npm, it.version);
                 // 装完立刻重扫，插件列表与模型工具都跟着更新
                 final PluginManager pm = PluginHub.get();
                 if (r.ok && pm != null) pm.rescan();

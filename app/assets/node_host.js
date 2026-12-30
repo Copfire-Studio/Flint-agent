@@ -4,6 +4,7 @@ const path = require('path');
 const url = require('url');
 const { createRequire } = require('module');
 
+const fs = require('fs');
 const plugins = new Map();   // id -> { tools:[], commands:{}, disposers:[], dir, ctx }
 const services = new Map();  // name -> { value, owner }
 
@@ -59,6 +60,19 @@ function makeCtx(rootId, state) {
     scope() { return ctx; },
     isolate() { return ctx; },
     set(key, val) { state.config[key] = val; return () => {}; },
+    prompt(frag) { state.prompts.push(frag); return () => { const i = state.prompts.indexOf(frag); if (i >= 0) state.prompts.splice(i, 1); }; },
+    storage: (function () {
+      const dir = path.join('/root/.flint/data', String(rootId).replace(/[^A-Za-z0-9._-]/g, '_'));
+      const file = path.join(dir, 'storage.json');
+      function load() { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return {}; } }
+      function save(o) { try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(o)); } catch (e) {} }
+      return {
+        async get(k, def) { const o = load(); return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : def; },
+        async set(k, v) { const o = load(); o[k] = v; save(o); },
+        async delete(k) { const o = load(); delete o[k]; save(o); },
+        async keys() { return Object.keys(load()); },
+      };
+    })(),
     timer: { setTimeout, setInterval, clearTimeout, clearInterval },
     // 无界面渲染能力：保留空入口，避免插件崩
     slots: new Proxy({}, { get: () => () => undefined }),
@@ -73,7 +87,7 @@ async function loadPlugin(req) {
   let entry = req.entry || 'index.js';
   let pkg = {};
   try { pkg = JSON.parse(require('fs').readFileSync(path.join(dir, 'package.json'), 'utf8')); entry = pkg.main || pkg.module || req.entry || 'index.js'; } catch (e) {}
-  const state = { dir, tools: [], commands: {}, disposers: [], config: pkg.flint || pkg.cordis || {}, bus: {} };
+  const state = { dir, tools: [], commands: {}, disposers: [], prompts: [], config: pkg.flint || pkg.cordis || {}, bus: {} };
   const ctx = makeCtx(req.id, state);
   const requireFrom = createRequire(path.join(dir, 'package.json'));
   let mod;
@@ -123,6 +137,14 @@ rl.on('line', async (line) => {
       return;
     }
     if (req.op === 'unload') { unloadPlugin(req.plugin); reply({ id, ok: true }); return; }
+    if (req.op === 'prompts') {
+      const out = [];
+      for (const st of plugins.values()) for (const f of st.prompts) {
+        try { const v = typeof f === 'function' ? f() : f; if (v) out.push(String(v)); } catch (e) {}
+      }
+      reply({ id, ok: true, prompts: out });
+      return;
+    }
     if (req.op === 'commands') {
       const out = [];
       for (const st of plugins.values()) for (const c of Object.values(st.commands)) out.push({ plugin: c.plugin, name: c.name, desc: c.desc });

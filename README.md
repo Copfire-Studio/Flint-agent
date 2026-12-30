@@ -157,39 +157,6 @@ A single `plugin.json` connects any HTTP API, no code required:
 - `resultPath` supports `a.b` and `list[0].name` so only the needed fields reach the model
 - http/https only; responses are capped at 512 KB on read and 20k characters before reaching the model
 
-#### DSH-compatible plugins
-
-Tool plugins written for DeepSeek Harness run as-is:
-
-```js
-import { defineTool } from '@deepseek-ai/dsh-tools'
-
-export function apply(ctx) {
-  ctx.tools.register(defineTool({
-    name: 'greet',
-    description: 'Greet someone by name.',
-    parameters: { name: { type: 'string', required: true } },
-    async execute(args) { return `Hello, ${args.name}!` },
-  }))
-}
-```
-
-Implemented extension points:
-
-| Extension point | Behaviour |
-|---|---|
-| `ctx.tools.register` | Register a tool |
-| `ctx.on(name, fn)` | Event subscription: `turn/start`, `tool/call`, `tool/result`, `message` |
-| `ctx.command(name, desc, fn)` | `/name args` in the input box, async supported |
-| `ctx.service` / `ctx.get` | In-process service registry shared between plugins |
-| `fs` / `path` / `os` / `process` / `util` / `url` / `crypto` | Compatibility layer; file access is confined to the plugin's own data directory |
-
-Execution happens in the system WebView, so `async / await` and `fetch` work natively. TypeScript annotations and ESM syntax are rewritten before loading.
-
-Missing capabilities never crash a plugin: unknown modules return a permissive placeholder, and a throwing `apply()` keeps whatever tools were already registered.
-
-**UI plugins (`ctx.slots` / `ctx.client` / `ctx.render`) cannot work**: DSH client plugins are React components rendered inside its frontend; there is no component tree on the Android side to mount them into.
-
 #### Plugin market
 
 Settings → Plugins → Open plugin market. The index comes from dshmarket's open data; search and install in one tap — download, unpack into the plugin directory, reload immediately. The index is cached on disk and paginated (20 per page); tap **Refresh** in the top bar to pull the latest one.
@@ -291,7 +258,7 @@ test/            Pure-JVM tests
 
 ## Known limitations
 
-- UI-type DSH plugins cannot run (no frontend rendering layer)
+- UI-type Flint JS plugins cannot run (no frontend rendering layer)
 - Node-only capabilities such as `child_process`, `net`, `dgram`, `worker_threads` are unavailable
 - The terminal has no real root and no Play Store packages — it is an Alpine PRoot sandbox, packages come from `apk`
 - Accessibility must be enabled once by the user in system settings

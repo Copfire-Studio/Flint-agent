@@ -33,6 +33,48 @@ public final class Installer {
         this.store = store;
     }
 
+    /** 从 Flint_plugin 仓库按文件列表安装插件（index.json 里的 path + files）。 */
+    public Result installRepo(MarketClient.Item it) {
+        Result r = new Result();
+        try {
+            if (it == null || it.path == null || it.path.length() == 0 || it.files == null || it.files.length() == 0) {
+                r.error = "索引里缺少 path/files";
+                return r;
+            }
+            File dir = new File(store.ensureDirs(), slugOf(it.npm));
+            if (dir.exists()) deleteRecursive(dir);
+            dir.mkdirs();
+            String[] files = it.files.split("\\|");
+            int count = 0;
+            for (String rel : files) {
+                if (rel.length() == 0) continue;
+                String url = MarketClient.RAW_ROOT + it.path + "/" + rel;
+                byte[] data = MarketClient.downloadBytes(url, MAX_TGZ);
+                File out = new File(dir, rel);
+                File parent = out.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                java.io.FileOutputStream fo = new java.io.FileOutputStream(out);
+                fo.write(data);
+                fo.close();
+                count++;
+            }
+            r.dir = dir.getAbsolutePath();
+            File entry = findEntry(dir);
+            if (entry == null) {
+                r.error = "插件里没有找到入口（plugin.json entry / index.js / package.json main）";
+                deleteRecursive(dir);
+                return r;
+            }
+            r.entry = entry.getName();
+            r.ok = count > 0;
+            if (!r.ok) r.error = "没有写入任何文件";
+            return r;
+        } catch (Exception e) {
+            r.error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            return r;
+        }
+    }
+
     /** 安装一个 npm 包形式的插件。阻塞调用，放后台线程。 */
     public Result install(String npm, String version) {
         Result r = new Result();

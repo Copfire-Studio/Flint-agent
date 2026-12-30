@@ -45,7 +45,8 @@ public final class AgentLoop {
     public AgentLoop(LlmClient client, com.copfire.flint.tools.ToolRuntime tools, String systemPrompt) {
         this.client = client;
         this.tools = tools;
-        this.systemPrompt = systemPrompt;
+        String np = com.copfire.flint.plugins.js.NodePluginHost.promptsText();
+        this.systemPrompt = np.length() > 0 ? (systemPrompt + "\n\n" + np) : systemPrompt;
     }
 
     /** 只读工具并发执行用。数量不大，固定 4 个线程足够。 */
@@ -364,7 +365,6 @@ public final class AgentLoop {
     /** 把 agent 循环的时机暴露给 JS 插件（ctx.on 订阅）。 */
     private static void emit(String event, JSONObject payload) {
         try {
-            com.copfire.flint.plugins.js.JsHost.emitAsync(event, payload);
             com.copfire.flint.plugins.js.NodePluginHost.emitAsync(event, payload);
         } catch (Throwable ignored) {}
     }

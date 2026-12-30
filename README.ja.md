@@ -157,39 +157,6 @@ Android はアプリが自分でユーザー補助を付与することを許し
 - `resultPath` は `a.b` と `list[0].name` に対応、必要なフィールドだけモデルに渡す
 - http/https のみ、応答は読み込み 512 KB・モデルへ渡す前に 2 万文字で切り詰め
 
-#### DSH 互換プラグイン
-
-DeepSeek Harness 向けのツールプラグインがそのまま動きます：
-
-```js
-import { defineTool } from '@deepseek-ai/dsh-tools'
-
-export function apply(ctx) {
-  ctx.tools.register(defineTool({
-    name: 'greet',
-    description: 'Greet someone by name.',
-    parameters: { name: { type: 'string', required: true } },
-    async execute(args) { return `Hello, ${args.name}!` },
-  }))
-}
-```
-
-実装済みの拡張ポイント：
-
-| 拡張ポイント | 動作 |
-|---|---|
-| `ctx.tools.register` | ツールを登録 |
-| `ctx.on(name, fn)` | イベント購読：`turn/start`、`tool/call`、`tool/result`、`message` |
-| `ctx.command(name, desc, fn)` | 入力欄で `/名前 引数` により実行、非同期可 |
-| `ctx.service` / `ctx.get` | 同一プロセス内のサービスレジストリ、プラグイン間で共有 |
-| `fs` / `path` / `os` / `process` / `util` / `url` / `crypto` | 互換レイヤー、ファイルアクセスはプラグイン自身のデータディレクトリに限定 |
-
-実行はシステム WebView 内で行われるので、`async / await` と `fetch` がネイティブに動きます。TypeScript の型注釈と ESM 構文は読み込み前に書き換えられます。
-
-未実装の機能でプラグインが落ちることはありません：未知のモジュールは寛容なプレースホルダを返し、`apply()` が途中で例外を投げても既に登録されたツールは残ります。
-
-**UI 系プラグイン（`ctx.slots` / `ctx.client` / `ctx.render`）は動作しません**：DSH のクライアントプラグインはフロントエンドで描画する React コンポーネントで、Android 側にマウントできるコンポーネントツリーがありません。
-
 #### プラグインマーケット
 
 設定 → プラグイン → プラグインマーケットを開く。索引は dshmarket のオープンデータから取得、検索してワンタップでインストール：ダウンロード、プラグインディレクトリへ展開、即リロード。索引はディスクに圧縮キャッシュされ 20 件ずつページ分割、トップバーの **更新** で最新を再取得できます。

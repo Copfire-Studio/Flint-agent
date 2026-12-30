@@ -229,6 +229,26 @@ public final class NodePluginHost {
         }, "node-host-event").start();
     }
 
+    /** 插件通过 ctx.prompt 贡献的系统提示词片段，拼成一段文本。 */
+    public static String promptsText() {
+        if (proc == null) return "";
+        try {
+            JSONObject req = new JSONObject();
+            req.put("op", "prompts");
+            JSONObject r = rpc(req, 1500);
+            JSONArray arr = r.optJSONArray("prompts");
+            if (arr == null) return "";
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < arr.length(); i++) {
+                String t = arr.optString(i, "");
+                if (t.length() > 0) { if (sb.length() > 0) sb.append('\n'); sb.append(t); }
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     /** 所有 Node 插件注册的命令。 */
     public static JSONArray commands() {
         if (proc == null) return new JSONArray();

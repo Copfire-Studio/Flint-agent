@@ -22,7 +22,9 @@ import java.util.zip.GZIPInputStream;
  */
 public final class MarketClient {
 
-    private static final String INDEX_URL = "https://awesome-dsh-plugin.com/index.json";
+    private static final String INDEX_URL = "https://raw.githubusercontent.com/Copfire-Studio/Flint_plugin/main/index.json";
+    /** 插件文件下载根地址（raw）。 */
+    public static final String RAW_ROOT = "https://raw.githubusercontent.com/Copfire-Studio/Flint_plugin/main/";
     private static final int TIMEOUT_MS = 20000;
     private static final int MAX_BYTES = 12 * 1024 * 1024;
 
@@ -35,6 +37,8 @@ public final class MarketClient {
         public String category = "";
         public String version = "";
         public String homepage = "";
+        public String path = "";
+        public String files = "";
         public boolean installed;
         /** 搜索用的小写拼接串（在后台线程一次算好，搜索时不再反复拼接）。 */
         public String hay = "";
@@ -109,6 +113,13 @@ public final class MarketClient {
         JSONObject md = o.optJSONObject("metadata");
         if (md != null) it.category = md.optString("category", "");
         it.homepage = o.optString("homepage", "");
+        it.path = o.optString("path", "");
+        JSONArray fa = o.optJSONArray("files");
+        if (fa != null) {
+            StringBuilder fsb = new StringBuilder();
+            for (int i = 0; i < fa.length(); i++) { if (i > 0) fsb.append('|'); fsb.append(fa.optString(i, "")); }
+            it.files = fsb.toString();
+        }
         JSONArray vers = o.optJSONArray("versions");
         if (vers != null && vers.length() > 0) {
             JSONObject v = vers.optJSONObject(0);

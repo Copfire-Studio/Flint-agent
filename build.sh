@@ -86,7 +86,6 @@ if [ -n "$PROBE_PNG_ONLY" ]; then
     z:AndroidManifest.xml="$OUT/AndroidManifest.xml" \
     z:classes.dex="$OUT/dex/classes.dex" \
     s:res/mipmap/ic_launcher.png="$APP/res/mipmap/ic_launcher.png" \
-    z:assets/dsh_boot.js="$APP/assets/dsh_boot.js" \
     z:assets/node_host.js="$APP/assets/node_host.js"
 elif [ -n "$PROBE_SIMPLE_RES" ]; then
   # 仅图标探针：只带 arsc 与 mipmap，不带无障碍 XML
@@ -95,14 +94,12 @@ elif [ -n "$PROBE_SIMPLE_RES" ]; then
     z:classes.dex="$OUT/dex/classes.dex" \
     s:resources.arsc="$OUT/resources.arsc" \
     s:res/mipmap/ic_launcher.png="$APP/res/mipmap/ic_launcher.png" \
-    z:assets/dsh_boot.js="$APP/assets/dsh_boot.js" \
     z:assets/node_host.js="$APP/assets/node_host.js"
 elif [ -n "$PROBE_NO_RES" ]; then
   # 无资源探针：不带 resources.arsc、不带任何 res/ 条目
   python3 "$TOOLS/pack_apk.py" "$OUT/unsigned.apk" \
     z:AndroidManifest.xml="$OUT/AndroidManifest.xml" \
     z:classes.dex="$OUT/dex/classes.dex" \
-    z:assets/dsh_boot.js="$APP/assets/dsh_boot.js" \
     z:assets/node_host.js="$APP/assets/node_host.js"
 else
   python3 "$TOOLS/pack_apk.py" "$OUT/unsigned.apk" \
@@ -111,7 +108,6 @@ else
     s:resources.arsc="$OUT/resources.arsc" \
     s:res/mipmap/ic_launcher.png="$APP/res/mipmap/ic_launcher.png" \
     z:res/xml/accessibility_service_config.xml="$OUT/res/xml/accessibility_service_config.xml" \
-    z:assets/dsh_boot.js="$APP/assets/dsh_boot.js" \
     z:assets/node_host.js="$APP/assets/node_host.js" \
     z:assets/flint_logo.png="$APP/assets/flint_logo.png" \
     z:assets/about_flint.jpg="$APP/assets/about_flint.jpg" \
