@@ -80,6 +80,17 @@ public final class TerminalActivity extends Activity {
         tools.addView(status, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        tools.addView(btn(Tr.s("设置"), new View.OnClickListener() {
+            public void onClick(View v) {
+                TerminalPanel.show(TerminalActivity.this, new Runnable() {
+                    public void run() {
+                        stopSession();
+                        print(Tr.s("\n—— 会话已重置 ——\n"));
+                        startSession();
+                    }
+                });
+            }
+        }));
         tools.addView(btn(Tr.s("清屏"), new View.OnClickListener() {
             public void onClick(View v) { out.setText(""); }
         }));
@@ -163,16 +174,36 @@ public final class TerminalActivity extends Activity {
 
     // ------------------------------------------------------------ 会话
 
+    private boolean preparing;
+
+    /** 终端底层固定为 Linux rootfs（Alpine + proot）；没准备好时先解压再启动。 */
     private void startSession() {
+        if (!ShellEngine.useAlpine(this)) {
+            if (preparing) return;
+            preparing = true;
+            status.setText(Tr.s("正在准备 Linux rootfs…"));
+            print(Tr.s("首次使用需要解压 Linux rootfs（Alpine），请稍候…\n"));
+            new Thread(new Runnable() {
+                public void run() {
+                    ShellEngine.prepareAlpine(TerminalActivity.this);
+                    preparing = false;
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (ShellEngine.useAlpine(TerminalActivity.this)) {
+                                out.setText("");
+                                startSession();
+                            } else {
+                                status.setText(Tr.s("Linux rootfs 不可用"));
+                                print(Tr.s("Linux rootfs 准备失败：") + ShellEngine.alpineError()
+                                        + "\n" + Tr.s("请点上方「设置」→ 重置 Rootfs 重试。\n"));
+                            }
+                        }
+                    });
+                }
+            }, "alpine-prepare").start();
+            return;
+        }
         try {
-            if (!ShellEngine.useAlpine(this)) {
-                // 之前没解压成功（例如应用更新后软链失效）——这里再试一次
-                new Thread(new Runnable() {
-                    public void run() { ShellEngine.prepareAlpine(TerminalActivity.this); }
-                }, "alpine-retry").start();
-            }
-            boolean alpine = ShellEngine.useAlpine(this);
-            boolean bb = ShellEngine.busybox(this) != null;
             ProcessBuilder pb = new ProcessBuilder(ShellEngine.shellCommand(this));
             ShellEngine.applyEnv(this, pb);
             pb.redirectErrorStream(true);
@@ -181,13 +212,8 @@ public final class TerminalActivity extends Activity {
             sessionAlive = true;
             running = false;
             pending.setLength(0);
-            status.setText(alpine ? Tr.s("Alpine 沙箱（proot）")
-                    : (bb ? Tr.s("busybox 终端（ash）") : Tr.s("系统 shell（无 busybox）")));
-            print(alpine ? Tr.s("已启动 Alpine 沙箱终端（proot）：有 apk / apk add 装包，/root 为工作目录。\n")
-                    : (bb ? Tr.s("已启动 busybox 终端：ash + wget/tar/unzip/awk/vi 等 applet，会话保持 cd 与变量。\n")
-                            + (ShellEngine.alpineError().length() > 0
-                                ? Tr.s("（Alpine 沙箱不可用：") + ShellEngine.alpineError() + "）\n" : "")
-                          : Tr.s("已启动系统 shell（未找到 busybox）。\n")));
+            status.setText(Tr.s("Linux rootfs（Alpine）"));
+            print(Tr.s("已启动 Linux rootfs 终端（Alpine / proot）：有 apk / apk add 装包，/root 为工作目录。\n"));
             Thread reader = new Thread(new Runnable() {
                 public void run() { readLoop(); }
             }, "term-reader");

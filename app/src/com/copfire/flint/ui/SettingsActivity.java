@@ -1525,6 +1525,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         else if (page == 13) pageData(bodyBox);
         else if (page == 14) pageMemory(bodyBox);
         else if (page == 25) pageStorage(bodyBox);
+        else if (page >= 26 && page <= 29) pageStorageDetail(bodyBox, page);
         else if (page == 15) pageSchedules(bodyBox);
         else if (page == 16) pageMcp(bodyBox);
         else if (page == 17) pageQq(bodyBox);
@@ -3000,22 +3001,15 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(sectionLabel(Tr.s("概览")));
         LinearLayout over = card();
         over.addView(storageRow(0xFF9AA0A6, Tr.s("Shell 容器"), fmtSize(alpineBytes), new View.OnClickListener() {
-            public void onClick(View v) {
-                showStorageInfo(Tr.s("Shell 容器"), Tr.s("Alpine 沙箱（proot）的 rootfs 与装在里面的包")
-                        + "\n" + com.copfire.flint.tools.ShellEngine.alpineRoot(SettingsActivity.this).getAbsolutePath());
-            }
+            public void onClick(View v) { gotoPage(26); }
         }));
         over.addView(divider());
         over.addView(storageRow(0xFF3B82F6, Tr.s("对话数据库"), fmtSize(dbBytes), new View.OnClickListener() {
-            public void onClick(View v) {
-                showStorageInfo(Tr.s("对话数据库"), Tr.s("会话索引与历史保存的位置（SharedPreferences dsh_sessions）"));
-            }
+            public void onClick(View v) { gotoPage(27); }
         }));
         over.addView(divider());
         over.addView(storageRow(0xFF8B5CF6, Tr.s("会话文件"), fmtSize(totalHist), new View.OnClickListener() {
-            public void onClick(View v) {
-                showStorageInfo(Tr.s("会话文件"), Tr.s("全部会话历史正文合计"));
-            }
+            public void onClick(View v) { gotoPage(28); }
         }));
         body.addView(over);
 
@@ -3036,12 +3030,178 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                 long b = sizes.containsKey(m.id) ? sizes.get(m.id) : 0;
                 String title = (m.title == null || m.title.length() == 0) ? Tr.s("未命名") : m.title;
                 list.addView(storageRow(0, title, fmtSize(b), new View.OnClickListener() {
-                    public void onClick(View v) { openSessionFromStorage(m); }
+                    public void onClick(View v) { storageSessionId = m.id; gotoPage(29); }
                 }));
             }
         }
         body.addView(list);
-        body.addView(hintRow(Tr.s("点击会话可回到该聊天；点击概览项查看存放位置。")));
+        body.addView(hintRow(Tr.s("点击任意项查看详情。")));
+    }
+
+    /** 存储详情：Shell 容器 / 对话数据库 / 会话文件 / 单个会话。 */
+    private void pageStorageDetail(LinearLayout body, int which) {
+        com.copfire.flint.kernel.SessionStore store = new com.copfire.flint.kernel.SessionStore(this);
+        if (which == 29) {
+            // 单个会话详情：显示信息与操作，不自动跳转聊天
+            String sid = storageSessionId == null ? "" : storageSessionId;
+            SessionMeta target = null;
+            for (SessionMeta m : store.listSessions()) if (m.id.equals(sid)) target = m;
+            if (target == null) {
+                body.addView(hintRow(Tr.s("这个会话已不存在")));
+                return;
+            }
+            final SessionMeta sm = target;
+            long bytes = store.historyBytes(sm.id);
+            int count = 0;
+            try {
+                org.json.JSONArray hist = store.loadPath(sm.id);
+                for (int i = 0; i < hist.length(); i++) {
+                    org.json.JSONObject o = hist.optJSONObject(i);
+                    if (o != null && !"system".equals(o.optString("role", ""))) count++;
+                }
+            } catch (Throwable ignored) {}
+            body.addView(sectionLabel(Tr.s("概览")));
+            LinearLayout info = card();
+            info.addView(storageRow(0, Tr.s("标题"), sm.title == null || sm.title.length() == 0 ? Tr.s("未命名") : sm.title, null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("大小"), fmtSize(bytes), null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("消息数"), String.valueOf(count), null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("更新时间"), fmtTime(sm.updatedAt), null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("会话 ID"), sm.id, null));
+            body.addView(info);
+
+            body.addView(sectionLabel(Tr.s("操作")));
+            LinearLayout ops = card();
+            TextView open = new TextView(this);
+            open.setText(Tr.s("在聊天中打开"));
+            open.setTextSize(14);
+            open.setTextColor(Theme.primary());
+            open.setPadding(dp(16), dp(14), dp(16), dp(14));
+            open.setBackground(pressable());
+            open.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { openSessionFromStorage(sm); }
+            });
+            ops.addView(open);
+            ops.addView(divider());
+            TextView del = new TextView(this);
+            del.setText(Tr.s("删除该会话"));
+            del.setTextSize(14);
+            del.setTextColor(0xFFE5484D);
+            del.setPadding(dp(16), dp(14), dp(16), dp(14));
+            del.setBackground(pressable());
+            del.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    new AppDialog.Builder(SettingsActivity.this)
+                            .setTitle(Tr.s("删除该会话"))
+                            .setMessage(Tr.s("删除后无法恢复，其他会话不受影响。"))
+                            .setNegativeButton(Tr.s("取消"), null)
+                            .setPositiveButton(Tr.s("删除"), new android.content.DialogInterface.OnClickListener() {
+                                public void onClick(android.content.DialogInterface d, int w) {
+                                    new com.copfire.flint.kernel.SessionStore(SettingsActivity.this).deleteSession(sm.id);
+                                    gotoPageReset(25);
+                                }
+                            }).show();
+                }
+            });
+            ops.addView(del);
+            body.addView(ops);
+            body.addView(hintRow(Tr.s("删除后无法恢复，其他会话不受影响。")));
+            return;
+        }
+        if (which == 26) {
+            File root = com.copfire.flint.tools.ShellEngine.alpineRoot(this);
+            body.addView(sectionLabel(Tr.s("概览")));
+            LinearLayout info = card();
+            info.addView(storageRow(0, Tr.s("大小"), fmtSize(dirSize(root)), null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("状态"), com.copfire.flint.tools.ShellEngine.alpineReady(this) ? Tr.s("已安装") : Tr.s("未安装"), null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("路径"), root.getAbsolutePath(), null));
+            body.addView(info);
+            body.addView(sectionLabel(Tr.s("浏览")));
+            LinearLayout browse = card();
+            browse.addView(storageRow(0, Tr.s("浏览文件"), fmtSize(dirSize(root)), new View.OnClickListener() {
+                public void onClick(View v) { showFileList(com.copfire.flint.tools.ShellEngine.alpineRoot(SettingsActivity.this), Tr.s("Shell 容器")); }
+            }));
+            body.addView(browse);
+            body.addView(hintRow(Tr.s("镜像源、重置 Rootfs 等请在 终端 → 设置 里调整。")));
+            return;
+        }
+        if (which == 27) {
+            File f = new File(getApplicationInfo().dataDir + "/shared_prefs/dsh_sessions.xml");
+            body.addView(sectionLabel(Tr.s("概览")));
+            LinearLayout info = card();
+            info.addView(storageRow(0, Tr.s("大小"), fmtSize(fileSize(f)), null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("会话数"), String.valueOf(store.listSessions().size()), null));
+            info.addView(divider());
+            info.addView(storageRow(0, Tr.s("路径"), f.getAbsolutePath(), null));
+            body.addView(info);
+            body.addView(hintRow(Tr.s("会话索引与历史保存的位置（SharedPreferences dsh_sessions）")));
+            return;
+        }
+        // which == 28 会话文件：全部会话占用 + 会话列表
+        java.util.List<SessionMeta> sessions = new java.util.ArrayList<SessionMeta>(store.listSessions());
+        java.util.Collections.sort(sessions, new java.util.Comparator<SessionMeta>() {
+            public int compare(SessionMeta a, SessionMeta b) {
+                return a.updatedAt > b.updatedAt ? -1 : (a.updatedAt < b.updatedAt ? 1 : 0);
+            }
+        });
+        long total = 0;
+        for (SessionMeta m : sessions) total += store.historyBytes(m.id);
+        body.addView(sectionLabel(Tr.s("概览")));
+        LinearLayout info = card();
+        info.addView(storageRow(0, Tr.s("大小"), fmtSize(total), null));
+        info.addView(divider());
+        info.addView(storageRow(0, Tr.s("会话数"), String.valueOf(sessions.size()), null));
+        body.addView(info);
+        body.addView(sectionLabel(Tr.s("会话")));
+        LinearLayout list = card();
+        if (sessions.isEmpty()) {
+            list.addView(hintRow(Tr.s("还没有会话")));
+        } else {
+            for (int i = 0; i < sessions.size(); i++) {
+                if (i > 0) list.addView(divider());
+                final SessionMeta m = sessions.get(i);
+                String title = (m.title == null || m.title.length() == 0) ? Tr.s("未命名") : m.title;
+                list.addView(storageRow(0, title, fmtSize(store.historyBytes(m.id)), new View.OnClickListener() {
+                    public void onClick(View v) {
+                        storageSessionId = m.id;
+                        gotoPage(29);
+                    }
+                }));
+            }
+        }
+        body.addView(list);
+        body.addView(hintRow(Tr.s("点击会话查看详情与删除，不会自动打开聊天。")));
+    }
+
+    private String storageSessionId;
+
+    private static String fmtTime(long ms) {
+        if (ms <= 0) return "-";
+        return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(new java.util.Date(ms));
+    }
+
+    /** 简单的文件浏览弹窗：列出目录一级条目与大小。 */
+    private void showFileList(File dir, String title) {
+        StringBuilder sb = new StringBuilder();
+        File[] arr = dir == null ? null : dir.listFiles();
+        if (arr == null || arr.length == 0) {
+            sb.append(Tr.s("目录为空"));
+        } else {
+            java.util.Arrays.sort(arr, new java.util.Comparator<File>() {
+                public int compare(File a, File b) { return a.getName().compareToIgnoreCase(b.getName()); }
+            });
+            for (File f : arr) {
+                sb.append(f.isDirectory() ? "📁 " : "📄 ").append(f.getName())
+                        .append("    ").append(f.isDirectory() ? fmtSize(dirSize(f)) : fmtSize(f.length())).append('\n');
+            }
+        }
+        showStorageInfo(title, sb.toString());
     }
 
     /** 概览/会话行：圆点（可选）+ 名称 + 大小 + ›。 */
@@ -3068,13 +3228,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView sz = new TextView(this);
-        sz.setText(size);
+        sz.setText(size == null ? "" : size);
         sz.setTextSize(13.5f);
         sz.setTextColor(Theme.text2());
         sz.setPadding(dp(10), 0, 0, 0);
         row.addView(sz);
         TextView arrow = new TextView(this);
-        arrow.setText("›");
+        arrow.setText(click != null ? "›" : "");
         arrow.setTextSize(20);
         arrow.setTextColor(Theme.text3());
         arrow.setPadding(dp(8), 0, 0, 0);
@@ -3966,6 +4126,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         if (page == 12) return Tr.s("内置虚拟机");
         if (page == 13) return Tr.s("数据管理");
         if (page == 25) return Tr.s("存储");
+        if (page == 26) return Tr.s("Shell 容器");
+        if (page == 27) return Tr.s("对话数据库");
+        if (page == 28) return Tr.s("会话文件");
+        if (page == 29) return Tr.s("会话文件");
         if (page == 18) return Tr.s("运行日志");
         if (page == 19) return Tr.s("QQ 连接日志");
         if (page == 20) return Tr.s("添加 AI 服务商");

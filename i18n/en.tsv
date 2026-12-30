@@ -783,13 +783,6 @@ Agent 循环的并发工具调度上限、请求失败重试、上下文溢出�
 重置	Reset
 \n—— 会话已重置 ——\n	\n—— Session reset ——\n
 运行	Run
-Alpine 沙箱（proot）	Alpine sandbox (proot)
-busybox 终端（ash）	busybox terminal (ash)
-系统 shell（无 busybox）	System shell (no busybox)
-已启动 Alpine 沙箱终端（proot）：有 apk / apk add 装包，/root 为工作目录。\n	Alpine sandbox terminal started (proot): apk / apk add available, working dir /root.\n
-已启动 busybox 终端：ash + wget/tar/unzip/awk/vi 等 applet，会话保持 cd 与变量。\n	busybox terminal started: ash + wget/tar/unzip/awk/vi applets; cd and variables persist.\n
-（Alpine 沙箱不可用：	 (Alpine sandbox unavailable: 
-已启动系统 shell（未找到 busybox）。\n	System shell started (busybox not found).\n
 启动失败	Failed to start
 无法启动终端：	Can't start terminal: 
 \n—— 会话已结束 ——\n	\n—— Session ended ——\n
@@ -859,17 +852,14 @@ QQ 机器人运行中	QQ bot running
 联网、屏幕操作、悬浮窗、上下文记忆	Web search, screen control, bubble, context memory
 诊断	Diagnostics
 排查问题时可导出日志发给开发者。	Export the log and send it over when reporting a problem.
-
 QQ群 	QQ Group 
 群成员	Group member
 QQ 好友	QQ friend
 你是通过 QQ 与用户对话的助手。回答简洁，不要使用 Markdown 表格。	You are an assistant talking to users through QQ. Keep answers concise and do not use Markdown tables.
 群聊里可能有多个不同的人发言，每条用户消息前的【名字#短ID】标明发送者；请按发送者分别识别身份和偏好：某人让你称呼他为「主人」，只对这个人有效；别人问「我是谁」时不能套用别人的称呼。	Group chats may have several different people speaking; each user message starts with 【name#shortID】 marking the sender. Recognize each sender separately and keep their preferences apart: if one person asks you to call them "Master", that applies only to that person; when someone else asks "who am I", never apply another person's title to them.
-
 QQ 机器人提示词	QQ bot prompt
 附加在 QQ 机器人默认提示词之后，只对 QQ 对话生效。	Appended after the default QQ bot prompt; only affects QQ conversations.
 例如：回答尽量简短，遇到不确定的先承认不知道	e.g. Keep answers short; admit when you're unsure
-
 任务与权限	Tasks & permissions
 允许执行任务	Allow running tasks
 关闭时只聊天，不调用任何工具	When off, it only chats and never calls tools
@@ -883,7 +873,6 @@ QQ 机器人提示词	QQ bot prompt
 已清空当前会话的聊天记录	Chat history cleared
 推理强度已设为 	Reasoning effort set to 
 QQ 对话暂不支持 /compact，可用 /clear 清空记录	/compact isn't supported in QQ chats yet; use /clear to wipe history
-
 思考强度	Thinking effort
 只影响 QQ 机器人的回复	Affects QQ bot replies only
 存储	Storage
@@ -894,7 +883,53 @@ Shell 容器	Shell container
 会话文件	Session files
 会话	Sessions
 还没有会话	No chats yet
-点击会话可回到该聊天；点击概览项查看存放位置。	Tap a chat to open it; tap an overview item to see where it is stored.
-Alpine 沙箱（proot）的 rootfs 与装在里面的包	Rootfs of the Alpine sandbox (proot) and packages installed inside
 会话索引与历史保存的位置（SharedPreferences dsh_sessions）	Where the chat index and history are stored (SharedPreferences dsh_sessions)
-全部会话历史正文合计	Total size of all chat history text
+点击任意项查看详情。	Tap any item to see details.
+这个会话已不存在	This chat no longer exists
+大小	Size
+消息数	Messages
+更新时间	Updated
+会话 ID	Chat ID
+操作	Actions
+在聊天中打开	Open in chat
+删除该会话	Delete this chat
+删除后无法恢复，其他会话不受影响。	This cannot be undone; other chats are not affected.
+状态	Status
+未安装	Not installed
+路径	Path
+浏览	Browse
+浏览文件	Browse files
+镜像源、重置 Rootfs 等请在 终端 → 设置 里调整。	Mirror sources and Rootfs reset are in Terminal → Settings.
+终端设置	Terminal settings
+正在计算…	Calculating…
+重置 Rootfs	Reset Rootfs
+删除全部并重新安装	Delete everything and reinstall
+重置并备份用户数据	Reset and back up user data
+重置前保存 /root	Keep /root before resetting
+检测最快镜像	Detect fastest mirror
+当前	Current
+使用镜像	Use mirror
+镜像	Mirrors
+apk 源会写入 rootfs 的 /etc/apk/repositories，新装包立即生效。	The apk mirror is written to /etc/apk/repositories in the rootfs and takes effect for new installs.
+pip 源写入 /root/.config/pip/pip.conf	pip mirror is written to /root/.config/pip/pip.conf
+npm 源写入 /root/.npmrc	npm mirror is written to /root/.npmrc
+超时	Timeout
+正在检测最快镜像…	Detecting fastest mirror…
+已选择最快镜像：	Selected fastest mirror: 
+目录	Folder
+目录为空	This folder is empty
+确定要重置 Rootfs 吗？所有装在里面的包和文件都会被删除。	Reset the Rootfs? Everything installed inside will be deleted.
+正在重置 Rootfs…	Resetting Rootfs…
+Rootfs 已重置	Rootfs reset
+重置失败：	Reset failed: 
+正在准备 Linux rootfs…	Preparing Linux rootfs…
+首次使用需要解压 Linux rootfs（Alpine），请稍候…\n	Extracting the Linux rootfs (Alpine) for first use, please wait…\n
+Linux rootfs 不可用	Linux rootfs unavailable
+请点上方「设置」→ 重置 Rootfs 重试。\n	Tap Settings above → Reset Rootfs to retry.\n
+Linux rootfs（Alpine）	Linux rootfs (Alpine)
+已启动 Linux rootfs 终端（Alpine / proot）：有 apk / apk add 装包，/root 为工作目录。\n	Linux rootfs terminal started (Alpine / proot): apk / apk add available, working dir /root.\n
+会话数	Chats
+点击会话查看详情与删除，不会自动打开聊天。	Tap a chat to see details or delete it; it will not open the chat automatically.
+设置	Settings
+Linux rootfs 准备失败：	Failed to prepare Linux rootfs: 
+

@@ -115,33 +115,162 @@ public final class ShellEngine {
                     fo.close();
                 }
             } catch (Throwable ignored) {}
-            try {
-                String ver = "v3.25";
-                File rel = new File(root, "etc/alpine-release");
-                if (rel.exists()) {
-                    byte[] b = new byte[64];
-                    int n = new java.io.FileInputStream(rel).read(b);
-                    if (n > 0) {
-                        String[] parts = new String(b, 0, n, "UTF-8").trim().split("\\.");
-                        if (parts.length >= 2) ver = "v" + parts[0] + "." + parts[1];
-                    }
-                }
-                java.io.FileOutputStream fo = new java.io.FileOutputStream(
-                        new File(root, "etc/apk/repositories"));
-                fo.write(("https://mirrors.cloud.tencent.com/alpine/" + ver + "/main\n"
-                        + "https://mirrors.cloud.tencent.com/alpine/" + ver + "/community\n")
-                        .getBytes("UTF-8"));
-                fo.close();
-            } catch (Throwable ignored) {}
             new File(root, ".dsh-ready").createNewFile();
             alpineOk = true;
             alpineError = "";
+            applyMirrors(ctx);
             return true;
         } catch (Throwable t) {
             alpineError = "准备失败：" + t;
             try { com.copfire.flint.kernel.AppLog.i(ctx, "终端", "Alpine：" + alpineError); } catch (Throwable ignored) {}
             return false;
         }
+    }
+
+    // ------------------------------------------------------------ Linux rootfs：镜像源与重置
+    public static final String[][] ALPINE_MIRRORS = {
+            {"Tencent", "China", "https://mirrors.cloud.tencent.com/alpine/"},
+            {"Alibaba", "China", "https://mirrors.aliyun.com/alpine/"},
+            {"Huawei", "China", "https://repo.huaweicloud.com/alpine/"},
+            {"Tsinghua TUNA", "China", "https://mirrors.tuna.tsinghua.edu.cn/alpine/"},
+            {"USTC", "China", "https://mirrors.ustc.edu.cn/alpine/"},
+            {"JAIST Japan", "Asia", "https://ftp.jaist.ac.jp/pub/Linux/alpine/"},
+            {"Kakao Korea", "Asia", "https://mirror.kakao.com/alpine/"},
+            {"LEASEWEB UK", "Europe", "https://mirror.leaseweb.com/alpine/"},
+            {"RWTH Germany", "Europe", "https://ftp.halifax.rwth-aachen.de/alpine/"},
+            {"Official CDN", "Global", "https://dl-cdn.alpinelinux.org/alpine/"},
+    };
+    public static final String[][] PIP_MIRRORS = {
+            {"Tencent", "https://mirrors.cloud.tencent.com/pypi/simple/"},
+            {"Alibaba", "https://mirrors.aliyun.com/pypi/simple/"},
+            {"Tsinghua TUNA", "https://pypi.tuna.tsinghua.edu.cn/simple/"},
+            {"USTC", "https://pypi.mirrors.ustc.edu.cn/simple/"},
+            {"官方", "https://pypi.org/simple/"},
+    };
+    public static final String[][] NPM_MIRRORS = {
+            {"npmmirror", "https://registry.npmmirror.com/"},
+            {"Tencent", "https://mirrors.cloud.tencent.com/npm/"},
+            {"Huawei", "https://repo.huaweicloud.com/repository/npm/"},
+            {"官方", "https://registry.npmjs.org/"},
+    };
+
+    private static android.content.SharedPreferences cfg(Context ctx) {
+        return ctx.getSharedPreferences("alpine_cfg", Context.MODE_PRIVATE);
+    }
+
+    public static boolean useMirror(Context ctx) { return cfg(ctx).getBoolean("use_mirror", true); }
+    public static int alpineMirror(Context ctx) { return cfg(ctx).getInt("alpine_mirror", 0); }
+    public static int pipMirror(Context ctx) { return cfg(ctx).getInt("pip_mirror", 0); }
+    public static int npmMirror(Context ctx) { return cfg(ctx).getInt("npm_mirror", 0); }
+
+    public static void setUseMirror(Context ctx, boolean on) {
+        cfg(ctx).edit().putBoolean("use_mirror", on).apply();
+        applyMirrors(ctx);
+    }
+    public static void setAlpineMirror(Context ctx, int idx) {
+        cfg(ctx).edit().putInt("alpine_mirror", idx).putBoolean("use_mirror", true).apply();
+        applyMirrors(ctx);
+    }
+    public static void setPipMirror(Context ctx, int idx) {
+        cfg(ctx).edit().putInt("pip_mirror", idx).apply();
+        applyMirrors(ctx);
+    }
+    public static void setNpmMirror(Context ctx, int idx) {
+        cfg(ctx).edit().putInt("npm_mirror", idx).apply();
+        applyMirrors(ctx);
+    }
+
+    /** 把当前选中的镜像源写进 rootfs（apk repositories、pip.conf、.npmrc）。 */
+    public static void applyMirrors(Context ctx) {
+        try {
+            File root = alpineRoot(ctx);
+            if (!root.exists()) return;
+            String ver = "v3.25";
+            File rel = new File(root, "etc/alpine-release");
+            if (present(rel)) {
+                java.io.FileInputStream in = new java.io.FileInputStream(rel);
+                byte[] b = new byte[64];
+                int n = in.read(b);
+                in.close();
+                if (n > 0) {
+                    String[] parts = new String(b, 0, n, "UTF-8").trim().split("\\.");
+                    if (parts.length >= 2) ver = "v" + parts[0] + "." + parts[1];
+                }
+            }
+            String baseUrl = useMirror(ctx)
+                    ? ALPINE_MIRRORS[Math.max(0, Math.min(ALPINE_MIRRORS.length - 1, alpineMirror(ctx)))][2]
+                    : ALPINE_MIRRORS[ALPINE_MIRRORS.length - 1][2];
+            if (!baseUrl.endsWith("/")) baseUrl += "/";
+            File apkRepo = new File(root, "etc/apk/repositories");
+            apkRepo.getParentFile().mkdirs();
+            java.io.FileOutputStream fo = new java.io.FileOutputStream(apkRepo);
+            fo.write((baseUrl + ver + "/main\n" + baseUrl + ver + "/community\n").getBytes("UTF-8"));
+            fo.close();
+            // pip
+            String[] pip = PIP_MIRRORS[Math.max(0, Math.min(PIP_MIRRORS.length - 1, pipMirror(ctx)))];
+            File pipConf = new File(root, "root/.config/pip/pip.conf");
+            pipConf.getParentFile().mkdirs();
+            fo = new java.io.FileOutputStream(pipConf);
+            fo.write(("[global]\nindex-url = " + pip[1] + "\ntrusted-host = " + hostOf(pip[1]) + "\n").getBytes("UTF-8"));
+            fo.close();
+            // npm
+            String[] npm = NPM_MIRRORS[Math.max(0, Math.min(NPM_MIRRORS.length - 1, npmMirror(ctx)))];
+            File npmrc = new File(root, "root/.npmrc");
+            fo = new java.io.FileOutputStream(npmrc);
+            fo.write(("registry=" + npm[1] + "\n").getBytes("UTF-8"));
+            fo.close();
+        } catch (Throwable ignored) {}
+    }
+
+    private static String hostOf(String url) {
+        try { return new java.net.URI(url).getHost(); } catch (Throwable t) { return ""; }
+    }
+
+    /** 重置 rootfs：删除已解压的全部文件后重新解压，可选先备份 /root 并在恢复后还原。 */
+    public static synchronized boolean resetAlpine(Context ctx, boolean backupUserRoot) {
+        if (ctx == null) return false;
+        try {
+            File root = alpineRoot(ctx);
+            File backup = new File(ctx.getFilesDir(), "rootfs-root-backup");
+            if (backupUserRoot) {
+                deleteTree(backup);
+                File userRoot = new File(root, "root");
+                if (userRoot.exists()) copyTree(userRoot, backup);
+            }
+            if (root.exists()) deleteTree(root);
+            alpineOk = null;
+            boolean ok = prepareAlpine(ctx);
+            if (ok && backupUserRoot && backup.exists()) {
+                File userRoot = new File(root, "root");
+                copyTree(backup, userRoot);
+                deleteTree(backup);
+            }
+            if (ok) applyMirrors(ctx);
+            return ok;
+        } catch (Throwable t) {
+            alpineError = "重置失败：" + t;
+            return false;
+        }
+    }
+
+    private static void copyTree(File from, File to) {
+        try {
+            if (from.isDirectory()) {
+                to.mkdirs();
+                File[] kids = from.listFiles();
+                if (kids != null) for (File k : kids) copyTree(k, new File(to, k.getName()));
+            } else if (from.isFile()) {
+                File p = to.getParentFile();
+                if (p != null && !p.exists()) p.mkdirs();
+                java.io.FileInputStream in = new java.io.FileInputStream(from);
+                java.io.FileOutputStream out = new java.io.FileOutputStream(to);
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                in.close();
+                out.close();
+            }
+        } catch (Throwable ignored) {}
     }
 
     // ------------------------------------------------------------ 纯 Java 解 gzip+tar
