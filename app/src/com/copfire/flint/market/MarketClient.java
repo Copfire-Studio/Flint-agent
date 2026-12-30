@@ -44,6 +44,79 @@ public final class MarketClient {
         }
     }
 
+    /** 逐项回调：边解析边吐出条目，界面可以边收边渲染。 */
+    public interface ItemSink { void onItem(Item it); }
+
+    /** 抓取索引并在解析时逐项回调（无需等整份解析完）。 */
+    public static List<Item> fetchStream(ItemSink sink) throws Exception {
+        String raw = download(INDEX_URL);
+        return parseStream(raw, sink);
+    }
+
+    /** 从原始 JSON 里流式切出 plugins 数组中的每个对象并逐项回调。 */
+    public static List<Item> parseStream(String raw, ItemSink sink) {
+        List<Item> out = new ArrayList<Item>();
+        int p = raw.indexOf("\"plugins\"");
+        if (p < 0) return out;
+        p = raw.indexOf('[', p);
+        if (p < 0) return out;
+        int i = p + 1, n = raw.length();
+        while (i < n) {
+            char c = raw.charAt(i);
+            if (c == '{') {
+                int st = i, depth = 0;
+                boolean str = false, esc = false;
+                for (; i < n; i++) {
+                    c = raw.charAt(i);
+                    if (str) {
+                        if (esc) esc = false;
+                        else if (c == '\\') esc = true;
+                        else if (c == '"') str = false;
+                        continue;
+                    }
+                    if (c == '"') { str = true; continue; }
+                    if (c == '{') depth++;
+                    else if (c == '}') { depth--; if (depth == 0) { i++; break; } }
+                }
+                if (depth != 0) break;
+                try {
+                    Item it = itemOf(new JSONObject(raw.substring(st, i)));
+                    if (it != null) {
+                        out.add(it);
+                        if (sink != null) {
+                            try { sink.onItem(it); } catch (Throwable ignored) {}
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            } else if (c == ']') break;
+            else i++;
+        }
+        return out;
+    }
+
+    private static Item itemOf(JSONObject o) {
+        if (o == null) return null;
+        String npm = o.optString("name", "");
+        if (npm.length() == 0) return null;
+        Item it = new Item();
+        it.npm = npm;
+        it.title = o.optString("title", npm);
+        JSONObject d = o.optJSONObject("description");
+        if (d != null) {
+            it.descZh = d.optString("zh", "");
+            it.descEn = d.optString("en", "");
+        }
+        JSONObject md = o.optJSONObject("metadata");
+        if (md != null) it.category = md.optString("category", "");
+        it.homepage = o.optString("homepage", "");
+        JSONArray vers = o.optJSONArray("versions");
+        if (vers != null && vers.length() > 0) {
+            JSONObject v = vers.optJSONObject(0);
+            if (v != null) it.version = v.optString("version", "");
+        }
+        return it;
+    }
+
     /** 抓取并解析。阻塞调用，放后台线程。 */
     public static List<Item> fetch() throws Exception {
         String raw = download(INDEX_URL);

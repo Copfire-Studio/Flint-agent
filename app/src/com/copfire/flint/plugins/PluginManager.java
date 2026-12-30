@@ -244,6 +244,38 @@ public final class PluginManager {
                 continue;
             }
 
+            // 目录里有 package.json 的插件交给 Linux rootfs 里的真实 Node.js 跑（支持 npm 包 / ESM / 全部 Node API）
+            java.io.File pkgFile = jp.dir == null ? null : new java.io.File(jp.dir, "package.json");
+            if (pkgFile != null && pkgFile.exists()) {
+                info.kind = "node";
+                String nerr = com.copfire.flint.plugins.js.NodePluginHost.load(ctx, id, jp.dir, null);
+                if (nerr == null) {
+                    org.json.JSONArray ntools = com.copfire.flint.plugins.js.NodePluginHost.describe(id);
+                    for (int k = 0; k < ntools.length(); k++) {
+                        org.json.JSONObject t = ntools.optJSONObject(k);
+                        if (t == null) continue;
+                        final String toolName = t.optString("name", "");
+                        if (toolName.length() == 0) continue;
+                        final String pid = id;
+                        tools_runtime_register(pid, toolName, t.optString("description", toolName),
+                                t.optJSONObject("parameters"), new ToolExecutor() {
+                                    public String execute(org.json.JSONObject args) throws Exception {
+                                        return com.copfire.flint.plugins.js.NodePluginHost.call(pid, toolName, args, 60000);
+                                    }
+                                });
+                        info.toolNames.add(toolName);
+                    }
+                    info.toolCount = info.toolNames.size();
+                } else {
+                    info.error = nerr;
+                    tools.unregisterPlugin(id);
+                    stat.errors.add(info.name + "：" + nerr);
+                    continue;
+                }
+                stat.enabledCount++;
+                stat.toolCount += info.toolCount;
+                continue;
+            }
             String err = null;
             try {
                 String src = JsPluginStore.sourceOf(jp);

@@ -51,6 +51,8 @@ public final class MarketActivity extends Activity {
     private boolean loading;
     private String loadError;
     private int hiddenCount;
+    /** 流式加载时已收到的可装插件数。 */
+    private int progressiveCount;
 
     /**
      * 在 Activity 挂载前把语言与布局方向写进 Configuration。
@@ -224,6 +226,10 @@ public final class MarketActivity extends Activity {
     private void load() {
         if (loading) return;
         loading = true;
+        progressiveCount = 0;
+        lastQuery = "";
+        page = 0;
+        if (listBox != null) listBox.removeAllViews();
         status.setText(Tr.s("正在读取插件索引（约 3MB）…"));
         status.setOnClickListener(null);
         new Thread(new Runnable() {
@@ -231,7 +237,25 @@ public final class MarketActivity extends Activity {
                 List<MarketClient.Item> list = null;
                 String err = null;
                 try {
-                    list = MarketClient.fetch();
+                    final Installer instP = installer();
+                    list = MarketClient.fetchStream(new MarketClient.ItemSink() {
+                        public void onItem(MarketClient.Item it) {
+                            if ("ui".equals(it.category) || "theme".equals(it.category)) return;
+                            it.installed = instP != null && instP.isInstalled(it.npm);
+                            it.hay = (it.npm + " " + it.title + " " + it.description() + " " + it.category).toLowerCase();
+                            final MarketClient.Item fit = it;
+                            final int[] cnt = {++progressiveCount};
+                            runOnUiThread(new Runnable() {
+                                public void run() {
+                                    if (!loading) return;
+                                    if (lastQuery.length() == 0 && listBox != null && listBox.getChildCount() < 80) {
+                                        listBox.addView(row(fit));
+                                    }
+                                    status.setText(Tr.s("正在读取插件索引…") + cnt[0]);
+                                }
+                            });
+                        }
+                    });
                     prepare(list);
                 } catch (Throwable t) {
                     err = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
