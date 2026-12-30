@@ -1576,6 +1576,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(sectionLabel(Tr.s("数据与关于")));
         LinearLayout sys = card();
         addMenu(sys, menuRow(IconView.BAG, Tr.s("存储"), Tr.s("查看各类数据占用与会话大小"), 25));
+        addMenu(sys, menuRow(IconView.DOC, Tr.s("运行日志"), Tr.s("按天/按版本查看运行日志"), 18));
         addMenu(sys, menuRow(IconView.BOOKMARK, Tr.s("数据管理"), Tr.s("导入 / 导出对话记录、清空历史"), 13));
         addMenu(sys, menuRow(IconView.INFO, Texts.t(this, "about"), Texts.t(this, "sub_about"), 5));
         body.addView(sys);
@@ -3145,6 +3146,13 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         over.addView(divider());
         over.addView(storageRow(0xFF8B5CF6, Tr.s("会话文件"), fmtSize(totalHist), new View.OnClickListener() {
             public void onClick(View v) { gotoPage(28); }
+        }));
+        long logBytes = 0;
+        java.util.List<File> lfs = com.copfire.flint.kernel.AppLog.listFiles(this);
+        for (int i = 0; i < lfs.size(); i++) logBytes += lfs.get(i).length();
+        over.addView(divider());
+        over.addView(storageRow(0xFFFF9F1C, Tr.s("运行日志"), fmtSize(logBytes), new View.OnClickListener() {
+            public void onClick(View v) { gotoPage(18); }
         }));
         body.addView(over);
 

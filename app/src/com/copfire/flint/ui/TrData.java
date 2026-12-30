@@ -955,5 +955,6 @@ public final class TrData {
         {"长按日志可删除或导出。", "長按日誌可刪除或匯出。", "長按日誌可刪除或匯出。", "Long-press a log to delete or export it."},
         {"导出", "匯出", "匯出", "Export"},
         {"已删除", "已刪除", "已刪除", "Deleted"},
+        {"按天/按版本查看运行日志", "按天/按版本檢視執行日誌", "按天/按版本檢視執行日誌", "Run logs by day/version"},
     };
 }
