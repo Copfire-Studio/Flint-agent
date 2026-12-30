@@ -947,5 +947,7 @@ public final class TrData {
         {"主页", "主頁", "主頁", "Homepage"},
         {"下载源", "下載源", "下載源", "Download source"},
         {"选择下载源", "選擇下載源", "選擇下載源", "Choose download source"},
+        {"从 GitHub 下载", "從 GitHub 下載", "從 GitHub 下載", "Download from GitHub"},
+        {"从 Gitee 下载", "從 Gitee 下載", "從 Gitee 下載", "Download from Gitee"},
     };
 }

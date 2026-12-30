@@ -44,21 +44,12 @@ public final class MarketActivity extends Activity {
 
     /** 下载源选择：首次强制选一次，之后可从右上角改。 */
     private void chooseSource(final boolean first, final Runnable after) {
-        final String[] keys = {"github", "gitee"};
-        final String[] labels = {"GitHub", "Gitee"};
-        int cur = "gitee".equals(source()) ? 1 : 0;
-        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
-                .setTitle(Tr.s("选择下载源"))
-                .setSingleChoiceItems(labels, cur, new android.content.DialogInterface.OnClickListener() {
-                    public void onClick(android.content.DialogInterface d, int which) {
-                        setSource(keys[which]);
-                        d.dismiss();
-                        if (after != null) after.run();
-                    }
-                })
-                .setCancelable(!first);
-        if (!first) b.setNegativeButton(Tr.s("取消"), null);
-        b.show();
+        SourceDialog.show(this, first ? Tr.s("选择下载源") : Tr.s("下载源"), first, new SourceDialog.Pick() {
+            public void onPick(String source) {
+                setSource(source);
+                if (after != null) after.run();
+            }
+        });
     }
     /** 磁盘缓存文件名：精简后的索引，下次打开直接读它。 */
     private static final String CACHE_FILE = "market_index.json";
@@ -238,7 +229,7 @@ public final class MarketActivity extends Activity {
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView srcBtn = new TextView(this);
-        srcBtn.setText("gitee".equals(source()) ? "Gitee" : "GitHub");
+        srcBtn.setText(Tr.s("下载源"));
         srcBtn.setTextSize(13);
         srcBtn.setTextColor(Theme.link());
         srcBtn.setPadding(dp(6), dp(8), dp(6), dp(8));

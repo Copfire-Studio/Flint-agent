@@ -936,3 +936,5 @@ Linux rootfs 准备失败：	Failed to prepare Linux rootfs:
 主页	Homepage
 下载源	Download source
 选择下载源	Choose download source
+从 GitHub 下载	Download from GitHub
+从 Gitee 下载	Download from Gitee

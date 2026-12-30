@@ -3498,18 +3498,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         upCard.addView(actionRow(Tr.s("下载源") + " · " + ("gitee".equals(curSrc) ? "Gitee" : "GitHub"),
                 new View.OnClickListener() {
                     public void onClick(View v) {
-                        final String[] keys = {"github", "gitee"};
-                        final String[] labels = {"GitHub", "Gitee"};
-                        new android.app.AlertDialog.Builder(SettingsActivity.this)
-                                .setTitle(Tr.s("下载源"))
-                                .setSingleChoiceItems(labels, "gitee".equals(curSrc) ? 1 : 0,
-                                        new android.content.DialogInterface.OnClickListener() {
-                                            public void onClick(android.content.DialogInterface d, int which) {
-                                                Updater.setSource(SettingsActivity.this, keys[which]);
-                                                d.dismiss();
-                                                fillBody();
-                                            }
-                                        }).show();
+                        SourceDialog.show(SettingsActivity.this, Tr.s("下载源"), false, new SourceDialog.Pick() {
+                            public void onPick(String source) {
+                                Updater.setSource(SettingsActivity.this, source);
+                                fillBody();
+                            }
+                        });
                     }
                 }));
         body.addView(upCard);
