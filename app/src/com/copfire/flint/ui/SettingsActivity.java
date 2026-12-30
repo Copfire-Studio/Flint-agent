@@ -2549,6 +2549,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             }
         }));
         body.addView(ops);
+        View gap = new View(this);
+        body.addView(gap, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(12)));
 
         java.util.List<File> files = com.copfire.flint.kernel.AppLog.listFiles(this);
         LinearLayout list = card();
