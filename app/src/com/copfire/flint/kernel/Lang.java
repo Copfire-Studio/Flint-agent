@@ -75,7 +75,6 @@ public final class Lang {
         add("zh-TW", "繁體中文", "繁体中文（中国台湾）", SUPPORTED);
 
         add("en", "English", "英语", SUPPORTED);
-        add("ar", "العربية", "阿拉伯语", SUPPORTED);
         add("ja", "日本語", "日语", PARTIAL);
         add("ko", "한국어", "韩语", PARTIAL);
         add("ru", "Русский", "俄语", PARTIAL);
@@ -86,9 +85,6 @@ public final class Lang {
         add("it", "Italiano", "意大利语", PARTIAL);
 
         // 以下语言菜单可选，界面回退英文
-        add("he", "עברית", "希伯来语", FALLBACK);
-        add("fa", "فارسی", "波斯语", FALLBACK);
-        add("ur", "اردو", "乌尔都语", FALLBACK);
         add("tr", "Türkçe", "土耳其语", FALLBACK);
         add("vi", "Tiếng Việt", "越南语", FALLBACK);
         add("th", "ไทย", "泰语", FALLBACK);
