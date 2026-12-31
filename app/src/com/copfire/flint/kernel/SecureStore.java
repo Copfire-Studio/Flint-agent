@@ -17,7 +17,7 @@ import javax.crypto.spec.GCMParameterSpec;
  * <p>用的是系统 Keystore：密钥材料由系统保管、不可导出，应用只能调用它
  * 做加解密。所以即使把偏好文件拷走，里面也只有密文。
  *
- * <p>没有引入任何第三方库，全部走 framework API。
+ * <p>未有引入任何第三方库，全部走 framework API。
  */
 public final class SecureStore implements SecretCipher {
 

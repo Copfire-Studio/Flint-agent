@@ -57,7 +57,7 @@ public final class QqProtocol {
      * 构造 identify（op=2）。
      *
      * <p>字段与官方 SDK 完全一致：只有 token、intents、shard。
-     * 早期版本照着 Discord 加了 properties，QQ 侧并不需要；
+     * 早期版本按照 Discord 加了 properties，QQ 侧并不需要；
      * 而 shard 缺失会让部分账号被判定为非法握手。
      */
     public static String identify(String accessToken, int intents) {
@@ -124,7 +124,7 @@ public final class QqProtocol {
         public String senderName = "";
         /** 发送者 id（群成员 openid / 好友 openid）。 */
         public String senderId = "";
-        /** 聊天名：群聊用群名（事件里没有则留空），单聊为对方昵称或留空。 */
+        /** 聊天名：群聊用群名（事件里未有则留空），单聊为对方昵称或留空。 */
         public String chatName = "";
 
         /** 用于去重：同一个 msg_id 只处理一次。 */
@@ -178,7 +178,7 @@ public final class QqProtocol {
      * 清理群消息正文。
      *
      * <p>群里 @ 机器人时，正文可能带 {@code <@!123456>} 这样的提及标记，
-     * 也可能只是残留一个前导空格。标记不清掉会让模型不知道要回答什么。
+     * 也可能只是残留一个前导空格。标记不清掉会让模型未知要回答什么。
      */
     public static String cleanContent(String content) {
         if (content == null) return "";

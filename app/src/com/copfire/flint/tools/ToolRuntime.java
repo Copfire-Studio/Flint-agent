@@ -117,7 +117,7 @@ public final class ToolRuntime {
 
         if (isDeviceScope()) {
             File f = p.startsWith("/") ? new File(p) : new File("/sdcard", p);
-            // 全局模式下若没拿到存储权限，明确报错而不是静默返回空目录
+            // 全局模式下若未拿到存储权限，明确报错而不是静默返回空目录
             String ap = f.getAbsolutePath();
             if ((ap.startsWith("/sdcard") || ap.startsWith("/storage"))
                     && !hasStoragePermission()) {
@@ -143,7 +143,7 @@ public final class ToolRuntime {
      * 注册内置工具：让 AI 能给用户出选择题。
      *
      * <p>工具线程会阻塞等用户点选，所以 Agent 会「停下来等你」，
-     * 你选完它拿到结果再继续往下做。
+     * 请选择完它拿到结果再继续往下做。
      */
     private void registerAskTool() {
         JSONObject params = new JSONObject();
@@ -175,9 +175,9 @@ public final class ToolRuntime {
 
         registry.put("ui.ask", new ToolDef("ui.ask",
                 "向用户提出选择题。当有多个可行方案、需要用户拍板，或缺少只有用户才知道的信息时使用。"
-                        + "调用前先用一两句话说明情况（可选配一两行简述各方案的差别），"
+                        + "调用前先用一两句话说明情况（可选配一两行简述各方案的差不要），"
                         + "这段文字会显示在选项卡片上方；然后立刻调用本工具。"
-                        + "调用后不要在本轮再输出别的结论，等用户点完拿到 selected 再继续。",
+                        + "调用后不要在本轮再输出不要的结论，等用户点完拿到 selected 再继续。",
                 params, new ToolExecutor() {
             public String execute(JSONObject args) throws Exception {
                 String question = args.optString("question", "");
@@ -228,7 +228,7 @@ public final class ToolRuntime {
 
         registry.put("shell.run", new ToolDef("shell.run",
                 "在终端里执行一条命令并返回输出。终端是 Alpine Linux 沙箱（proot），带 apk 包管理器，"
-                        + "工作目录 /root；以本应用身份运行，没有 root 就做不了需要 root 的事。",
+                        + "工作目录 /root；以本应用身份运行，未有 root 就做不了需要 root 的事。",
                 params, new ToolExecutor() {
             public String execute(JSONObject args) throws Exception {
                 String cmd = args.optString("command", "");
@@ -442,7 +442,7 @@ public final class ToolRuntime {
                                 String desc = t.optString("description", "");
                                 if (desc.length() > 0) sb.append("：").append(desc);
                             }
-                            return sb.length() == 0 ? "该服务器没有提供工具" : sb.toString();
+                            return sb.length() == 0 ? "该服务器未有提供工具" : sb.toString();
                         }
                         String tool = args.optString("tool", "");
                         if (tool.length() == 0) return "action=call 需要 tool";
@@ -476,7 +476,7 @@ public final class ToolRuntime {
                 params, new ToolExecutor() {
             public String execute(JSONObject args) {
                 String text = args.optString("text", "").trim();
-                if (text.length() == 0) return "没有提供内容";
+                if (text.length() == 0) return "未有提供内容";
                 com.copfire.flint.kernel.MemoryStore m =
                         new com.copfire.flint.kernel.MemoryStore(ctx.getFilesDir());
                 m.append(text);
@@ -565,7 +565,7 @@ public final class ToolRuntime {
                 if (value == null) {
                     JSONObject o = new JSONObject();
                     o.put("ok", false);
-                    o.put("error", "记忆库里没有名为 " + name + " 的条目");
+                    o.put("error", "记忆库里未有名为 " + name + " 的条目");
                     return o.toString();
                 }
                 String res = A11yService.get().setText(index, value);
@@ -581,8 +581,8 @@ public final class ToolRuntime {
 
     /**
      * 注册插件声明的工具（走内置执行器，靠 type 字段分发）。
-     * 返回冲突信息：非空表示整批都没注册，调用方应把这个插件标记为加载失败。
-     * 之所以整批回滚，是因为半个插件在线上比没有插件更难排查。
+     * 返回冲突信息：非空表示整批都未注册，调用方应把这个插件标记为加载失败。
+     * 之所以整批回滚，是因为半个插件在线上比未有插件更难排查。
      */
     public List<String> registerFromPlugin(String pluginId, JSONArray declarations) {
         List<JSONObject> valid = new ArrayList<JSONObject>();
@@ -797,7 +797,7 @@ public final class ToolRuntime {
                 JSONObject o = new JSONObject();
                 o.put("ok", false);
                 o.put("need_a11y", true);
-                o.put("error", "无障碍服务还没开启，屏幕操作暂时不可用");
+                o.put("error", "无障碍服务尚未开启，屏幕操作暂时不可用");
                 o.put("hint", "这不是调用参数的问题。Android 规定无障碍服务必须由用户在系统设置里手动打开，"
                         + "应用无法自行申请。请让用户在设置页点「去开启」，或手动进入"
                         + " 设置 → 无障碍 → 已下载的服务 → Flint 无障碍 打开开关。"
@@ -812,12 +812,12 @@ public final class ToolRuntime {
         if (C.A11Y_DUMP.equals(type)) return "{\"ok\":true,\"pkg\":\"" + escJson(svc.foregroundPackage()) + "\",\"nodes\":" + svc.dump() + "}";
         if ("a11y.screen".equals(type)) {
             String outline = svc.outline(a.optInt("limit", 80));
-            if (outline.length() == 0) return "{\"ok\":false,\"error\":\"当前窗口没有可读节点\"}";
+            if (outline.length() == 0) return "{\"ok\":false,\"error\":\"当前窗口未有可读节点\"}";
             return "{\"ok\":true,\"app\":" + svc.appInfo() + ",\"outline\":\"" + escJson(outline) + "\"}";
         }
         if ("a11y.app".equals(type)) {
             String info = svc.appInfo();
-            if (info.length() == 0) return "{\"ok\":false,\"error\":\"没有前台窗口\"}";
+            if (info.length() == 0) return "{\"ok\":false,\"error\":\"未有前台窗口\"}";
             return "{\"ok\":true,\"app\":" + info + "}";
         }
         if ("a11y.wait".equals(type)) {
@@ -1189,7 +1189,7 @@ public final class ToolRuntime {
                 if (t.equals("settext")) return "输入文字";
                 if (t.equals("scroll")) return "滚动屏幕";
                 if (t.equals("wait")) return "等待界面";
-                if (t.equals("app")) return "识别应用";
+                if (t.equals("app")) return "识不要应用";
                 return "屏幕操作";
             }
             if (name.startsWith("shell")) {

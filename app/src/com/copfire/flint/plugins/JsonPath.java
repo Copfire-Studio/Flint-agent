@@ -11,7 +11,7 @@ public final class JsonPath {
 
     private JsonPath() {}
 
-    /** 找不到返回 null。 */
+    /** 未找到返回 null。 */
     public static Object pick(Object root, String path) {
         if (root == null || path == null) return null;
         String p = path.trim();

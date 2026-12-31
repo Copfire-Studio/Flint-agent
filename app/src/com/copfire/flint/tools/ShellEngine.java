@@ -9,12 +9,12 @@ import java.util.Map;
 
 /**
  * 命令执行：优先用随包带的 busybox（Termux 风格的多合一二进制，ash + wget/tar/unzip/awk/vi 等 300 多个 applet），
- * 找不到时退回系统的 {@code /system/bin/sh}。
+ * 未找到时退回系统的 {@code /system/bin/sh}。
  *
  * <p>busybox 作为 native 库（lib/arm64-v8a/libbusybox.so）随包安装，Android 会把它解到
  * 应用可执行的 lib 目录，规避了 Android 10 起对应用私有目录 exec 的限制。
  *
- * <p>权限边界：以本应用身份运行，只能访问应用有权访问的路径；没有 root 就做不了需要 root 的事。
+ * <p>权限边界：以本应用身份运行，只能访问应用有权访问的路径；未有 root 就做不了需要 root 的事。
  */
 public final class ShellEngine {
 
@@ -40,7 +40,7 @@ public final class ShellEngine {
     }
 
     /** 文件存在，或本身就是一条软链（rootfs 里的 bin/sh 指向 /bin/busybox 这种绝对路径，
-     *  在 Android 宿主文件系统上 exists() 会跟软链目标 → 为 false；只想知道它建没建好要用这个）。 */
+     *  在 Android 宿主文件系统上 exists() 会跟软链目标 → 为 false；只想知道它建未建好要用这个）。 */
     private static boolean present(File f) {
         if (f.exists()) return true;
         try { return java.nio.file.Files.isSymbolicLink(f.toPath()); } catch (Throwable t) { return false; }
@@ -82,12 +82,12 @@ public final class ShellEngine {
         if (alpineReady(ctx)) return true;
         try {
             if (prootPath(ctx) == null) {
-                alpineError = "找不到 libproot.so";
+                alpineError = "未找到 libproot.so";
                 com.copfire.flint.kernel.AppLog.i(ctx, "终端", "Alpine：" + alpineError);
                 return false;
             }
             File root = alpineRoot(ctx);
-            // 用 .dsh-ready 判断是否完整解压过；上次解到一半（没 marker）就整个重来
+            // 用 .dsh-ready 判断是否完整解压过；上次解到一半（未 marker）就整个重来
             if (!present(new File(root, ".dsh-ready"))) {
                 if (root.exists()) deleteTree(root);
                 root.mkdirs();
@@ -102,7 +102,7 @@ public final class ShellEngine {
                 if (!ok || !present(new File(root, "bin/sh"))) {
                     alpineError = "解压 rootfs 失败";
                     com.copfire.flint.kernel.AppLog.i(ctx, "终端", "Alpine：" + alpineError
-                            + "（bin/sh " + (present(new File(root, "bin/sh")) ? "有" : "没有") + "）");
+                            + "（bin/sh " + (present(new File(root, "bin/sh")) ? "有" : "未有") + "）");
                     return false;
                 }
             }
@@ -433,7 +433,7 @@ public final class ShellEngine {
         public String error;
     }
 
-    /** 随包带的 busybox 可执行文件路径；没有就返回 null。
+    /** 随包带的 busybox 可执行文件路径；未有就返回 null。
      *  busybox 用 argv[0] 的 basename 判断要跑哪个 applet，直接执行 libbusybox.so 会报
      *  “applet not found”，所以先建一个名为 busybox 的软链，再通过软链执行。 */
     public static String busybox(Context ctx) {
@@ -584,7 +584,7 @@ public final class ShellEngine {
         return exec(pb, timeoutMs);
     }
 
-    /** 旧接口：系统 sh 直接跑（没有 Context，用不了 busybox）。 */
+    /** 旧接口：系统 sh 直接跑（未有 Context，不可用 busybox）。 */
     public static Result run(String command, int timeoutMs) {
         if (command == null || command.trim().length() == 0) {
             Result r = new Result();

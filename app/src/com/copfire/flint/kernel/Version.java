@@ -87,7 +87,7 @@ public final class Version {
         return rank(tag) < RANK_FINAL;
     }
 
-    /** 阶段等级：alpha=1, beta=2, rc=3, 正式=4，认不出的按正式处理。 */
+    /** 阶段等级：alpha=1, beta=2, rc=3, 正式=4，无法识不要的按正式处理。 */
     static int rank(String tag) {
         List<String> tokens = tailTokens(tag);
         for (String t : tokens) {
@@ -100,7 +100,7 @@ public final class Version {
         return RANK_FINAL;
     }
 
-    /** 阶段序号："1.0 beta 3" → 3；没有序号按 0。 */
+    /** 阶段序号："1.0 beta 3" → 3；未有序号按 0。 */
     static int stageNum(String tag) {
         List<String> tokens = tailTokens(tag);
         for (int i = 0; i < tokens.size(); i++) {

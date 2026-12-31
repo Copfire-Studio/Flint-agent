@@ -10,8 +10,8 @@ import java.util.zip.ZipFile;
  * 把已安装 APK 里的 AndroidManifest.xml 打出来（只读，用于排障）。
  *
  * <p>为什么要自己写：{@code ServiceInfo.permission} 在本机上读出来是 null，
- * 但包里的字节明明带着 {@code android:permission}。要判断是「包里的属性没挂对」
- * 还是「系统读属性时没匹配上」，只能自己按 Android 的规则解一遍 AXML：
+ * 但包里的字节明明带着 {@code android:permission}。要判断是「包里的属性未挂对」
+ * 还是「系统读属性时未匹配上」，只能自己按 Android 的规则解一遍 AXML：
  * 属性最终的身份不是名字，而是 <b>resource map[nameIndex]</b> 里的资源 ID。
  *
  * <p>规则与 AOSP 的 ResXMLTree 一致：属性名在字符串池里的下标 n，
@@ -49,7 +49,7 @@ public final class AxmlDump {
                        .append(" value=").append(a.value).append('\n');
                 }
             }
-            if (!found) out.append("  （没有找到带 A11yService 的 service 元素）\n");
+            if (!found) out.append("  （未有找到带 A11yService 的 service 元素）\n");
         } catch (Throwable t) {
             out.append("解析失败：").append(t).append('\n');
         }
@@ -70,7 +70,7 @@ public final class AxmlDump {
         ZipFile zf = new ZipFile(apk);
         try {
             java.util.zip.ZipEntry e = zf.getEntry(name);
-            if (e == null) throw new Exception("没有 " + name);
+            if (e == null) throw new Exception("未有 " + name);
             InputStream in = zf.getInputStream(e);
             try {
                 java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();

@@ -47,7 +47,7 @@ import java.util.List;
  * 设置页。
  *
  * 设计要点：
- * 1. 模型列表不预设，一律从 /models 接口读取；没有 API Key 时不出模型选项。
+ * 1. 模型列表不预设，一律从 /models 接口读取；未有 API Key 时不出模型选项。
  * 2. 填完 Key（或改接口地址）立即自动拉取，不需要额外点「验证」。
  * 3. 任何选项改动都只更新对应那一行的文字 + 局部动画，不 recreate() 整页。
  */
@@ -163,7 +163,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         qqTick.postDelayed(qqTickRun, 1000);
         refreshValue("__a11y", false);
         refreshA11yHint();
-        // 聊天页的模型弹层可能刚刷新过模型缓存，回到设置页同步一下
+        // 聊天页的模型弹层可能刚刷新过模型缓存，回到设置页同步
         if (modelHost != null) rebuildModelHost(false);
         // 从系统「显示在其他应用上层」页回来：授权了就补上启动
         if (sp.getBoolean(C.KEY_FLOAT_PENDING, false) && FloatService.canOverlay(this)) {
@@ -186,7 +186,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         }
     }
 
-    /** 无障碍没开时在开关行下面常驻一段说明，开了就收起来。 */
+    /** 无障碍未开时在开关行下面常驻一段说明，开了就收起来。 */
     private void refreshA11yHint() {
         if (a11yHintHost == null) return;
         a11yHintHost.removeAllViews();
@@ -198,16 +198,16 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             a11yHintHost.addView(hintRow(Tr.s("无障碍服务已连接，屏幕操作可用。")));
         } else if (st == com.copfire.flint.a11y.A11yState.NOT_LISTED) {
             a11yHintHost.addView(divider());
-            a11yHintHost.addView(hintRow(Tr.s("系统没有列出本应用的无障碍服务，所以无障碍列表里找不到可以打开的开关。")
+            a11yHintHost.addView(hintRow(Tr.s("系统未有列出本应用的无障碍服务，所以无障碍列表里未找到可以打开的开关。")
                     + Tr.s("下面几个入口按顺序试，最后一项会生成一份逐项检查结果。")));
         } else if (st == com.copfire.flint.a11y.A11yState.ON_NOT_CONNECTED) {
             a11yHintHost.addView(divider());
-            a11yHintHost.addView(hintRow(Tr.s("系统里已经打开了这个服务，但当前还没连接上。")
-                    + Tr.s("通常再等一下就好；一直不连的话，把本应用从最近任务里划掉重开一次。")));
+            a11yHintHost.addView(hintRow(Tr.s("系统里已经打开了这个服务，但当前尚未连接上。")
+                    + Tr.s("通常再请稍候即可；一直不连的话，把本应用从最近任务里划掉重开一次。")));
         } else {
             a11yHintHost.addView(divider());
             a11yHintHost.addView(hintRow(Tr.s("屏幕操作依赖系统的无障碍服务，需要你在系统设置里开启一次。")
-                    + Tr.s("点上面那一行会直接跳到本应用的开关页。")));
+                    + Tr.s("点击上方那一行会直接跳到本应用的开关页。")));
         }
 
         // 下面这些在所有未连接状态下都提供，顺序＝建议尝试的顺序
@@ -256,7 +256,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         LinearLayout card = card();
         TextView preview = new TextView(this);
         String cur = mem.read().trim();
-        preview.setText(cur.length() == 0 ? Tr.s("（还没有任何记忆）") : cur);
+        preview.setText(cur.length() == 0 ? Tr.s("（尚未有任何记忆）") : cur);
         preview.setTextSize(13);
         preview.setTextColor(cur.length() == 0 ? Theme.caption() : Theme.text2());
         preview.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -325,7 +325,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(sectionLabel(Tr.s("定时任务")));
         LinearLayout card = card();
         if (all.items().isEmpty()) {
-            card.addView(hintRow(Tr.s("还没有定时任务。新建后，到点会由系统在后台执行，")
+            card.addView(hintRow(Tr.s("尚未有定时任务。新建后，到点会由系统在后台执行，")
                     + Tr.s("结果保存为一个名为「定时任务」分组的会话，并推送一条通知。")));
         }
         for (int i = 0; i < all.items().size(); i++) {
@@ -499,7 +499,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(sectionLabel(Tr.s("MCP 服务器")));
         LinearLayout card = card();
         if (servers.length() == 0) {
-            card.addView(hintRow(Tr.s("还没有接入 MCP 服务器。接入后，每台服务器会成为一个工具")
+            card.addView(hintRow(Tr.s("尚未有接入 MCP 服务器。接入后，每台服务器会成为一个工具")
                     + Tr.s("「mcp.名称」，模型可以先用 action=list 查看它的工具，再调用。")));
         }
         for (int i = 0; i < servers.length(); i++) {
@@ -847,11 +847,11 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         LinearLayout recentCard = card();
         java.util.List<String> recent = com.copfire.flint.kernel.QqConfig.recent(this);
         if (recent.isEmpty()) {
-            recentCard.addView(hintRow(Tr.s("还没有收到过消息。对方发一条消息后，这里会显示它的 openid。")));
+            recentCard.addView(hintRow(Tr.s("尚未有收到过消息。对方发一条消息后，这里会显示它的 openid。")));
         } else {
             for (int i = 0; i < recent.size(); i++) {
                 final String entry = recent.get(i);
-                recentCard.addView(actionRow(entry + Tr.s("  · 点此加入名单"), new View.OnClickListener() {
+                recentCard.addView(actionRow(entry + Tr.s("  · 点击此处加入名单"), new View.OnClickListener() {
                     public void onClick(View v) {
                         java.util.List<String> cur =
                                 com.copfire.flint.kernel.QqConfig.whitelist(SettingsActivity.this);
@@ -927,7 +927,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         java.util.List<String> logs = com.copfire.flint.kernel.QqConfig.logs(this);
         StringBuilder sb = new StringBuilder();
         if (logs.isEmpty()) {
-            sb.append(Tr.s("还没有日志。启用机器人后，握手与事件都会记在这里。"));
+            sb.append(Tr.s("尚未有日志。启用机器人后，握手与事件都会记在这里。"));
         } else {
             for (int i = 0; i < logs.size(); i++) {
                 if (sb.length() > 0) sb.append('\n');
@@ -960,7 +960,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     /**
      * 扫码连接：官方 Agent 接入的三步之一。
      *
-     * <p>只填 appId/appSecret 能连上网关、收到 READY，但机器人没有和这个
+     * <p>只填 appId/appSecret 能连上网关、收到 READY，但机器人未有和这个
      * Agent 建立绑定，控制台会显示「服务未连接」且不推送消息。这里走
      * 官方 connector 的 create_bind_task / poll_bind_result 流程完成绑定。
      */
@@ -1065,7 +1065,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
      * 完整连接测试：换 token → 取网关 → 真正建立 WebSocket → 等 READY。
      *
      * <p>只测 token 是不够的：token 通过而连接失败，才是「app 说连上了、
-     * QQ 说没连上」这种情形的成因。这里把每一步的结果都记进日志。
+     * QQ 说未连上」这种情形的成因。这里把每一步的结果都记进日志。
      */
     private void testQq() {
         final String id = com.copfire.flint.kernel.QqConfig.appId(this);
@@ -1195,8 +1195,8 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     /**
      * 数据管理：导入、导出、清空。
      *
-     * <p>导入按文件内容识别来源（Flint / DeepSeek / ChatGPT / Claude /
-     * 通用 JSON、JSONL），认不出就明确报错，不会假装成功。
+     * <p>导入按文件内容识不要来源（Flint / DeepSeek / ChatGPT / Claude /
+     * 通用 JSON、JSONL），无法识不要就明确报错，不会假装成功。
      */
     private void pageData(LinearLayout body) {
         final com.copfire.flint.kernel.SessionStore st =
@@ -1272,7 +1272,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_SETTINGS_EXPORT);
         } catch (Throwable t) {
-            toast(Tr.s("没有可用的文件保存位置"));
+            toast(Tr.s("未有可用的文件保存位置"));
         }
     }
 
@@ -1285,7 +1285,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_SETTINGS_IMPORT);
         } catch (Throwable t) {
-            toast(Tr.s("没有可用的文件选择器"));
+            toast(Tr.s("未有可用的文件选择器"));
         }
     }
 
@@ -1317,7 +1317,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             public void run() {
                 byte[] data = null;
                 try { data = readBytes(uri); } catch (Throwable ignored) {}
-                String err = (data == null) ? Tr.s("读不到这个文件")
+                String err = (data == null) ? Tr.s("无法读取这个文件")
                         : com.copfire.flint.kernel.AppBackup.importAll(SettingsActivity.this,
                                 new String(data, java.nio.charset.StandardCharsets.UTF_8));
                 // 导入后刷新主题与字号
@@ -1346,7 +1346,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_IMPORT);
         } catch (Throwable t) {
-            toast(Tr.s("没有可用的文件选择器"));
+            toast(Tr.s("未有可用的文件选择器"));
         }
     }
 
@@ -1360,7 +1360,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_EXPORT);
         } catch (Throwable t) {
-            toast(Tr.s("没有可用的文件保存位置"));
+            toast(Tr.s("未有可用的文件保存位置"));
         }
     }
 
@@ -1384,7 +1384,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     data = readBytes(uri);
                 } catch (Throwable ignored) {}
                 if (data == null) {
-                    final String msg = Tr.s("读不到这个文件");
+                    final String msg = Tr.s("无法读取这个文件");
                     runOnUiThread(new Runnable() {
                         public void run() { toast(msg); }
                     });
@@ -1416,7 +1416,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         if (err != null) {
                             new AppDialog.Builder(SettingsActivity.this)
                                     .setTitle(Tr.s("导入失败"))
-                                    .setMessage(err + Tr.s("\n\n能识别的格式：DeepSeek 导出、ChatGPT 导出、")
+                                    .setMessage(err + Tr.s("\n\n能识不要的格式：DeepSeek 导出、ChatGPT 导出、")
                                             + Tr.s("Claude 导出（zip 直读）、本应用的导出包，以及含 role/content 的 JSON 或 JSONL。"))
                                     .setPositiveButton(Tr.s("知道了"), null)
                                     .show();
@@ -1425,7 +1425,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                         new AppDialog.Builder(SettingsActivity.this)
                                 .setTitle(Tr.s("导入完成"))
                                 .setMessage(Tr.s("来源：") + f + Tr.s("\n会话 ") + sa + Tr.s(" 个，消息 ") + ms + Tr.s(" 条。")
-                                        + Tr.s("\n\n回到聊天页，打开会话列表就能看到。"))
+                                        + Tr.s("\n\n回到聊天页，打开会话列表即可看到。"))
                                 .setPositiveButton(Tr.s("知道了"), null)
                                 .show();
                     }
@@ -1494,7 +1494,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     private int savedPage = -1;
     private boolean keyVisible = false;
 
-    /** 外壳只建一次，切页时只换内容，避免整窗重建导致闪一下。 */
+    /** 外壳只建一次，切页时只换内容，避免整窗重建导致闪。 */
     private TextView titleView;
     private LinearLayout bodyBox;
 
@@ -1668,10 +1668,10 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         return String.format(java.util.Locale.US, "%,d", n);
     }
 
-    /** 余额：先显示缓存，点一下重新查。 */
+    /** 余额：先显示缓存，点击重新查。 */
     private String balanceText() {
         String cached = sp.getString("balance_cache", "");
-        if (cached == null || cached.length() == 0) return Tr.s("点此查询");
+        if (cached == null || cached.length() == 0) return Tr.s("点击此处查询");
         return cached;
     }
 
@@ -1740,7 +1740,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     /**
      * 返回键：先回上一级页面，已经在根页面才退出。
      *
-     * <p>之前没有接管返回，按一下就直接把整个设置页关掉，
+     * <p>之前未有接管返回，按就直接把整个设置页关掉，
      * 哪怕正停在三层菜单里。
      */
     @Override
@@ -1859,7 +1859,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         box.addView(fieldLabel(Tr.s("接口地址")));
         box.addView(etBase);
 
-        // 预设地址：点一下填进地址框，仍可继续改
+        // 预设地址：点击填进地址框，仍可继续改
         LinearLayout presets = new LinearLayout(this);
         presets.setOrientation(LinearLayout.HORIZONTAL);
         presets.setPadding(0, dp(6), 0, dp(2));
@@ -2005,7 +2005,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
      * 接口与密钥：改成「配置档案」列表。
      *
      * <p>一份档案 = 一组地址 + 密钥 + 模型。常用多套（官方、中转、本地）
-     * 时可以并存，点一下就切换，不必反复输入密钥。
+     * 时可以并存，点击就切换，不必反复输入密钥。
      */
     private void pageApi(LinearLayout body) {
         final com.copfire.flint.kernel.SessionStore store =
@@ -2074,7 +2074,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             profiles.remove(idx);
                             store.saveProfiles(profiles);
                             toast(Tr.s("已删除「") + nm + "」"
-                                    + (profiles.items().isEmpty() ? Tr.s("，当前没有配置") : ""));
+                                    + (profiles.items().isEmpty() ? Tr.s("，当前未有配置") : ""));
                             fillBody();
                         }
                     }));
@@ -2218,7 +2218,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     public void onClick(View v) {
                         int st = com.copfire.flint.a11y.A11yState.of(SettingsActivity.this);
                         if (st == com.copfire.flint.a11y.A11yState.NOT_LISTED) {
-                            // 服务没被系统列出：无障碍页里根本没有这个开关，先去解除受限设置
+                            // 服务未被系统列出：无障碍页里根本未有这个开关，先去解除受限设置
                             A11yGuide.showDialog(SettingsActivity.this, false);
                             return;
                         }
@@ -2476,7 +2476,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
         } catch (Exception e) {
-            toast(Tr.s("没有可用的浏览器"));
+            toast(Tr.s("未有可用的浏览器"));
         }
     }
 
@@ -2526,7 +2526,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivityForResult(i, REQ_LOG_EXPORT);
         } catch (Throwable t) {
-            toast(Tr.s("没有可用的文件保存位置"));
+            toast(Tr.s("未有可用的文件保存位置"));
         }
     }
 
@@ -2699,7 +2699,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         et.setTextSize(13);
         et.setTextColor(Theme.text());
         et.setHintTextColor(Theme.caption());
-        et.setHint(Tr.s("例如：回答尽量简短，遇到不确定的先承认不知道"));
+        et.setHint(Tr.s("例如：回答尽量简短，遇到不确定的先承认未知"));
         et.setMinLines(5);
         et.setGravity(Gravity.TOP | Gravity.START);
         et.setBackground(Theme.round(Theme.surface2(), Theme.R_SM, this));
@@ -3174,7 +3174,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(sectionLabel(Tr.s("会话")));
         LinearLayout list = card();
         if (sessions.isEmpty()) {
-            list.addView(hintRow(Tr.s("还没有会话")));
+            list.addView(hintRow(Tr.s("尚未有会话")));
         } else {
             java.util.List<SessionMeta> sorted = new java.util.ArrayList<SessionMeta>(sessions);
             java.util.Collections.sort(sorted, new java.util.Comparator<SessionMeta>() {
@@ -3319,7 +3319,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(sectionLabel(Tr.s("会话")));
         LinearLayout list = card();
         if (sessions.isEmpty()) {
-            list.addView(hintRow(Tr.s("还没有会话")));
+            list.addView(hintRow(Tr.s("尚未有会话")));
         } else {
             for (int i = 0; i < sessions.size(); i++) {
                 if (i > 0) list.addView(divider());
@@ -3901,7 +3901,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(c);
 
         if (items.isEmpty()) {
-            body.addView(hintRow(Tr.s("还没有条目。可以把常用网站的账号密码放进来。")));
+            body.addView(hintRow(Tr.s("尚未有条目。可以把常用网站的账号密码放进来。")));
             return;
         }
 
@@ -4018,7 +4018,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         body.addView(c);
 
         if (items.isEmpty()) {
-            body.addView(hintRow(Tr.s("还没有预设。可以写一条比如「我在做一个 Android 项目，用纯 Java」。"))); 
+            body.addView(hintRow(Tr.s("尚未有预设。可以写一条比如「我在做一个 Android 项目，用纯 Java」。"))); 
             return;
         }
 
@@ -4138,7 +4138,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     private void pageTerminal(LinearLayout body) {
         body.addView(sectionLabel(Tr.s("终端")));
         body.addView(hintRow(Tr.s("在应用内执行系统命令，和 AI 用的 shell.run 是同一套执行器。")
-                + Tr.s("以本应用身份运行：没有 root 就做不了需要 root 的事，也读不到别的应用私有目录。")));
+                + Tr.s("以本应用身份运行：未有 root 就做不了需要 root 的事，也无法读取不要的应用私有目录。")));
 
         LinearLayout c = card();
         c.addView(actionRow(Tr.s("打开终端"), new View.OnClickListener() {
@@ -4497,7 +4497,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
 
     private void pageComputer(LinearLayout body) {
         body.addView(sectionLabel(Tr.s("内置虚拟机")));
-        body.addView(hintRow(Tr.s("把内置浏览器的渲染画面实时显示出来——AI 在看什么，这里就能看到什么。")
+        body.addView(hintRow(Tr.s("把内置浏览器的渲染画面实时显示出来——AI 在看什么，这里即可看到什么。")
                 + Tr.s("画面来自浏览器自身的绘制结果，不需要录屏权限。")));
         LinearLayout c = card();
         c.addView(actionRow(Tr.s("打开电脑面板"), new View.OnClickListener() {
@@ -4843,7 +4843,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
     /**
      * 设置页统一的「标题 + 说明 + 分段器」行。
      * 推理等级、文件作用域、主题都走这里，保证视觉与交互一致：
-     * 点一下只重绘这一行，不做整页重建。
+     * 点击只重绘这一行，不做整页重建。
      */
     private View segmentRow(String title, final HintFn hintFn,
                             final ValueIO io, final String[] keys, final String[] labels,
@@ -4942,12 +4942,12 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         List<String> models = cachedModels();
 
         if (key.length() == 0) {
-            // 没有 Key：不给任何模型选项，只提示
+            // 未有 Key：不给任何模型选项，只提示
             modelHost.addView(hintRow(Tr.s("填写 API Key 后自动读取该账号可用的模型")));
         } else if (fetching) {
             modelHost.addView(hintRow(Tr.s("正在读取模型列表\u2026")));
         } else if (!models.isEmpty()) {
-            // 没选过模型（或旧值失效）就先落到第一个，保证主界面有值可用
+            // 未选过模型（或旧值失效）就先落到第一个，保证主界面有值可用
             if (currentModel().length() == 0) {
                 sp.edit().putString(C.KEY_MODEL, models.get(0)).apply();
             }
@@ -5018,7 +5018,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         panel.setBackground(Theme.roundOutlined(Theme.panel(), Theme.R_LG, Theme.border(), this));
         panel.setPadding(dp(6), dp(6), dp(6), dp(6));
 
-        // 列表可能很长：外面套一层 ScrollView，超出 320dp 就能滚
+        // 列表可能很长：外面套一层 ScrollView，超出 320dp 即可滚
         ScrollView scroller = new ScrollView(this);
         scroller.setVerticalScrollBarEnabled(false);
         scroller.addView(panel, new LinearLayout.LayoutParams(
@@ -5129,7 +5129,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                             fetchError = null;
                             if (byUser) toast(Tr.s("读取到 ") + fm.size() + Tr.s(" 个模型"));
                         } else {
-                            fetchError = fe == null ? Tr.s("接口没有返回模型") : fe;
+                            fetchError = fe == null ? Tr.s("接口未有返回模型") : fe;
                             if (byUser) toast(Tr.s("读取失败"));
                         }
                         rebuildModelHost(true);
@@ -5341,7 +5341,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
                     });
                     a.start();
                 } catch (Throwable t) {
-                    // 动画本身不可用时也别留一块遮罩挡住界面
+                    // 动画本身不可用时也不要留一块遮罩挡住界面
                     try { host.removeView(overlay); } catch (Throwable ignored) {}
                 }
             }
@@ -5414,7 +5414,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
         } catch (Exception e) {
-            toast(Tr.s("没有可用的浏览器"));
+            toast(Tr.s("未有可用的浏览器"));
         }
     }
 
@@ -5431,7 +5431,7 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
             public void run() {
                 String err;
                 if (!com.copfire.flint.a11y.A11yAdmin.hasRoot()) {
-                    err = Tr.s("设备没有 root，这条路走不通。请用系统设置或 ADB 打开。");
+                    err = Tr.s("设备未有 root，这条路走不通。请用系统设置或 ADB 打开。");
                 } else {
                     err = com.copfire.flint.a11y.A11yAdmin.enableWithRoot(app);
                 }

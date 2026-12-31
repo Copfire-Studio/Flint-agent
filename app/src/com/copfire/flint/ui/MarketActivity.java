@@ -28,7 +28,7 @@ import java.util.List;
  * 插件市场：从 dshmarket.com 的索引里挑插件，一键装到本地插件目录。
  *
  * <p>只展示能真正跑的：界面类（ui / theme）插件依赖前端渲染体系，
- * 本版跑不了，默认直接隐藏，不拿「装了没反应」去骗人。
+ * 本版跑不了，默认直接隐藏，不拿「装了未反应」去骗人。
  */
 public final class MarketActivity extends Activity {
 
@@ -106,7 +106,7 @@ public final class MarketActivity extends Activity {
         }
     }
 
-    /** 先读磁盘缓存（快），没有再联网拉索引。 */
+    /** 先读磁盘缓存（快），未有再联网拉索引。 */
     private void loadFromDisk() {
         status.setText(Tr.s("正在读取本地缓存…"));
         new Thread(new Runnable() {
@@ -312,7 +312,7 @@ public final class MarketActivity extends Activity {
                         loading = false;
                         if (fl == null) {
                             loadError = fe;
-                            status.setText(Tr.s("读取失败：") + fe + Tr.s("（点这里重试）"));
+                            status.setText(Tr.s("读取失败：") + fe + Tr.s("（点击此处重试）"));
                             status.setOnClickListener(new View.OnClickListener() {
                                 public void onClick(View v) { load(); }
                             });
@@ -413,7 +413,7 @@ public final class MarketActivity extends Activity {
         }
         if (shown.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText(Tr.s("没有匹配的插件"));
+            empty.setText(Tr.s("未有匹配的插件"));
             empty.setTextSize(13);
             empty.setTextColor(Theme.caption());
             empty.setPadding(dp(4), dp(20), dp(4), dp(20));
@@ -518,7 +518,7 @@ public final class MarketActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 final Installer.Result r = (it.path != null && it.path.length() > 0) ? installer().installRepo(it) : installer().install(it.npm, it.version);
-                // 装完立刻重扫，插件列表与模型工具都跟着更新
+                // 装完立刻重扫，插件列表与模型工具都按照更新
                 final PluginManager pm = PluginHub.get();
                 if (r.ok && pm != null) pm.rescan();
                 runOnUiThread(new Runnable() {

@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * 终端：应用内集成的 Termux 风格终端。
  *
  * <p>优先使用随包带的 busybox（ash + wget/tar/unzip/awk/vi 等 300 多个 applet），
- * 没有时退回系统 /system/bin/sh。会话是持久的：同一个 shell 进程，cd、export 都会保留。
+ * 未有时退回系统 /system/bin/sh。会话是持久的：同一个 shell 进程，cd、export 都会保留。
  */
 public final class TerminalActivity extends Activity {
 
@@ -165,7 +165,7 @@ public final class TerminalActivity extends Activity {
 
     private boolean preparing;
 
-    /** 终端底层固定为 Linux rootfs（Alpine + proot）；没准备好时先解压再启动。 */
+    /** 终端底层固定为 Linux rootfs（Alpine + proot）；未准备好时先解压再启动。 */
     private void startSession() {
         if (!ShellEngine.useAlpine(this)) {
             if (preparing) return;
@@ -254,7 +254,7 @@ public final class TerminalActivity extends Activity {
             synchronized (pending) { s = pending.toString(); }
             Matcher m = DONE.matcher(s);
             if (!m.find()) {
-                // 没有结束标记：把已经完整的行先打出来
+                // 未有结束标记：把已经完整的行先打出来
                 int nl = s.lastIndexOf('\n');
                 if (nl > 0) {
                     final String done = clean(s.substring(0, nl + 1));

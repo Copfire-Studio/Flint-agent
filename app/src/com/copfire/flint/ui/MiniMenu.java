@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 右键式小菜单。
  *
- * <p>长按文件夹、长按会话弹出的就是它：贴着被按的那一行出现，宽度跟着文字走，
+ * <p>长按文件夹、长按会话弹出的就是它：贴着被按的那一行出现，宽度按照文字走，
  * 不像对话框那样铺满整屏。菜单项可以带一个「子菜单」回调，用来做三级菜单
  * （会话 → 移到分组 → 具体分组）。
  */
@@ -40,7 +40,7 @@ public final class MiniMenu {
             return new Item(label, false, action, null);
         }
 
-        /** 灰色的项（例如当前分组：点了也没意义）。 */
+        /** 灰色的项（例如当前分组：点了也未意义）。 */
         public static Item dim(String label) {
             return new Item(label, true, null, null);
         }

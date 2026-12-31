@@ -93,7 +93,7 @@ public final class Presets {
         write(c, arr);
     }
 
-    /** 所有启用条目的拼接文本；没有则返回空串。 */
+    /** 所有启用条目的拼接文本；未有则返回空串。 */
     public static String activeText(Context c) {
         List<Item> items = all(c);
         StringBuilder sb = new StringBuilder();

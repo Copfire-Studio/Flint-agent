@@ -55,7 +55,7 @@ final class PluginSection {
         List<PluginManager.Info> list = m.list();
         if (list.isEmpty()) {
             TextView t = new TextView(a);
-            t.setText(Tr.s("还没有任何插件。点上面的「查看插件格式示例」可以写入一个能直接跑的示例。"));
+            t.setText(Tr.s("尚未有任何插件。点击上方的「查看插件格式示例」可以写入一个能直接跑的示例。"));
             t.setTextSize(12);
             t.setTextColor(Theme.caption());
             t.setPadding(host.dp(16), host.dp(12), host.dp(16), host.dp(14));
@@ -170,7 +170,7 @@ final class PluginSection {
         if (info.error != null) return Tr.s("加载失败：") + info.error;
         if (info.pending) return Tr.s("等待 JS 运行时就绪…");
         if ("js".equals(info.kind) && info.toolCount == 0) {
-            return Tr.s("没有注册任何工具（只支持 ctx.tools.register 的插件）");
+            return Tr.s("未有注册任何工具（只支持 ctx.tools.register 的插件）");
         }
         StringBuilder sb = new StringBuilder();
         sb.append(info.toolCount).append(Tr.s(" 个工具"));
@@ -195,7 +195,7 @@ final class PluginSection {
     private void detail(PluginManager.Info info) {
         StringBuilder sb = new StringBuilder();
         sb.append(info.description == null || info.description.length() == 0
-                ? Tr.s("（没有写描述）") : info.description);
+                ? Tr.s("（未有写描述）") : info.description);
         sb.append("\n\nid：").append(info.id);
         sb.append(Tr.s("\n版本：")).append(info.version);
         if (info.author != null && info.author.length() > 0) {
@@ -288,7 +288,7 @@ final class PluginSection {
         PluginStore store = host.pluginMgr().store();
         File dir = store.ensureDirs();
         if (dir == null) {
-            host.toast(Tr.s("没有可写的插件目录，请检查存储权限"));
+            host.toast(Tr.s("未有可写的插件目录，请检查存储权限"));
             return;
         }
         File target = new File(new File(dir, "sample"), "plugin.json");

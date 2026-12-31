@@ -81,7 +81,7 @@ public final class SessionStore {
         return arr;
     }
 
-    /** 当前分支末端；没有记录时取最后一条。 */
+    /** 当前分支末端；未有记录时取最后一条。 */
     public String leafOf(String id, JSONArray all) {
         String leaf = sp.getString("leaf_" + id, "");
         if (leaf.length() == 0) return Conversation.lastId(all);
@@ -409,7 +409,7 @@ public final class SessionStore {
         updateMeta(id, deriveTitle(all), System.currentTimeMillis());
     }
 
-    /** 重命名分组：组内会话一起跟着改名。 */
+    /** 重命名分组：组内会话一起按照改名。 */
     public void renameGroup(String from, String to) {
         bump();
         if (from == null || to == null) return;
@@ -434,7 +434,7 @@ public final class SessionStore {
     // ------------------------------------------------------------ API 配置档案
 
     /** 读取配置档案；首次运行时用旧的单份设置迁移出「默认」档案。 */
-    /** 当前档案的 API Key；没有档案时退回旧单份键。 */
+    /** 当前档案的 API Key；未有档案时退回旧单份键。 */
     public String activeKey() {
         Profiles.Profile cur = profiles().active();
         if (cur != null && cur.apiKey != null && cur.apiKey.trim().length() > 0) {
@@ -444,7 +444,7 @@ public final class SessionStore {
         return k == null ? "" : k.trim();
     }
 
-    /** 当前档案的接口地址；没有档案时退回旧单份键。 */
+    /** 当前档案的接口地址；未有档案时退回旧单份键。 */
     public String activeBase() {
         Profiles.Profile cur = profiles().active();
         if (cur != null && cur.baseUrl != null && cur.baseUrl.trim().length() > 0) {

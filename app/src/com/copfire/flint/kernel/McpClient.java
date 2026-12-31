@@ -13,7 +13,7 @@ import java.net.URL;
  * 极简 MCP 客户端（HTTP 传输）。
  *
  * <p>MCP 就是 JSON-RPC 2.0：{@code tools/list} 拿工具清单，
- * {@code tools/call} 调工具。这里不实现 stdio 传输——Android 上没有
+ * {@code tools/call} 调工具。这里不实现 stdio 传输——Android 上未有
  * child_process，起不了本地子进程式服务器；HTTP 型与本项目已有的
  * 网络能力天然契合。
  */

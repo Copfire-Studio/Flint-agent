@@ -58,16 +58,16 @@ public final class MainActivity extends Activity {
     private EditText input;
     private FrameLayout sendBtn;
     private IconView sendIcon;
-    /** 「继续思考」胶囊：暂停后出现，点它接着上次的回答写。 */
+    /** 「继续思考」胶囊：暂停后出现，点击该项接着上次的回答写。 */
     private TextView continuePill;
-    /** 报错胶囊：请求失败时显示原因，点它复制完整报错。 */
+    /** 报错胶囊：请求失败时显示原因，点击该项复制完整报错。 */
     private TextView errorCapsule;
     private String lastErrorText = "";
     /** 本轮是否已经显示过报错胶囊 / 本轮收到的正文字数（用于判断“空回复”）。 */
     private boolean errorShown = false;
     private int runTextChars = 0;
     private TextView titleView;
-    /** 运行中的工具胶囊，按工具名排队；onToolResult 只带名字，没有调用 id。 */
+    /** 运行中的工具胶囊，按工具名排队；onToolResult 只带名字，未有调用 id。 */
     private final java.util.Map<String, java.util.ArrayDeque<ToolPill>> runningPills =
             new java.util.HashMap<String, java.util.ArrayDeque<ToolPill>>();
 
@@ -126,7 +126,7 @@ public final class MainActivity extends Activity {
         Theme.init(this);
         Theme.applySystemBars(this);
         com.copfire.flint.kernel.AppLog.i(this, "启动", "版本 " + C.VERSION);
-        // 顺手把日志发一份到「下载」目录，万一卡死/打不开也能用文件管理拿到
+        // 顺手把日志发一份到「下载」目录，万一卡死/无法打开也能用文件管理拿到
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -136,7 +136,7 @@ public final class MainActivity extends Activity {
             }
         }, "log-publish").start();
 
-        // 主题自检：确认系统有没有按清单里的 android:theme 应用我们的样式
+        // 主题自检：确认系统有未有按清单里的 android:theme 应用我们的样式
         try {
             android.content.pm.ActivityInfo ai = getPackageManager()
                     .getActivityInfo(getComponentName(), 0);
@@ -149,14 +149,14 @@ public final class MainActivity extends Activity {
             com.copfire.flint.kernel.AppLog.i(this, "启动", "ActivityInfo.theme=0x"
                     + Integer.toHexString(ai.theme) + " res=" + thName);
         } catch (Throwable ignored) {}
-        // 不管清单有没有生效，这里再手动应用一次我们的主题
+        // 不管清单有未有生效，这里再手动应用一次我们的主题
         try {
             setTheme(0x7F030000);
         } catch (Throwable t) {
             com.copfire.flint.kernel.AppLog.i(this, "启动", "setTheme 失败：" + t);
         }
 
-        // 自检：主题里的启动预览相关属性到底有没有生效（排查启动白页用）
+        // 自检：主题里的启动预览相关属性到底有未有生效（排查启动白页用）
         try {
             android.content.res.TypedArray ta = getTheme().obtainStyledAttributes(new int[]{
                     android.R.attr.windowDisablePreview,
@@ -229,7 +229,7 @@ public final class MainActivity extends Activity {
                 });
             }
         });
-        // 屏幕工具发现无障碍没开时，回到 UI 线程弹一次「去开启」引导
+        // 屏幕工具发现无障碍未开时，回到 UI 线程弹一次「去开启」引导
         A11yGuide.install(new A11yGuide.Host() {
             public void showA11yPrompt() {
                 runOnUiThread(new Runnable() {
@@ -240,7 +240,7 @@ public final class MainActivity extends Activity {
             }
         });
         plugins = new PluginManager(this, bus, tools);
-        // 内置插件 + 用户 plugin.json 插件一起装配（目录可能还没有，reload 会建出来）
+        // 内置插件 + 用户 plugin.json 插件一起装配（目录可能尚未有，reload 会建出来）
         plugins.reload();
         // 设置页要操作同一份注册表，否则切换开关影响不到真正跑模型的那套工具
         com.copfire.flint.plugins.PluginHub.install(plugins);
@@ -273,7 +273,7 @@ public final class MainActivity extends Activity {
      * 启动时查一次更新。
      *
      * <p>只有「开着自动检查」且距上次检查超过一天才联网——未鉴权的 GitHub API
-     * 有 60 次/小时限流，每次切回应用都查既没必要也容易被限流。
+     * 有 60 次/小时限流，每次切回应用都查既未必要也容易被限流。
      *
      * <p>同一版本用户点过「稍后」就不再弹，只能去设置页手动检查。
      */
@@ -314,7 +314,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
         } catch (Exception e) {
-            addNotice(Tr.s("没有可用的浏览器打开下载页"));
+            addNotice(Tr.s("未有可用的浏览器打开下载页"));
         }
     }
 
@@ -327,7 +327,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /** 每次启动只提醒一次「无障碍被系统关掉了」，别反复弹。 */
+    /** 每次启动只提醒一次「无障碍被系统关掉了」，不要反复弹。 */
     private boolean a11yNotified = false;
 
     /** 长按消息弹出的菜单；点选项后要关掉它 */
@@ -341,21 +341,21 @@ public final class MainActivity extends Activity {
      * 无障碍自检：连上过、现在却掉了，就给一条可点的提示。
      *
      * <p>不少 ROM 在应用被划掉、或被内存清理时会把无障碍开关一起关掉。
-     * 用户不会去翻系统设置，所以这里主动告诉他，并且一点就能重开。
+     * 用户不会去翻系统设置，所以这里主动告诉他，并且一点即可重开。
      */
-    /** 系统语音识别器；同一时刻只保留一个。 */
+    /** 系统语音识不要器；同一时刻只保留一个。 */
     private android.speech.SpeechRecognizer recognizer;
 
     /**
      * 语音输入。
      *
-     * <p>用系统 SpeechRecognizer，不引入第三方 SDK。设备上没有可用的
-     * 识别服务时直接说明，不做无声失败。
+     * <p>用系统 SpeechRecognizer，不引入第三方 SDK。设备上未有可用的
+     * 识不要服务时直接说明，不做无声失败。
      */
     private void startVoiceInput() {
         try {
             if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
-                Snack.show(this, Tr.s("这台设备没有可用的语音识别服务"));
+                Snack.show(this, Tr.s("这台设备未有可用的语音识不要服务"));
                 return;
             }
             if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
@@ -377,7 +377,7 @@ public final class MainActivity extends Activity {
                 public void onBufferReceived(byte[] b) {}
                 public void onEndOfSpeech() {}
                 public void onError(int code) {
-                    Snack.show(MainActivity.this, Tr.s("没听清，再试一次"));
+                    Snack.show(MainActivity.this, Tr.s("未听清，请重试"));
                 }
                 public void onResults(android.os.Bundle b) {
                     String text = firstResult(b);
@@ -413,7 +413,7 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * Android 13 起通知是运行时权限。拿不到不会崩，但前台服务的常驻通知
+     * Android 13 起通知是运行时权限。无法获取不会崩，但前台服务的常驻通知
      * 与任务完成提示都不会显示，所以首次进入时问一次。
      */
     /**
@@ -427,7 +427,7 @@ public final class MainActivity extends Activity {
             // 只有用户主动选了「一小时内不触发」才静音；默认每次都判断
             if (System.currentTimeMillis() < prefs().getLong("care_muted_until", 0)) return;
 
-            // 关键词命中时立刻弹，不等模型：这种情况没必要多等一次往返
+            // 关键词命中时立刻弹，不等模型：这种情况未必要多等一次往返
             if (com.copfire.flint.kernel.CareCheck.looksDistressed(text)) {
                 showCareDialog();
                 return;
@@ -504,10 +504,10 @@ public final class MainActivity extends Activity {
             autoKeepAlive();
             return;
         }
-        if (!sp.getBoolean("a11y_was_on", false)) return;   // 从来没开过，不打扰
+        if (!sp.getBoolean("a11y_was_on", false)) return;   // 从来未开过，不打扰
         a11yNotified = true;
 
-        // 有 root 就先自己修：这类「每次重开都要手动开一遍」的问题，写回设置就能省掉
+        // 有 root 就先自己修：这类「每次重开都要手动开一遍」的问题，写回设置即可省掉
         if (com.copfire.flint.a11y.A11yAdmin.hasRoot()) {
             new Thread(new Runnable() {
                 public void run() {
@@ -517,7 +517,7 @@ public final class MainActivity extends Activity {
                             if (err == null) {
                                 Snack.show(MainActivity.this, Tr.s("无障碍已用 root 自动恢复"));
                             } else {
-                                addIconNotice(IconView.WRENCH, Tr.s("无障碍没能自动恢复 · 点此手动开启"),
+                                addIconNotice(IconView.WRENCH, Tr.s("无障碍未能自动恢复 · 点击此处手动开启"),
                                         manualA11yFix());
                             }
                         }
@@ -527,11 +527,11 @@ public final class MainActivity extends Activity {
             return;
         }
 
-        // 没 root：弹出说明，比聊天里一行小字更容易被看见
+        // 未 root：弹出说明，比聊天里一行小字更容易被看见
         addIconNotice(IconView.WRENCH,
                 state == com.copfire.flint.a11y.A11yState.ON_NOT_CONNECTED
-                        ? Tr.s("无障碍服务没连上 · 点此重试")
-                        : Tr.s("无障碍被系统关掉了 · 点此重新开启"),
+                        ? Tr.s("无障碍服务未连上 · 点击此处重试")
+                        : Tr.s("无障碍被系统关掉了 · 点击此处重新开启"),
                 manualA11yFix());
         scrollBottom();
     }
@@ -539,8 +539,8 @@ public final class MainActivity extends Activity {
     /**
      * 无障碍连上之后，默认挂一条常驻通知把进程吊住。
      *
-     * <p>「每次重开应用无障碍就没了」的根源是进程被回收，服务跟着走。
-     * 这个问题不解决，光提示用户去重开开关没有意义。只自动开一次，
+     * <p>「每次重开应用无障碍就未了」的根源是进程被回收，服务按照走。
+     * 这个问题不解决，光提示用户去重开开关未有意义。只自动开一次，
      * 用户在 设置 → 悬浮窗 里关掉之后就不再自动打开。
      */
     private void autoKeepAlive() {
@@ -563,7 +563,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        // 初始化还没跑（第一帧的启动画面期间），这里先不动，等 boot() 结束会再调一次
+        // 初始化尚未跑（第一帧的启动画面期间），这里先不动，等 boot() 结束会再调一次
         if (!bootDone) return;
         resumeWork();
     }
@@ -595,7 +595,7 @@ public final class MainActivity extends Activity {
         // 用户可能在设置页改了插件开关，或直接改了 plugin.json：
         // 空闲时重扫一次，保证模型下一轮看到的工具是最新的（生成中不动，避免抽掉正在等的工具）
         if (!running && plugins != null) plugins.reload();
-        // 在设置/QQ 机器人等别处删过、清空过会话：回到聊天页立刻按最新数据重绘，避免还显示旧消息
+        // 在设置/QQ 机器人等不要处删过、清空过会话：回到聊天页立刻按最新数据重绘，避免还显示旧消息
         if (!running && SessionStore.revision() != lastSessionsRev) {
             lastSessionsRev = SessionStore.revision();
             renderHistory();
@@ -618,9 +618,9 @@ public final class MainActivity extends Activity {
     /**
      * 返回键：先关抽屉，再退回聊天页，最后才交给系统。
      *
-     * <p>抽屉是自绘的（不是 DrawerLayout），系统不知道它开着，
-     * 所以必须自己拦一下，否则按返回会直接退出应用，
-     * 看起来就像「一下子退了很多层」。
+     * <p>抽屉是自绘的（不是 DrawerLayout），系统未知它开着，
+     * 所以必须自己拦，否则按返回会直接退出应用，
+     * 看起来就像「子退了很多层」。
      */
     @Override
     public void onBackPressed() {
@@ -727,7 +727,7 @@ public final class MainActivity extends Activity {
         messages.setOrientation(LinearLayout.VERTICAL);
         messages.setClipChildren(false);
         // 内容高度变化（思考块收起、胶囊移除、状态条出现…）后重新贴底：
-        // 之前靠 fullScroll 的 post 时机太早，布局没完就滚，结果跳回上面去了
+        // 之前靠 fullScroll 的 post 时机太早，布局未完就滚，结果跳回上面去了
         messages.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             public void onLayoutChange(View v, int l, int t, int r, int b,
                                        int ol, int ot, int or, int ob) {
@@ -1076,7 +1076,7 @@ public final class MainActivity extends Activity {
         modelList.setOrientation(LinearLayout.VERTICAL);
 
         if (ps.items().isEmpty()) {
-            TextView empty = popupHint(Tr.s("还没有配置 AI 服务商 · 点此添加"));
+            TextView empty = popupHint(Tr.s("尚未有配置 AI 服务商 · 点击此处添加"));
             empty.setTextColor(Theme.link());
             empty.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -1105,8 +1105,8 @@ public final class MainActivity extends Activity {
                 missingCache = true;
                 String err = modelsErrorByBase.get(pf.baseUrl == null ? "" : pf.baseUrl);
                 TextView pending = popupHint(err != null
-                        ? (Tr.s("读取失败：") + err + Tr.s(" · 点此重试"))
-                        : (activeProfile ? Tr.s("读取中…") : Tr.s("点这里读取该接口的模型")));
+                        ? (Tr.s("读取失败：") + err + Tr.s(" · 点击此处重试"))
+                        : (activeProfile ? Tr.s("读取中…") : Tr.s("点击此处读取该接口的模型")));
                 pending.setTextColor(err != null ? Theme.danger() : Theme.link());
                 pending.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) { fetchModelsFor(idx); }
@@ -1281,7 +1281,7 @@ public final class MainActivity extends Activity {
                 prefs().edit().putString(C.KEY_FS_SCOPE, C.SCOPE_DEVICE).apply();
                 Snack.show(this, Tr.s("已切换到全局作用域"));
             } else {
-                Snack.show(this, Tr.s("没有存储权限，保持工作区"));
+                Snack.show(this, Tr.s("未有存储权限，保持工作区"));
             }
         }
     }
@@ -1358,12 +1358,12 @@ public final class MainActivity extends Activity {
     private void doCompact() {
         JSONArray hist = sessions.loadCurrentHistory();
         if (hist.length() == 0) {
-            Snack.show(this, Tr.s("当前会话还没有内容"));
+            Snack.show(this, Tr.s("当前会话尚未有内容"));
             return;
         }
         String sessId = sessions.currentId();
         if (com.copfire.flint.kernel.Conversation.forkCount(sessions.loadHistory(sessId)) > 0) {
-            Snack.show(this, Tr.s("这个会话有分支，暂不压缩：压缩会删掉较早的消息，分支会跟着丢"));
+            Snack.show(this, Tr.s("这个会话有分支，暂不压缩：压缩会删掉较早的消息，分支会按照丢"));
             return;
         }
         HistoryCompactor.Report rep = HistoryCompactor.fit(hist, 24000, 14000);
@@ -1373,7 +1373,7 @@ public final class MainActivity extends Activity {
             addNotice("↻ " + rep.describe());
             Snack.show(this, Tr.s("已压缩对话历史"));
         } else {
-            Snack.show(this, Tr.s("历史还没到需要压缩的长度"));
+            Snack.show(this, Tr.s("历史尚未到需要压缩的长度"));
         }
         scrollBottom();
     }
@@ -1428,7 +1428,7 @@ public final class MainActivity extends Activity {
 
     /** 构建一次，之后复用，避免每次点击都 inflate 一遍导致掉帧。 */
     private void buildCommandCard() {
-        if (cmdCard != null && cmdPopup != null) return;   // 已建过，别重复
+        if (cmdCard != null && cmdPopup != null) return;   // 已建过，不要重复
         if (cmdPopup != null) {
             try { cmdPopup.dismiss(); } catch (Throwable ignored) {}
             cmdPopup = null;
@@ -1598,7 +1598,7 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
-    /** 执行插件命令；返回 false 表示没有匹配的命令（按普通消息发出去）。 */
+    /** 执行插件命令；返回 false 表示未有匹配的命令（按普通消息发出去）。 */
     private boolean runPluginCommand(String text) {
         String body = text.substring(1).trim();
         if (body.length() == 0) return false;
@@ -1637,7 +1637,7 @@ public final class MainActivity extends Activity {
                 } catch (Exception e) {
                     out = res;
                 }
-                final String show = out.length() == 0 ? Tr.s("（命令没有输出）") : out;
+                final String show = out.length() == 0 ? Tr.s("（命令未有输出）") : out;
                 runOnUiThread(new Runnable() {
                     public void run() {
                         addAssistantBubble(show);
@@ -1847,10 +1847,10 @@ public final class MainActivity extends Activity {
     private static boolean splashDone = false;
 
     /**
-     * 开屏动画：屏幕中间一个应用图标，除此之外什么都没有。
+     * 开屏动画：屏幕中间一个应用图标，除此之外什么都未有。
      *
-     * <p>图标直接从 PackageManager 取（本工程没有 R 类，走资源 ID 反而不方便），
-     * 淡入 + 轻微放大，停一下再整体淡出，然后移除遮罩——期间不拦截点击之外的任何东西。
+     * <p>图标直接从 PackageManager 取（本工程未有 R 类，走资源 ID 反而不方便），
+     * 淡入 + 轻微放大，停再整体淡出，然后移除遮罩——期间不拦截点击之外的任何内容。
      */
     private void playSplash() {
         if (splashDone) return;
@@ -2534,7 +2534,7 @@ public final class MainActivity extends Activity {
 
     private void newSession() {
         if (running) loop.cancel();
-        AskBridge.cancelPending();   // 卡片会随界面重建消失，别让工具线程干等
+        AskBridge.cancelPending();   // 卡片会随界面重建消失，不要让工具线程干等
         sessions.newSession(Tr.s("新对话"));
         closeDrawer();
         renderHistory();
@@ -2603,7 +2603,7 @@ public final class MainActivity extends Activity {
      * 把一条分支路径的增量合并回完整历史，并把 leaf 指到末端。
      *
      * <p>Agent 循环只拿到当前分支的路径，它追加的消息不带 id/parent；
-     * 这里补上再并回全量，别的分支原样保留。
+     * 这里补上再并回全量，不要的分支原样保留。
      */
     private String commitPath(String sessId, JSONArray all, JSONArray path, int from, String startLeaf) {
         String leaf = com.copfire.flint.kernel.Conversation.mergeAppended(all, path, from, startLeaf);
@@ -2623,7 +2623,7 @@ public final class MainActivity extends Activity {
         continuePill = null;
         JSONArray hist = sessions.loadCurrentHistory();
         // 卡片直接从历史里重建：问题和选项在 tool_calls 参数里，
-        // 用户的选择在紧跟着的 tool 结果里，一份数据就够
+        // 用户的选择在紧按照的 tool 结果里，一份数据就够
         java.util.Map<Integer, java.util.List<AskLog.Card>> cards = AskLog.byIndex(hist);
 
         // 重绘时旧视图会被移除，映射必须重建，否则「选择文本」可能
@@ -2689,7 +2689,7 @@ public final class MainActivity extends Activity {
             //
             // 之前两个问题都出在这里：
             //  · 用户消息下面也挂一行，于是那一行夹在提问和回答之间，看起来「跑到上面去了」；
-            //  · 空消息（只有工具轮）也挂一行，就出现「没有文字的地方有一排按钮」。
+            //  · 空消息（只有工具轮）也挂一行，就出现「未有文字的地方有一排按钮」。
             // 用户消息的操作走长按菜单，位置不再跳动。
             boolean rendered = messages.getChildCount() > before;
             if (nodeId.length() > 0) {
@@ -2736,7 +2736,7 @@ public final class MainActivity extends Activity {
         messages.addView(continuePill, lp);
     }
 
-    /** 历史里的报错 / 提示胶囊（role=notice）：重开 app 也还在，点一下复制。 */
+    /** 历史里的报错 / 提示胶囊（role=notice）：重开 app 也还在，点击复制。 */
     private void addNoticeCapsule(final String text) {
         if (text == null || text.length() == 0) return;
         String one = text.replace("\n", " ").replace("\r", " ").trim();
@@ -2775,7 +2775,7 @@ public final class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
-    /** 报错胶囊：把接口返回的原因显示出来，点一下复制全文。 */
+    /** 报错胶囊：把接口返回的原因显示出来，点击复制全文。 */
     private void addErrorCapsule(String detail) {
         dropErrorCapsule();
         lastErrorText = detail == null ? "" : detail;
@@ -2884,7 +2884,7 @@ public final class MainActivity extends Activity {
     /**
      * 一个带淡色底的图标按钮。
      *
-     * <p>底色是必要的：图标是描边路径，万一某台设备上路径没画出来，
+     * <p>底色是必要的：图标是描边路径，万一某台设备上路径未画出来，
      * 至少还看得见一个按钮，而不是整行空白。
      */
     private View iconButton(int icon, boolean enabled, final View.OnClickListener click) {
@@ -2928,7 +2928,7 @@ public final class MainActivity extends Activity {
     private void selectText(String nodeId) {
         final String all = collectNodeText(nodeId);
         if (all == null || all.trim().length() == 0) {
-            Snack.show(this, Tr.s("这条消息没有可选择的文字"));
+            Snack.show(this, Tr.s("这条消息未有可选择的文字"));
             return;
         }
         final android.app.Dialog d = new android.app.Dialog(this);
@@ -3087,7 +3087,7 @@ public final class MainActivity extends Activity {
         JSONObject node = all.optJSONObject(i);
         String parent = node == null ? "" : node.optString("parent", "");
         if (parent.length() == 0) {
-            Snack.show(this, Tr.s("这条没有对应的提问，无法重新生成"));
+            Snack.show(this, Tr.s("这条未有对应的提问，无法重新生成"));
             return;
         }
         final String startLeaf = parent;
@@ -3210,7 +3210,7 @@ public final class MainActivity extends Activity {
     /** 朗读某条回答：已在该条朗读中则停止。 */
     private void speakNode(String nodeId) {
         if (!Speaker.available()) {
-            Snack.show(this, Tr.s("这台设备没有可用的语音引擎"));
+            Snack.show(this, Tr.s("这台设备未有可用的语音引擎"));
             return;
         }
         JSONArray all = sessions.loadHistory(sessions.currentId());
@@ -3388,7 +3388,7 @@ public final class MainActivity extends Activity {
      * 可复用 Markdown 容器。
      *
      * 流式输出时不能每收到一个 token 就重建整棵 View 树（会明显卡顿），
-     * 所以这里做两级处理：内容没变就不重绘；变化时 120ms 节流一次。
+     * 所以这里做两级处理：内容未变就不重绘；变化时 120ms 节流一次。
      */
     private class AiBlock extends LinearLayout {
         private String src = "";
@@ -3678,7 +3678,7 @@ public final class MainActivity extends Activity {
      * 居中细灰字提示（不参与对话语义，只做状态说明）。
      * 上下文压缩、无障碍未开启这类「系统层」变化用这个展示。
      */
-    /** 带自绘图标的一行提示：符号也走 IconView，不依赖字体里有没有对应的 emoji。 */
+    /** 带自绘图标的一行提示：符号也走 IconView，不依赖字体里有未有对应的 emoji。 */
     private void addIconNotice(int iconType, String text) {
         addIconNotice(iconType, text, null);
     }
@@ -3834,7 +3834,7 @@ public final class MainActivity extends Activity {
     /**
      * 强度档位在界面上的显示名。
      *
-     * <p>显示的是真正发给接口的取值，避免界面写着「最大强度」而请求里其实没带参数
+     * <p>显示的是真正发给接口的取值，避免界面写着「最大强度」而请求里其实未带参数
      * 这种对不上的情况。
      */
     private static String effortLabel(String level) {
@@ -3915,10 +3915,10 @@ public final class MainActivity extends Activity {
             }
         } catch (Throwable ignored) {}
         sb.append("【终端】可以用 shell__run 执行命令：终端是 Alpine Linux 沙箱（proot，有 apk 包管理器、bash、git 等，"
-                + "工作目录 /root；可用 apk add 安装更多软件），以本应用身份运行，没有 root；"
+                + "工作目录 /root；可用 apk add 安装更多软件），以本应用身份运行，未有 root；"
                 + "查设备信息、装工具、下载处理文件时用它。\n");
         sb.append("【当前时间】").append(nowLine()).append("\n");
-        sb.append("需要日期、星期、时间时直接以上面这行为准，不要猜测，也不要说自己拿不到时间。\n");
+        sb.append("需要日期、星期、时间时直接以上面这行为准，不要猜测，也不要说自己无法获取时间。\n");
         sb.append("工具失败要如实说明，不要编造结果。\n");
         sb.append("【问用户】");
         sb.append("当存在多个都可行的方案、需要用户拍板，或缺少只有用户才知道的信息（偏好、账号、路径、要删哪些）时，")
@@ -3956,12 +3956,12 @@ public final class MainActivity extends Activity {
         pausedNow = true;
         com.copfire.flint.kernel.RunStatus.pause();
         loop.pause();
-        // 工具线程可能正卡在「等你选」上，一并放行，否则会干等到超时
+        // 工具线程可能正卡在「等请选择」上，一并放行，否则会干等到超时
         AskBridge.cancelPending(Tr.s("已暂停"));
         Snack.show(this, Tr.s("已暂停，点「继续思考」接着写"));
     }
 
-    /** 历史里最后一条 assistant 是不是被暂停中断的（中间没有新提问就算）。 */
+    /** 历史里最后一条 assistant 是不是被暂停中断的（中间未有新提问就算）。 */
     private static boolean tailInterrupted(JSONArray hist) {
         for (int i = hist.length() - 1; i >= 0; i--) {
             JSONObject o = hist.optJSONObject(i);
@@ -3992,13 +3992,13 @@ public final class MainActivity extends Activity {
         if (!interrupted) {
             dropContinuePill();
             setSendMode(MODE_SEND);
-            Snack.show(this, Tr.s("没有可继续的回答"));
+            Snack.show(this, Tr.s("未有可继续的回答"));
             return;
         }
 
         pausedNow = false;
         dropContinuePill();
-        // 如果最后是一句空的占位 assistant（还没输出就暂停了），不发给模型
+        // 如果最后是一句空的占位 assistant（尚未输出就暂停了），不发给模型
         if (hist.length() > 0) {
             org.json.JSONObject lt = hist.optJSONObject(hist.length() - 1);
             if (lt != null && "assistant".equals(lt.optString("role"))
@@ -4043,14 +4043,14 @@ public final class MainActivity extends Activity {
         }).start();
     }
 
-    /** 没有任何服务商配置时先提示去添加。 */
+    /** 未有任何服务商配置时先提示去添加。 */
     private boolean ensureProvider() {
         com.copfire.flint.kernel.Profiles ps =
                 new com.copfire.flint.kernel.SessionStore(this).profiles();
         com.copfire.flint.kernel.Profiles.Profile cur = ps.active();
         if (cur != null && cur.baseUrl != null && cur.baseUrl.trim().length() > 0) return true;
         new AppDialog.Builder(this)
-                .setTitle(Tr.s("还没有配置 AI 服务商"))
+                .setTitle(Tr.s("尚未有配置 AI 服务商"))
                 .setMessage(Tr.s("先添加一个服务商（地址与 API Key）才能开始对话。"))
                 .setPositiveButton(Tr.s("去添加"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
@@ -4089,7 +4089,7 @@ public final class MainActivity extends Activity {
                 input.setText("");
                 return;
             }
-            Snack.show(this, Tr.s("没有这条指令，输入 /help 看可用列表"));
+            Snack.show(this, Tr.s("未有这条指令，输入 /help 看可用列表"));
             return;
         }
 
@@ -4141,7 +4141,7 @@ public final class MainActivity extends Activity {
                         && (lt.optJSONArray("tool_calls") == null
                             || lt.optJSONArray("tool_calls").length() == 0);
                 if (empty) {
-                    // 空占位（还没输出就被暂停）没有内容可参考，直接不发
+                    // 空占位（尚未输出就被暂停）未有内容可参考，直接不发
                     hist.remove(hist.length() - 1);
                 } else {
                     try {
@@ -4305,7 +4305,7 @@ public final class MainActivity extends Activity {
             return;
         }
         imageChip.setVisibility(View.VISIBLE);
-        imageChip.setText(Tr.s("已选 ") + images.size() + Tr.s(" 张图片 · 点此清除"));
+        imageChip.setText(Tr.s("已选 ") + images.size() + Tr.s(" 张图片 · 点击此处清除"));
     }
 
     private void pickFile() {
@@ -4437,7 +4437,7 @@ public final class MainActivity extends Activity {
 
         String content;
         if (looksBinary(raw)) {
-            // 二进制没法内联，只留一行描述，告诉模型「有这个文件但看不到内容」
+            // 二进制未法内联，只留一行描述，告诉模型「有这个文件但看不到内容」
             content = "[二进制文件 " + name + "，" + humanSize(raw.length)
                     + "，无法作为文本内联发送]";
         } else {
@@ -4741,7 +4741,7 @@ public final class MainActivity extends Activity {
             if ("user".equals(o.optString("role"))) break;
         }
         if (cut < 0) {
-            Snack.show(this, Tr.s("没有可重新生成的回答"));
+            Snack.show(this, Tr.s("未有可重新生成的回答"));
             return;
         }
         String lastUser = "";
@@ -4802,7 +4802,7 @@ public final class MainActivity extends Activity {
         running = false;
         com.copfire.flint.kernel.RunStatus.reset();
         // 历史已经落盘，按钮状态按「最后一条回答是不是被打断的」来定：
-        // 一个字都没收到就暂停的情况不该留一个点了没用的继续键
+        // 一个字都未收到就暂停的情况不该留一个点了未用的继续键
         refreshSendMode();
         closeTextSegment();
         stopTaskBar();
@@ -4938,7 +4938,7 @@ public final class MainActivity extends Activity {
                         if (pill != null) {
                             pill.finish(ok, result);
                         } else if (!ok) {
-                            // 没找到对应胶囊（比如历史回放），退回文字提示
+                            // 未找到对应胶囊（比如历史回放），退回文字提示
                             closeTextSegment();
                             addToolLine(name, false, result);
                         }
@@ -5018,7 +5018,7 @@ public final class MainActivity extends Activity {
      * 不做成系统弹窗，这样选完还能在历史里看到当时的选项。
      */
     // ---------- 选择题卡片 ----------
-    // 卡片既是「正在等你选」的交互控件，也是历史里的一条记录。
+    // 卡片既是「正在等请选择」的交互控件，也是历史里的一条记录。
     // 同一套渲染代码服务两种状态：live（可点）和只读（重绘历史时显示当时选了什么）。
 
     private void presentAsk(final AskBridge.Ask ask) {
@@ -5100,7 +5100,7 @@ public final class MainActivity extends Activity {
             tag.setText(Tr.s("已选择"));
             tag.setTextColor(Theme.primary());
         } else if (readonly) {
-            // 历史里没选过的（超时、切走、停止），给个明确说法
+            // 历史里未选过的（超时、切走、停止），给个明确说法
             tag.setText(Tr.s("未选择"));
             tag.setTextColor(Theme.text3());
         } else {
@@ -5152,7 +5152,7 @@ public final class MainActivity extends Activity {
                             return;
                         }
                         if (multi) {
-                            // 多选：点一下切换选中态，卡片底部「确定」提交
+                            // 多选：点击切换选中态，卡片底部「确定」提交
                             boolean on = Boolean.TRUE.equals(v.getTag());
                             v.setTag(Boolean.valueOf(!on));
                             applyChoiceStyle((TextView) v, !on, false);
@@ -5251,7 +5251,7 @@ public final class MainActivity extends Activity {
             card.addView(ok);
         }
 
-        // 卡片失效后置灰，避免用户去点一张已经没用的卡。
+        // 卡片失效后置灰，避免用户去点一张已经未用的卡。
         // 两个来源：超时（工具线程触发）、用户点停止或切走会话（cancelPending 触发）。
         // 两者都可能不在主线程，所以统一 runOnUiThread 再改 View。
         if (!readonly) {
@@ -5273,7 +5273,7 @@ public final class MainActivity extends Activity {
             };
             live.onExpire = new Runnable() {
                 public void run() {
-                    // 超时分支：还没人回答
+                    // 超时分支：尚未人回答
                     if (live.isAnswered()) return;
                     runOnUiThread(new Runnable() {
                         public void run() {
@@ -5417,7 +5417,7 @@ public final class MainActivity extends Activity {
         try {
             startActivityForResult(i, REQ_EXPORT_CRASH_LOG);
         } catch (Throwable t) {
-            Snack.show(this, Tr.s("没有可用的文件保存位置"));
+            Snack.show(this, Tr.s("未有可用的文件保存位置"));
         }
     }
 

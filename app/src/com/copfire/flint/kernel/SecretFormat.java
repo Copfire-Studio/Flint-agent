@@ -8,7 +8,7 @@ package com.copfire.flint.kernel;
  */
 public final class SecretFormat {
 
-    /** 密文前缀；没有这个前缀的值一律当明文处理（兼容旧数据）。 */
+    /** 密文前缀；未有这个前缀的值一律当明文处理（兼容旧数据）。 */
     public static final String PREFIX = "enc1:";
 
     private static final String ALPHABET =

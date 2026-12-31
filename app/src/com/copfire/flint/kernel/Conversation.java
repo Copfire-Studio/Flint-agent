@@ -11,8 +11,8 @@ import java.util.Map;
 /**
  * 会话消息树：每条消息带上 {@code id} 和 {@code parent}，会话记住当前 {@code leaf}。
  *
- * <p>这样就能像 Git 一样从一个旧消息继续往下写，同时保留原来的分支——
- * 老版本存的是扁平数组，没有 id/parent，载入时 {@link #migrate} 会把它们
+ * <p>这样即可像 Git 一样从一个旧消息继续往下写，同时保留原来的分支——
+ * 老版本存的是扁平数组，未有 id/parent，载入时 {@link #migrate} 会把它们
  * 串成一条直线，行为与以前完全一致。
  *
  * <p>所有方法都不依赖 android，便于单元测试。
@@ -51,7 +51,7 @@ public final class Conversation {
                 + Integer.toString((int) (Math.random() * 0xffff), 36);
     }
 
-    /** 按 id 找下标，找不到返回 -1。 */
+    /** 按 id 找下标，未找到返回 -1。 */
     public static int indexOf(JSONArray all, String id) {
         if (all == null || id == null) return -1;
         for (int i = 0; i < all.length(); i++) {
@@ -61,7 +61,7 @@ public final class Conversation {
         return -1;
     }
 
-    /** 最后一条消息的 id（旧会话没有 leaf 时用它）。 */
+    /** 最后一条消息的 id（旧会话未有 leaf 时用它）。 */
     public static String lastId(JSONArray all) {
         if (all == null) return null;
         for (int i = all.length() - 1; i >= 0; i--) {
@@ -74,7 +74,7 @@ public final class Conversation {
     /**
      * 从 leaf 往上走到根，再反转，得到当前要显示 / 要发给模型的那条路径。
      *
-     * <p>leaf 为空或找不到时退回全部消息（兼容尚未迁移的数据）。
+     * <p>leaf 为空或未找到时退回全部消息（兼容尚未迁移的数据）。
      */
     public static JSONArray path(JSONArray all, String leaf) {
         JSONArray out = new JSONArray();
@@ -150,7 +150,7 @@ public final class Conversation {
     /**
      * 把 Agent 循环新写进路径的消息合并回完整历史。
      *
-     * <p>循环只拿到当前路径，追加的消息没有 id/parent；这里给它们补上并接到
+     * <p>循环只拿到当前路径，追加的消息未有 id/parent；这里给它们补上并接到
      * {@code parentId} 后面，其余分支原样保留。
      *
      * @param all      完整历史（会被追加）

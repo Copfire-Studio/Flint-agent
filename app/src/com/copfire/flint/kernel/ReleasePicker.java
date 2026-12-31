@@ -16,8 +16,8 @@ public final class ReleasePicker {
     private ReleasePicker() {}
 
     /**
-     * 返回版本最高的那条的下标；没有可用记录时返回 -1。
-     * 跳过 draft、跳过没有 tag_name 的条目。
+     * 返回版本最高的那条的下标；未有可用记录时返回 -1。
+     * 跳过 draft、跳过未有 tag_name 的条目。
      */
     public static int bestIndex(JSONArray releases) {
         return bestIndex(releases, true);

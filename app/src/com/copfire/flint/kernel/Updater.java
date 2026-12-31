@@ -15,7 +15,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * 检查 GitHub Releases 有没有新版本。
+ * 检查 GitHub Releases 有未有新版本。
  *
  * <p>只用系统自带的 HttpURLConnection，不引第三方库。
  * 结果走回调（主线程），失败也不抛异常——查更新失败不该影响用应用。
@@ -94,7 +94,7 @@ public final class Updater {
                 try {
                     Release latest = fetch(betaEnabled(ctx));
                     if (latest == null) {
-                        err = Tr.s("没有找到发布记录");
+                        err = Tr.s("未有找到发布记录");
                     } else if (isNewer(latest.tag, C.VERSION)) {
                         r = latest;
                     }
@@ -129,7 +129,7 @@ public final class Updater {
             c.setRequestProperty("User-Agent", "DeepSeekHarness-Android/" + C.VERSION);
 
             int code = c.getResponseCode();
-            if (code == 404) return null;          // 还没有任何 release
+            if (code == 404) return null;          // 尚未有任何 release
             if (code == 403) {
                 String body = read(c.getErrorStream());
                 if (body.contains("rate limit")) {
@@ -235,7 +235,7 @@ public final class Updater {
         prefs(ctx).edit().putBoolean(KEY_AUTO, on).apply();
     }
 
-    /** 距上次检查是否已经超过一天（从没查过也算需要查）。 */
+    /** 距上次检查是否已经超过一天（从未查过也算需要查）。 */
     public static boolean autoDue(Context ctx) {
         long last = prefs(ctx).getLong(KEY_LAST_TS, 0L);
         return System.currentTimeMillis() - last > AUTO_INTERVAL_MS;
@@ -243,7 +243,7 @@ public final class Updater {
 
     public static String lastCheckedText(Context ctx) {
         long ts = prefs(ctx).getLong(KEY_LAST_TS, 0L);
-        if (ts <= 0) return Tr.s("还没查过");
+        if (ts <= 0) return Tr.s("尚未查过");
         long min = (System.currentTimeMillis() - ts) / 60000L;
         if (min < 1) return Tr.s("刚刚查过");
         if (min < 60) return min + Tr.s(" 分钟前查过");
@@ -285,7 +285,7 @@ public final class Updater {
     private static String readable(Throwable e) {
         String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
         String low = m.toLowerCase();
-        if (low.contains("permission") || low.contains("denied")) return Tr.s("没有网络权限");
+        if (low.contains("permission") || low.contains("denied")) return Tr.s("未有网络权限");
         if (low.contains("timeout") || low.contains("timed out")) return Tr.s("连接超时");
         if (low.contains("unable to resolve host") || low.contains("unknownhost")) {
             return Tr.s("解析不了域名，检查网络");

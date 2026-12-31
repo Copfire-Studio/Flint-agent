@@ -23,7 +23,7 @@ public final class QqApi {
      * 它的 baseUrl 与 tokenBaseUrl 都是 {@code https://api.bot.qq.com}。
      * 旧文档里的 {@code bots.qq.com} + {@code api.sgroup.qq.com} 能换到 token、
      * 也能建立 WS 并收到 READY，但**不会推送消息事件**——表现就是
-     * 「连上了、也显示已就绪，但发消息没有任何反应」。
+     * 「连上了、也显示已就绪，但发消息未有任何反应」。
      */
     private static final String BASE = "https://api.bot.qq.com";
     private static final String TOKEN_URL = BASE + "/app/getAppAccessToken";
@@ -94,7 +94,7 @@ public final class QqApi {
      */
     public static String sendText(String token, String kind, String openid,
                                   String content, String passiveMsgId, int seq) {
-        if (token == null || token.length() == 0) return "没有可用的 access token";
+        if (token == null || token.length() == 0) return "未有可用的 access token";
         if (openid == null || openid.length() == 0) return "缺少 openid";
         String path = "group".equals(kind)
                 ? "/v2/groups/" + openid + "/messages"

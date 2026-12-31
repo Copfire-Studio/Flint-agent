@@ -27,11 +27,11 @@ import com.copfire.flint.kernel.RunStatus;
  * 悬浮窗：只在「有任务在跑」且「应用不在前台」时出现。
  *
  * <p>形态和 Minis 一致——一个贴着屏幕边缘的小胶囊，左边图标、右边一行字说明现在在干什么，
- * 可以直接拖到任意位置，点一下回到应用。没有任务时它不该存在：一个静止的气泡
+ * 可以直接拖到任意位置，点击回到应用。未有任务时它不该存在：一个静止的气泡
  * 只是挡视线。
  *
  * <p>它同时是个前台服务：通知栏那条低优先级通知顺带把进程吊住，
- * 这也是无障碍服务不会跟着进程一起被回收的关键。
+ * 这也是无障碍服务不会按照进程一起被回收的关键。
  */
 public final class FloatService extends Service {
 
@@ -178,7 +178,7 @@ public final class FloatService extends Service {
                     ? new Notification.Builder(this, CHANNEL)
                     : new Notification.Builder(this);
             b.setContentTitle(Tr.s("Flint 正在后台运行"))
-                    .setContentText(wantBubble ? Tr.s("悬浮窗显示任务状态，点此回到应用") : Tr.s("保持无障碍服务连接"))
+                    .setContentText(wantBubble ? Tr.s("悬浮窗显示任务状态，点击此处回到应用") : Tr.s("保持无障碍服务连接"))
                     .setSmallIcon(android.R.drawable.stat_notify_sync)
                     .setOngoing(true)
                     .setContentIntent(pi)
@@ -202,7 +202,7 @@ public final class FloatService extends Service {
                 public void onActivityResumed(android.app.Activity a) {}
                 public void onActivityPaused(android.app.Activity a) {}
                 public void onActivityStopped(android.app.Activity a) {
-                    // 页面之间切换会一闪而过地 stop，稍等一下再决定要不要露出来
+                    // 页面之间切换会一闪而过地 stop，稍请稍候再决定要不要露出来
                     if (started.decrementAndGet() <= 0) {
                         started.set(0);
                         ui.postDelayed(new Runnable() {
@@ -273,7 +273,7 @@ public final class FloatService extends Service {
         lp.x = dp(12);
         lp.y = displayHeight() / 3;
 
-        // 按钮自己处理点击，别让胶囊的触摸逻辑把它吃掉
+        // 按钮自己处理点击，不要让胶囊的触摸逻辑把它吃掉
         box.setClickable(false);
         box.setOnTouchListener(new View.OnTouchListener() {
             float downX, downY;
@@ -334,7 +334,7 @@ public final class FloatService extends Service {
         capsule = null;
     }
 
-    /** 松手后贴回最近的一侧，别停在屏幕中间挡内容。 */
+    /** 松手后贴回最近的一侧，不要停在屏幕中间挡内容。 */
     private void snapToEdge() {
         if (capsule == null) return;
         int screenW = displayWidth();
@@ -368,13 +368,13 @@ public final class FloatService extends Service {
         String phase = RunStatus.phase();
         boolean busy = !RunStatus.IDLE.equals(phase);
 
-        // 没有任务就把气泡收掉——静止的气泡只是挡视线
+        // 未有任务就把气泡收掉——静止的气泡只是挡视线
         if (!busy || mutedForNow) {
             setVisible(false);
             if (RunStatus.IDLE.equals(phase)) mutedForNow = false;
             return;
         }
-        // 应用在前台时也不显示：在自己界面里看自己的状态没意义
+        // 应用在前台时也不显示：在自己界面里看自己的状态未意义
         boolean foreground = started.get() > 0;
         setVisible(wantBubble && !foreground && canOverlay(this));
 
@@ -410,7 +410,7 @@ public final class FloatService extends Service {
     /** 工具名太长会把胶囊撑满屏幕，取最后一段并且截断。 */
     private static String shortTool(String name) {
         if (name == null || name.length() == 0) return Tr.s("工具");
-        // 标签已经是人话了，只做长度裁剪；没有标签的裸工具名才取尾段
+        // 标签已经是人话了，只做长度裁剪；未有标签的裸工具名才取尾段
         if (name.indexOf(' ') > 0) {
             return name.length() > 20 ? name.substring(0, 20) + "…" : name;
         }

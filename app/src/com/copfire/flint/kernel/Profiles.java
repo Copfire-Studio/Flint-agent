@@ -157,7 +157,7 @@ public final class Profiles {
     /**
      * 旧版只有一份地址/密钥：迁移成第一份档案。
      *
-     * @return 是否发生了迁移（原本没有任何档案）
+     * @return 是否发生了迁移（原本未有任何档案）
      */
     public boolean migrateLegacy(String baseUrl, String apiKey, String model, String level,
                                  String defaultBaseUrl) {

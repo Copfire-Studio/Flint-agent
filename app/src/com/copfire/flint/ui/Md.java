@@ -374,7 +374,7 @@ public final class Md {
         return Math.max(1f, n);
     }
 
-    // ------------------------------------------------------------ 语法识别
+    // ------------------------------------------------------------ 语法识不要
 
     private static boolean isHr(String t) {
         if (t.length() < 3) return false;

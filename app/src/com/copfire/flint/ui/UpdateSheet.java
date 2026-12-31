@@ -234,7 +234,7 @@ public final class UpdateSheet {
         try {
             c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            Snack.show(c, Tr.s("没有可用的浏览器"));
+            Snack.show(c, Tr.s("未有可用的浏览器"));
         }
     }
 

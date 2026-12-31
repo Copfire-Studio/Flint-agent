@@ -31,7 +31,7 @@ public final class ModelCache {
         return "models::" + norm(base);
     }
 
-    /** 取某一套接口缓存的模型列表；没有缓存返回空列表。 */
+    /** 取某一套接口缓存的模型列表；未有缓存返回空列表。 */
     public static List<String> get(Context c, String base) {
         List<String> out = new ArrayList<String>();
         try {

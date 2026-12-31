@@ -47,7 +47,7 @@ public final class Tr {
             return zh;
         }
         String[] r = MAP.get(zh);
-        if (r == null) return zh;   // 没进表：回退原文（i18n_check.py 会报错）
+        if (r == null) return zh;   // 未进表：回退原文（i18n_check.py 会报错）
         if (tag.startsWith("zh-HK") || tag.startsWith("zh-MO")) return r[2];
         if (tag.startsWith("zh-TW") || tag.startsWith("zh-Hant")) return r[1];
         return r[3];                // 其它语言统一英文

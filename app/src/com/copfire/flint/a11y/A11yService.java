@@ -75,7 +75,7 @@ public final class A11yService extends AccessibilityService {
      * 记一条连接日志（filesDir/a11y.log，超过 64KB 自动清空）。
      *
      * <p>服务什么时候断的、是 unbind 还是 destroy，光看现象猜不出来，
-     * 有这一行就能判断是系统回收、用户关闭，还是应用自己退出了。
+     * 有这一行即可判断是系统回收、用户关闭，还是应用自己退出了。
      */
     private void logA11y(String what) {
         try {
@@ -226,7 +226,7 @@ public final class A11yService extends AccessibilityService {
      * 往上找最近的可点击祖先。
      *
      * <p>列表项这类结构里，TextView 自己不可点，真正响应点击的是外层容器。
-     * 只按节点自己判断，会出现「索引是对的、点了没反应」。
+     * 只按节点自己判断，会出现「索引是对的、点了未反应」。
      */
     private AccessibilityNodeInfo clickableAncestor(AccessibilityNodeInfo node) {
         AccessibilityNodeInfo cur = node;
@@ -424,7 +424,7 @@ public final class A11yService extends AccessibilityService {
         if (node == null) return "{\"ok\":false,\"error\":\"index not found\"}";
 
         // 目标不在可视区域内时先滚动：直接点一个屏幕外的节点，
-        // performAction 往往返回 false，用户看到的就是「点了没反应」
+        // performAction 往往返回 false，用户看到的就是「点了未反应」
         if (!isVisible(node)) {
             scrollIntoView(node);
             sleepQuiet(350);
@@ -446,7 +446,7 @@ public final class A11yService extends AccessibilityService {
             return "{\"ok\":true}";
         }
 
-        // 失败后等界面稳定再试一次：动画、列表加载都会让第一次点击落空
+        // 失败后等界面稳定请重试：动画、列表加载都会让第一次点击落空
         sleepQuiet(300);
         AccessibilityNodeInfo retryNode = nodeAt(targetIndex);
         if (retryNode != null) {
@@ -463,7 +463,7 @@ public final class A11yService extends AccessibilityService {
             if (retryHit != null) retryHit.recycle();
         }
 
-        // 节点级点击被拒：按它自己的可见范围点一下中心
+        // 节点级点击被拒：按它自己的可见范围点击中心
         Rect r = new Rect();
         node.getBoundsInScreen(r);
         node.recycle();
@@ -511,7 +511,7 @@ public final class A11yService extends AccessibilityService {
         AccessibilityNodeInfo field = node.isEditable() ? node : editableAncestor(node);
         if (field == null) {
             node.recycle();
-            return "{\"ok\":false,\"error\":\"该节点附近没有可输入框，请 a11y.dump 找 editable:true 的节点\"}";
+            return "{\"ok\":false,\"error\":\"该节点附近未有可输入框，请 a11y.dump 找 editable:true 的节点\"}";
         }
         android.os.Bundle args = new android.os.Bundle();
         args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
@@ -551,7 +551,7 @@ public final class A11yService extends AccessibilityService {
         if (node == null) return "{\"ok\":false,\"error\":\"index not found\"}";
         AccessibilityNodeInfo box = node.isScrollable() ? node : scrollableAncestor(node);
         if (box == null) {
-            // 给的是列表里某一项：就在它所在区域划一下
+            // 给的是列表里某一项：就在它所在区域划
             Rect r = new Rect();
             node.getBoundsInScreen(r);
             node.recycle();

@@ -68,7 +68,7 @@ public final class Balance {
                     info.currency = first.optString("currency", "");
                 }
             }
-            if (info.amount.length() == 0) info.error = Tr.s("没有余额字段");
+            if (info.amount.length() == 0) info.error = Tr.s("未有余额字段");
             return info;
         } catch (Exception e) {
             info.error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();

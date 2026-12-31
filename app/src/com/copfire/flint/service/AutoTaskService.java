@@ -24,7 +24,7 @@ import org.json.JSONObject;
 /**
  * 后台执行一条定时任务。
  *
- * <p>没有界面，所以用一个只收集文本的 Sink；结果写成一个新会话，
+ * <p>未有界面，所以用一个只收集文本的 Sink；结果写成一个新会话，
  * 并推一条通知说明这次跑了什么。
  */
 public class AutoTaskService extends Service {
@@ -71,7 +71,7 @@ public class AutoTaskService extends Service {
                     .build();
             if (android.os.Build.VERSION.SDK_INT >= 34) {
                 // 0x40000000 = FOREGROUND_SERVICE_TYPE_SPECIAL_USE；
-                // 精简 android.jar 里没有这个常量，直接写字面值
+                // 精简 android.jar 里未有这个常量，直接写字面值
                 startForeground(NOTI_ID, n, 0x00000001);   // dataSync
             } else if (android.os.Build.VERSION.SDK_INT >= 29) {
                 startForeground(NOTI_ID, n, 0);
@@ -91,7 +91,7 @@ public class AutoTaskService extends Service {
         String key = new com.copfire.flint.kernel.SessionStore(this).activeKey();
         String model = getSharedPreferences(C.SP_NAME, MODE_PRIVATE).getString(C.KEY_MODEL, C.MODEL_CHAT);
         if (key.length() == 0) {
-            notifyResult(Tr.s("定时任务未执行：还没有配置 API Key"), task.prompt);
+            notifyResult(Tr.s("定时任务未执行：尚未有配置 API Key"), task.prompt);
             return;
         }
 

@@ -126,7 +126,7 @@ public final class Lang {
         add("ca", "Català", "加泰罗尼亚语", FALLBACK);
         add("az", "Azərbaycan", "阿塞拜疆语", FALLBACK);
         add("kk", "Қазақ", "哈萨克语", FALLBACK);
-        add("uz", "Oʻzbek", "乌兹别克语", FALLBACK);
+        add("uz", "Oʻzbek", "乌兹不要克语", FALLBACK);
         add("mn", "Монгол", "蒙古语", FALLBACK);
         add("ka", "ქართული", "格鲁吉亚语", FALLBACK);
         add("hy", "Հայերեն", "亚美尼亚语", FALLBACK);

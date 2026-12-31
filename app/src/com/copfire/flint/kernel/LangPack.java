@@ -50,7 +50,7 @@ public final class LangPack {
         return fileOf(c, code).isFile();
     }
 
-    /** 读取语言包；没装返回 null。 */
+    /** 读取语言包；未装返回 null。 */
     public static JSONObject load(Context c, String code) {
         synchronized (CACHE) {
             if (CACHE.containsKey(code)) return CACHE.get(code);
@@ -69,7 +69,7 @@ public final class LangPack {
         }
     }
 
-    /** 取一条译文；没有返回 null。 */
+    /** 取一条译文；未有返回 null。 */
     public static String translate(Context c, String code, String key) {
         JSONObject pack = load(c, code);
         if (pack == null) return null;

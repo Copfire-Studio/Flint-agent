@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 内置浏览器：给 AI 用的网页读取能力。
  *
- * <p>与 {@code web.fetch} 的区别：这里是真正的 WebView，会执行页面脚本、携带 Cookie，
+ * <p>与 {@code web.fetch} 的区不要：这里是真正的 WebView，会执行页面脚本、携带 Cookie，
  * 单页应用和需要 JS 渲染的站点也能拿到内容；代价是更慢更重。
  *
  * <p>WebView 只能在主线程创建与驱动，因此每个动作都投递到主线程，
@@ -122,7 +122,7 @@ public final class BrowserEngine {
             }
         } catch (Exception ignored) {}
 
-        if (page.text.length() == 0) page.error = "页面没有可读文本";
+        if (page.text.length() == 0) page.error = "页面未有可读文本";
         try {
             com.copfire.flint.ui.BrowserActivity.note(page.url);
         } catch (Throwable ignored) {}
@@ -181,7 +181,7 @@ public final class BrowserEngine {
             Thread.currentThread().interrupt();
             return "{\"ok\":false,\"error\":\"被中断\"}";
         }
-        return result[0] == null ? "{\"ok\":false,\"error\":\"没有返回\"}" : "{\"ok\":true,\"value\":" + result[0] + "}";
+        return result[0] == null ? "{\"ok\":false,\"error\":\"未有返回\"}" : "{\"ok\":true,\"value\":" + result[0] + "}";
     }
 
     /**
@@ -338,13 +338,13 @@ public final class BrowserEngine {
             Thread.currentThread().interrupt();
             return "{\"ok\":false,\"error\":\"被中断\"}";
         }
-        return result[0] == null ? "{\"ok\":false,\"error\":\"没有结果\"}" : result[0];
+        return result[0] == null ? "{\"ok\":false,\"error\":\"未有结果\"}" : result[0];
     }
 
     /**
      * 抓一帧当前渲染画面（给可视化的「电脑」面板用）。
      *
-     * <p>在主线程把 WebView 画到 Bitmap 上；没有加载过页面时返回 null。
+     * <p>在主线程把 WebView 画到 Bitmap 上；未有加载过页面时返回 null。
      */
     public static android.graphics.Bitmap capture(final int width, final int height) {
         final android.graphics.Bitmap[] out = new android.graphics.Bitmap[1];

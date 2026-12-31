@@ -13,7 +13,7 @@ import java.util.Map;
  * 可在本应用（或另一台设备）再次导入。
  *
  * <p>凭证（API Key、QQ AppSecret）以明文写入备份文件——跨设备恢复时
- * 本机的 Keystore 解不开别的设备加密的密文，所以只能是明文。
+ * 本机的 Keystore 解不开不要的设备加密的密文，所以只能是明文。
  * 备份文件本身就是敏感文件，导出后请妥善保管。
  */
 public final class AppBackup {
@@ -35,7 +35,7 @@ public final class AppBackup {
             for (Map.Entry<String, ?> e : all.entrySet()) {
                 String k = e.getKey();
                 if (C.KEY_API_KEY.equals(k)) continue;
-                // 本机用量统计与崩溃标记不跟着备份走
+                // 本机用量统计与崩溃标记不按照备份走
                 if (k.startsWith("usage_") || "last_crash".equals(k)) continue;
                 Object v = e.getValue();
                 if (v instanceof Boolean) settings.put(k, v);

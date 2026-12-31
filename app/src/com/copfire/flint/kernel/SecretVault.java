@@ -26,7 +26,7 @@ public final class SecretVault {
      * 解密。
      *
      * <p>不是密文的值按明文返回（旧数据兼容）；是密文但解不开则返回空串——
-     * 宁可让用户看到「没有密钥」，也不能把密文当密钥发出去。
+     * 宁可让用户看到「未有密钥」，也不能把密文当密钥发出去。
      */
     /** 密文 → 明文的小缓存：同一段密文不重复走 KeyStore 解密。 */
     private final java.util.HashMap<String, String> openCache = new java.util.HashMap<String, String>();

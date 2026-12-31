@@ -114,7 +114,7 @@ public final class PluginHttpExecutor implements ToolExecutor {
                     if (spec.resultPath != null) {
                         Object picked = JsonPath.pick(root, spec.resultPath);
                         if (picked == null) {
-                            out.put("warning", "resultPath " + spec.resultPath + " 没有取到值，返回完整响应");
+                            out.put("warning", "resultPath " + spec.resultPath + " 未有取到值，返回完整响应");
                             putData(out, root);
                         } else {
                             putData(out, picked);

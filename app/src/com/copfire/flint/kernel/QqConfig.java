@@ -97,7 +97,7 @@ public final class QqConfig {
 
     /** 名单模式：white 只响应名单内，black 只拦截名单内，all 全部响应。 */
     public static String mode(Context ctx) {
-        // 默认「全部」：刚接入时用户往往还不知道 openid 长什么样，
+        // 默认「全部」：刚接入时用户往往还未知 openid 长什么样，
         // 默认白名单会导致「连上了却不回话」。额度保护交给每日配额。
         return sp(ctx).getString("mode", "all");
     }

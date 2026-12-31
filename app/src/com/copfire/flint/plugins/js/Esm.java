@@ -82,7 +82,7 @@ public final class Esm {
                 String p = parts[i].trim();
                 if (p.length() == 0) continue;
                 if (sb.length() > 0) sb.append(", ");
-                // import {a as b} 保留别名
+                // import {a as b} 保留不要名
                 sb.append(p);
             }
             if (sb.length() == 0) {

@@ -17,7 +17,7 @@ import android.widget.TextView;
  * 应用内统一的对话框，替代系统 AlertDialog。
  *
  * <p>系统对话框在深色主题下是另一套配色（白色卡片、Material 按钮），
- * 和整个界面格格不入；而且按钮排版、圆角、间距都没法控制。这里用
+ * 和整个界面格格不入；而且按钮排版、圆角、间距都未法控制。这里用
  * {@link Dialog} + 自绘卡片实现，接口刻意做成和 {@code AppDialog.Builder}
  * 一致，替换时只需要改类名。
  *

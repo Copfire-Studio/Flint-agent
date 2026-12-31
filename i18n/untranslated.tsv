@@ -36,10 +36,8 @@ setTheme 失败：	log
 【联网搜索】未开启：不要主动联网；用户要求上网查时，	prompt
 请告诉他可在 设置 → 功能设置 打开「联网搜索」。\n	prompt
 【终端】可以用 shell__run 执行命令：终端是 Alpine Linux 沙箱（proot，有 apk 包管理器、bash、git 等，	prompt
-工作目录 /root；可用 apk add 安装更多软件），以本应用身份运行，没有 root；	prompt
 查设备信息、装工具、下载处理文件时用它。\n	prompt
 【当前时间】	prompt
-需要日期、星期、时间时直接以上面这行为准，不要猜测，也不要说自己拿不到时间。\n	prompt
 工具失败要如实说明，不要编造结果。\n	prompt
 【问用户】	prompt
 当存在多个都可行的方案、需要用户拍板，或缺少只有用户才知道的信息（偏好、账号、路径、要删哪些）时，	prompt
@@ -117,7 +115,6 @@ HELLO 心跳间隔=	log
 开始生成…	log
 生成完成，长度 	log
 生成异常：	log
-回复失败：没有 token	log
 回复#	log
  成功	log
  失败：	log
@@ -127,3 +124,6 @@ HELLO 心跳间隔=	log
 事件自检：90 秒零事件	log
 QQ机器人	stored-key
 新建 QQ 会话：	log
+回复失败：未有 token	prompt
+工作目录 /root；可用 apk add 安装更多软件），以本应用身份运行，未有 root；	prompt
+需要日期、星期、时间时直接以上面这行为准，不要猜测，也不要说自己无法获取时间。\n	prompt

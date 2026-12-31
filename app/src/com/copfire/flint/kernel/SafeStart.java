@@ -13,7 +13,7 @@ import android.content.Intent;
  *
  * <p>Android 10 起，后台应用被限制启动 Activity；14 上更严格，违规会抛
  * {@code BackgroundActivityStartDenied}。工具调用（app.open）与安装器
- * 都可能在没有界面的时刻触发，所以统一走这里：
+ * 都可能在未有界面的时刻触发，所以统一走这里：
  *
  * <ol>
  *   <li>带上 NEW_TASK 直接尝试；</li>
@@ -61,7 +61,7 @@ public final class SafeStart {
             }
             Notification n = new Notification.Builder(ctx)
                     .setContentTitle(Tr.s("需要手动打开"))
-                    .setContentText(what == null ? Tr.s("后台无法直接打开，点这里继续") : what)
+                    .setContentText(what == null ? Tr.s("后台无法直接打开，点击此处继续") : what)
                     .setSmallIcon(android.R.drawable.stat_notify_chat)
                     .setContentIntent(pi)
                     .setAutoCancel(true)

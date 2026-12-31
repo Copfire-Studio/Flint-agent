@@ -37,7 +37,7 @@ public final class CrisisClassifier {
      *
      * <p>模型有时会带 markdown 代码块或多余空格，所以不做严格 JSON 解析：
      * 先找 "risk"，再看紧跟的 true/false。解析不出来一律按 false 处理——
-     * 误弹一次求助电话会打断对话，漏一次只是没有额外提示。
+     * 误弹一次求助电话会打断对话，漏一次只是未有额外提示。
      */
     public static boolean parseResponse(String raw) {
         if (raw == null) return false;

@@ -80,7 +80,7 @@ public final class C {
      * 等级 → 真正发给接口的推理强度 {@code reasoning_effort}。
      *
      * <p>接口只认 low / high / max 三档（官方「Thinking Mode」文档的参数表）。
-     * 六档到三档的映射与文档里的映射表一致，没有信息丢失：
+     * 六档到三档的映射与文档里的映射表一致，未有信息丢失：
      * 文档中 medium 与 xhigh 实际都映射到 high。
      *
      * @return null 表示不显式指定（off 档改为关闭思考模式，见 {@link #thinkingOff}）

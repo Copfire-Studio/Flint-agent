@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 一键安装：查 tarball → 下载 → 解包 → 落到插件目录。
  *
- * <p>「无感」的意思是：用户点一下，插件出现在插件列表里并已启用，
+ * <p>「无感」的意思是：用户点击，插件出现在插件列表里并已启用，
  * 不需要自己去 GitHub 找包、解压、拷目录、改文件名。
  */
 public final class Installer {
@@ -61,13 +61,13 @@ public final class Installer {
             r.dir = dir.getAbsolutePath();
             File entry = findEntry(dir);
             if (entry == null) {
-                r.error = "插件里没有找到入口（plugin.json entry / index.js / package.json main）";
+                r.error = "插件里未有找到入口（plugin.json entry / index.js / package.json main）";
                 deleteRecursive(dir);
                 return r;
             }
             r.entry = entry.getName();
             r.ok = count > 0;
-            if (!r.ok) r.error = "没有写入任何文件";
+            if (!r.ok) r.error = "未有写入任何文件";
             return r;
         } catch (Exception e) {
             r.error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
@@ -84,7 +84,7 @@ public final class Installer {
 
             List<Tgz.Entry> entries = Tgz.read(new ByteArrayInputStream(tgz));
             if (entries.isEmpty()) {
-                r.error = "包里没有文件";
+                r.error = "包里未有文件";
                 return r;
             }
 
@@ -96,13 +96,13 @@ public final class Installer {
 
             File entry = findEntry(dir);
             if (entry == null) {
-                r.error = "包里没有找到插件入口（plugin.js / index.js / package.json main）";
+                r.error = "包里未有找到插件入口（plugin.js / index.js / package.json main）";
                 deleteRecursive(dir);
                 return r;
             }
             r.entry = entry.getName();
             r.ok = files > 0;
-            if (!r.ok) r.error = "解包后没有写入任何文件";
+            if (!r.ok) r.error = "解包后未有写入任何文件";
             return r;
         } catch (Exception e) {
             r.error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
@@ -135,7 +135,7 @@ public final class Installer {
             File f = new File(dir, n);
             if (f.isFile()) return f;
         }
-        // package.json 里声明了 main 但文件还没找到的情况，按 main 再试一次
+        // package.json 里声明了 main 但文件尚未找到的情况，按 main 请重试
         File pkg = new File(dir, "package.json");
         if (pkg.isFile()) {
             try {
