@@ -9,7 +9,7 @@
 > 旧仓库（`kekejiang114514/deepseek-harness-android`）仅作历史保留，不再更新。
 > 自 1.0 起包名为 `com.copfire.flint`，会作为独立应用与旧版并存 —— 旧版数据请先在旧版里用「设置 → 数据管理」导出，再在 Flint 里导入。
 
-支持 DeepSeek、OpenAI、Claude、Gemini、Grok、Kimi、通义千问、智谱 GLM、OpenRouter、Ollama 等模型（官方 API 或任意 OpenAI 兼容接口），做一个**能在手机上真正干活**的 Agent 客户端。
+支持 DeepSeek、OpenAI、Claude、Gemini、Grok、Kimi、通义千问、智谱 GLM、OpenRouter、Ollama 等模型（官方 API 或任意 OpenAI 兼容接口），做一个**能在手机上实际执行任务**的 Agent 客户端。
 
 不是又一个聊天套壳。区别在于几件硬事：上下文能自己压缩、多个工具能并发执行、能通过无障碍服务操作手机本身、内置真正的终端、能装第三方插件。
 
