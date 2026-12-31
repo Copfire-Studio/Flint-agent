@@ -49,6 +49,10 @@ public final class QqConfig {
     public static boolean commandsEnabled(Context c) { return sp(c).getBoolean("task_commands", false); }
     public static void setCommandsEnabled(Context c, boolean on) { sp(c).edit().putBoolean("task_commands", on).apply(); }
 
+    /** QQ 机器人使用的模型（独立于主界面模型设置）。 */
+    public static String model(Context c) { return sp(c).getString("model", C.MODEL_CHAT); }
+    public static void setModel(Context c, String m) { sp(c).edit().putString("model", m == null || m.length() == 0 ? C.MODEL_CHAT : m).apply(); }
+
     /** QQ 机器人的推理强度（0-5 字符串，默认 medium）。 */
     public static String thinking(Context c) { return sp(c).getString("thinking", C.LEVEL_MEDIUM); }
     public static void setThinking(Context c, String level) { sp(c).edit().putString("thinking", C.normalizeLevel(level)).apply(); }

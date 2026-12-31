@@ -339,8 +339,7 @@ public class QqBotService extends Service {
             String base = getSharedPreferences(C.SP_NAME, MODE_PRIVATE)
                     .getString(C.KEY_BASE_URL, C.DEFAULT_BASE_URL);
             String key = new com.copfire.flint.kernel.SessionStore(this).activeKey();
-            String model = getSharedPreferences(C.SP_NAME, MODE_PRIVATE)
-                    .getString(C.KEY_MODEL, C.MODEL_CHAT);
+            String model = QqConfig.model(this);
             if (key.length() == 0) return Tr.s("本机还没有配置 API Key。");
 
             SessionStore sessions = new SessionStore(this);

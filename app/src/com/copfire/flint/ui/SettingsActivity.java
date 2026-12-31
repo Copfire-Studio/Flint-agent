@@ -728,6 +728,19 @@ public final class SettingsActivity extends Activity implements PluginSection.Ho
         promptCard.addView(hintRow(Tr.s("附加在 QQ 机器人默认提示词之后，只对 QQ 对话生效。")));
         body.addView(promptCard);
 
+        // ---- 模型（QQ 机器人专用） ----
+        body.addView(sectionLabel(Tr.s("模型")));
+        LinearLayout modelCard = card();
+        modelCard.addView(actionRow(Tr.s("选择模型") + " · " + com.copfire.flint.kernel.QqConfig.model(this),
+                new View.OnClickListener() {
+                    public void onClick(View v) {
+                        QqModelDialog.show(SettingsActivity.this, new Runnable() {
+                            public void run() { fillBody(); }
+                        });
+                    }
+                }));
+        body.addView(modelCard);
+
         // ---- 思考强度（QQ 机器人专用，样式与主界面顶部一致） ----
         body.addView(sectionLabel(Tr.s("思考强度")));
         LinearLayout thinkCard = card();
