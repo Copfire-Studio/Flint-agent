@@ -55,7 +55,7 @@ public final class PluginToolSpec {
             throw new IllegalArgumentException("工具名 " + name + " 非法：只能用字母数字和 _ . -，长度 1-48");
         }
 
-        // request 可以嵌套；未写 request 时字段直接平铺在工具上。
+        // request 可以嵌套；没写 request 时字段直接平铺在工具上。
         // 两者同时存在时以 request 为准，缺的字段回落到外层，避免用户漏写一处就整条废掉。
         JSONObject req = d.optJSONObject("request");
         if (req == null) req = d;
@@ -64,7 +64,7 @@ public final class PluginToolSpec {
         if (url.length() == 0) throw new IllegalArgumentException("工具 " + name + " 缺少 url");
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
             if (baseUrl == null || baseUrl.length() == 0) {
-                throw new IllegalArgumentException("工具 " + name + " 用的是相对地址，但插件未有 baseUrl");
+                throw new IllegalArgumentException("工具 " + name + " 用的是相对地址，但插件没有 baseUrl");
             }
             String b = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
             if (!url.startsWith("/")) url = "/" + url;
@@ -104,7 +104,7 @@ public final class PluginToolSpec {
                 ct.length() == 0 ? "json" : ct, resultPath.length() == 0 ? null : resultPath, timeout);
     }
 
-    /** 先看 request 里的值，未有再用外层工具的。 */
+    /** 先看 request 里的值，没有再用外层工具的。 */
     private static String pick(JSONObject req, JSONObject flat, String key, String def) {
         if (req != null && req.has(key) && !req.isNull(key)) return req.optString(key, def);
         if (flat != null && flat != req && flat.has(key) && !flat.isNull(key)) {

@@ -69,7 +69,7 @@ public final class AskBridge {
     /**
      * 发起一次提问。返回用户的选择，超时/取消返回 null。
      *
-     * <p>未有 UI 宿主（例如进程刚起）时立刻返回 null，不阻塞 Agent。
+     * <p>没有 UI 宿主（例如进程刚起）时立刻返回 null，不阻塞 Agent。
      */
     public static String ask(final String question, final String[] options,
                              final boolean multi, final long timeoutSec) {
@@ -86,7 +86,7 @@ public final class AskBridge {
         if (pending == a) pending = null;
 
         if (r == null) {
-            // 超时或被打断：告诉 UI 把卡片置灰，避免用户还去点一张未用的卡
+            // 超时或被打断：告诉 UI 把卡片置灰，避免用户还去点一张没用的卡
             final Runnable hook = a.onExpire;
             if (hook != null) {
                 try { hook.run(); } catch (Throwable ignored) {}

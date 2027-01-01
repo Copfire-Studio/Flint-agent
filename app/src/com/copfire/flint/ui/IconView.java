@@ -120,7 +120,7 @@ public final class IconView extends View {
     protected void onDraw(Canvas canvas) {
         float w = getWidth();
         float h = getHeight();
-        // 图形尺寸以 dpSize 为上限：点击区域可以由布局给得更大，图标本身不该按照变大
+        // 图形尺寸以 dpSize 为上限：点击区域可以由布局给得更大，图标本身不该跟着变大
         float want = dpSize * getResources().getDisplayMetrics().density;
         float size = Math.min(Math.min(w, h), want);
         if (size <= 0) return;

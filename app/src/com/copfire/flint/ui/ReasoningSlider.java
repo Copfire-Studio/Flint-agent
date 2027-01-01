@@ -17,14 +17,14 @@ import android.view.animation.DecelerateInterpolator;
  * <p>参照 lemonorangeapple/dsh-effort-switcher 的结构重做：
  * <ul>
  *   <li>轨道：26dp 高的胶囊，未填充部分是主题灰</li>
- *   <li>填充：纯色 #4C8DFF，宽度按照滑块中心走</li>
+ *   <li>填充：纯色 #4C8DFF，宽度跟着滑块中心走</li>
  *   <li>到 max 才“绽放”：填充层叠加 #4C8DFF → #7B6CFF(52%) → #B56BFF 的渐变，淡入</li>
  *   <li>滑块：30dp 白色圆点，始终贴在填充末端</li>
  *   <li>刻度：4dp 白点（38% 不透明），左右各留 15dp</li>
  *   <li>动画：315ms，缓出</li>
  * </ul>
  *
- * <p>上一版的错误是把六档涂成六种颜色、并把当前档位那段留灰，所以选到 max 反而未颜色。
+ * <p>上一版的错误是把六档涂成六种颜色、并把当前档位那段留灰，所以选到 max 反而没颜色。
  * 现在颜色只表达「用了多少力气」：蓝色是常态，紫色是拉满。
  */
 public final class ReasoningSlider extends View {
@@ -188,7 +188,7 @@ public final class ReasoningSlider extends View {
         paint.setColor(0x61FFFFFF);   // 白 38%
         for (int i = 0; i < n; i++) {
             float x = inset + (right - left - inset * 2) * (i / span);
-            // 被滑块盖住的点未必要画
+            // 被滑块盖住的点没必要画
             if (Math.abs(x - knobX) < knobR * 0.9f) continue;
             canvas.drawCircle(x, cy, tickR, paint);
         }
@@ -205,7 +205,7 @@ public final class ReasoningSlider extends View {
     private void stepParticles() {
         long now = System.nanoTime();
         if (lastFrameNs == 0) lastFrameNs = now;
-        // 掉帧时限制步长，避免粒子子跳很远
+        // 掉帧时限制步长，避免粒子一下子跳很远
         float dt = Math.min(0.05f, (now - lastFrameNs) / 1_000_000_000f);
         lastFrameNs = now;
 

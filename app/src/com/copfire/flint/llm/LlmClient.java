@@ -317,7 +317,7 @@ public final class LlmClient {
         } catch (Cancelled c) {
             throw c;
         } catch (java.io.IOException e) {
-            // abort() 掐断连接时这里会抛 IO 异常，用户已经要求停下就不要报成网络错误
+            // abort() 掐断连接时这里会抛 IO 异常，用户已经要求停下就别报成网络错误
             if (stopper != null && stopper.stopped()) throw new Cancelled();
             throw e;
         } finally {
@@ -671,7 +671,7 @@ public final class LlmClient {
     }
     private JSONObject buildBody(JSONArray messages, JSONArray tools, boolean stream) throws Exception {
         // 不再把本地工具整体换成 DeepSeek 服务端 web 工具（官方要求二者不能同时声明，
-        // 换了之后终端/文件/屏幕这些本地工具全未了）。联网搜索改用本地 web__search / web__fetch，
+        // 换了之后终端/文件/屏幕这些本地工具全没了）。联网搜索改用本地 web__search / web__fetch，
         // 开关只决定这两个工具是否出现在工具表里。
         tools = applyWebSearchSwitch(tools, messages != null);
         return ChatBody.build(model, messages, tools, stream, maxTokens,
@@ -762,7 +762,7 @@ public final class LlmClient {
         }
     }
 
-    /** 把响应里的 usage 累加到本地统计；未有就跳过。 */
+    /** 把响应里的 usage 累加到本地统计；没有就跳过。 */
     private void recordUsage(JSONObject o) {
         if (ctx == null) return;
         JSONObject usage = o.optJSONObject("usage");

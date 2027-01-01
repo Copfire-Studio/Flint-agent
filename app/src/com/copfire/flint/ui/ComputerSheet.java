@@ -183,7 +183,7 @@ public final class ComputerSheet {
         list.removeAllViews();
         if (STEPS.isEmpty()) {
             TextView empty = new TextView(host);
-            empty.setText(Tr.s("尚未有操作。让助手跑一次工具就会出现在这里。"));
+            empty.setText(Tr.s("还没有操作。让助手跑一次工具就会出现在这里。"));
             empty.setTextSize(12);
             empty.setTextColor(Theme.caption());
             empty.setPadding(0, dp(host, 20), 0, 0);

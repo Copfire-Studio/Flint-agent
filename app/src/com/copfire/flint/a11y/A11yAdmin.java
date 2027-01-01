@@ -17,7 +17,7 @@ import java.io.InputStreamReader;
  * <p>实现上必须遵守两条：
  * <ul>
  *   <li>不覆盖已有开关：读出当前 enabled_accessibility_services，把本服务**追加**进去</li>
- *   <li>失败要说清原因（未 root / 被拒绝 / 命令报错），不能假装成功</li>
+ *   <li>失败要说清原因（没 root / 被拒绝 / 命令报错），不能假装成功</li>
  * </ul>
  * 命令在后台线程执行，调用方负责切线程。
  */
@@ -50,7 +50,7 @@ public final class A11yAdmin {
         }
 
         String r1 = exec("settings put secure enabled_accessibility_services '" + target + "'");
-        if (r1 == null) return "su 不可用或未有授予权限";
+        if (r1 == null) return "su 不可用或没有授予权限";
         String r2 = exec("settings put secure accessibility_enabled 1");
         if (r2 == null) return "写入 accessibility_enabled 失败";
 
@@ -60,7 +60,7 @@ public final class A11yAdmin {
                 || after.contains(new ComponentName(ctx, A11yService.class).flattenToShortString()))) {
             return null;
         }
-        return "命令执行了，但系统未有接受（可能被设备管理策略锁定）";
+        return "命令执行了，但系统没有接受（可能被设备管理策略锁定）";
     }
 
     /** 直接把设置值关掉（同样需要 root），用于排错。 */
@@ -73,7 +73,7 @@ public final class A11yAdmin {
         return null;
     }
 
-    /** 诊断信息：贴给开发者即可定位问题。 */
+    /** 诊断信息：贴给开发者就能定位问题。 */
     public static String diagnostics(Context ctx) {
         String self = new ComponentName(ctx, A11yService.class).flattenToString();
         StringBuilder sb = new StringBuilder();
@@ -103,7 +103,7 @@ public final class A11yAdmin {
     }
 
     private static String xmlSafe(String s) {
-        return s == null ? "(无法读取)" : s;
+        return s == null ? "(读不到)" : s;
     }
 
     /** 执行 su -c 命令，返回 stdout；失败返回 null。 */

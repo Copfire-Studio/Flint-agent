@@ -147,11 +147,11 @@ public final class AgentLoop {
             int stallCount = 0;
             String lastKey = null;
 
-            // 不设轮数上限：复杂的多步任务（读屏→定位→点击→复查）本来就未法预估步数。
+            // 不设轮数上限：复杂的多步任务（读屏→定位→点击→复查）本来就没法预估步数。
             // 防止原地打转靠下面的「相同调用 + 相同结果」检测，以及用户随时可点停止。
             emit("turn/start", null);
             while (true) {
-                // 暂停发生在两步之间：未有半截内容可存，但界面照样要拿到「继续」入口
+                // 暂停发生在两步之间：没有半截内容可存，但界面照样要拿到「继续」入口
                 if (cancelled) { stopWithPartial(history, null, null, sink); return; }
                 final boolean[] gotToolCall = {false};
                 final StringBuilder textBuf = new StringBuilder();
@@ -232,7 +232,7 @@ public final class AgentLoop {
                         if (prev != null && prev.equals(result)) {
                             stallCount = key.equals(lastKey) ? stallCount + 1 : 1;
                             lastKey = key;
-                            result = result + "\n\n（这与上一次完全相同的调用结果一致，说明未有进展。"
+                            result = result + "\n\n（这与上一次完全相同的调用结果一致，说明没有进展。"
                                     + "请换参数、换工具，或者直接结束本轮。）";
                         } else {
                             stallCount = 0;
@@ -276,14 +276,14 @@ public final class AgentLoop {
                     if (r.annotations != null) a.put("annotations", r.annotations);
                     history.put(a);
                 } else if (r.reasoning != null && r.reasoning.length() > 0) {
-                    // 只有思考、未有正文：也存下来，重绘后还能看到思考过程
+                    // 只有思考、没有正文：也存下来，重绘后还能看到思考过程
                     JSONObject a = new JSONObject();
                     a.put("role", "assistant");
                     a.put("content", "");
                     a.put("reasoning", r.reasoning);
                     history.put(a);
                 } else {
-                    appendNotice(history, "模型未有返回任何内容（可能是余额/额度用尽、被内容拦截，或接口异常）");
+                    appendNotice(history, "模型没有返回任何内容（可能是余额/额度用尽、被内容拦截，或接口异常）");
                 }
                 return;
             }
@@ -321,7 +321,7 @@ public final class AgentLoop {
         boolean hasText = (content != null && content.length() > 0)
                 || (reasoning != null && reasoning.length() > 0);
         if (!hasText && paused && history.length() > 0) {
-            // 未有正文也未有思考（比如刚调完工具就被暂停）：给最近的 assistant 打上 interrupted，
+            // 没有正文也没有思考（比如刚调完工具就被暂停）：给最近的 assistant 打上 interrupted，
             // 界面重绘 / 重启后才会显示「继续思考」胶囊
             boolean marked = false;
             for (int i = history.length() - 1; i >= 0; i--) {
@@ -336,7 +336,7 @@ public final class AgentLoop {
                 }
             }
             if (!marked) {
-                // 一个字都尚未收到就暂停了：补一条空的 interrupted 占位，界面据此显示「继续思考」
+                // 一个字都还没收到就暂停了：补一条空的 interrupted 占位，界面据此显示「继续思考」
                 try {
                     JSONObject a = new JSONObject();
                     a.put("role", "assistant");
@@ -451,7 +451,7 @@ public final class AgentLoop {
             } catch (Exception e) {
                 String msg = e.getMessage() == null ? "" : e.getMessage();
 
-                // 上下文超长：压到极限请重试，与 DSH 的 request-error 处理同思路
+                // 上下文超长：压到极限再试一次，与 DSH 的 request-error 处理同思路
                 if (isContextOverflow(msg)) {
                     HistoryCompactor.Report rep = HistoryCompactor.fit(history, 1, CTX_EMERGENCY);
                     if (!rep.changed) throw e;

@@ -62,7 +62,7 @@ public final class CodeBlockView {
         div.setBackgroundColor(Theme.border());
         card.addView(div, new LinearLayout.LayoutParams(MATCH, Math.max(1, Theme.dp(ctx, 0.6f))));
 
-        // 代码正文（不能设为可选/可点击，否则长按事件会被它吃掉，未法触发消息长按菜单）
+        // 代码正文（不能设为可选/可点击，否则长按事件会被它吃掉，没法触发消息长按菜单）
         TextView tv = new TextView(ctx);
         tv.setText(CodeHighlight.highlight(text, lang));
         tv.setTextSize(13f);

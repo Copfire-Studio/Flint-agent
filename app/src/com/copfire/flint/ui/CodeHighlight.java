@@ -10,11 +10,11 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-/** 轻量代码语法高亮：按语言关键字 / 字符串 / 数字 / 注释着色，自动识不要未标注的语言。 */
+/** 轻量代码语法高亮：按语言关键字 / 字符串 / 数字 / 注释着色，自动识别未标注的语言。 */
 public final class CodeHighlight {
     private CodeHighlight() {}
 
-    /** 围栏未写语言时，按内容猜一个。 */
+    /** 围栏没写语言时，按内容猜一个。 */
     public static String detect(String lang, String code) {
         String l = lang == null ? "" : lang.trim().toLowerCase();
         if (l.length() > 0) return normalize(l);

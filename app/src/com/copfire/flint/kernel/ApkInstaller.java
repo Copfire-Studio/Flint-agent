@@ -26,7 +26,7 @@ import java.net.URL;
  *
  * <p>为什么用 {@link PackageInstaller} 而不是 {@code Intent.ACTION_VIEW}：
  * 后者从 Android 7 起不再接受 {@code file://}，走 {@code content://} 需要额外带一个
- * FileProvider（零依赖构建里未有 androidx）。PackageInstaller 只要写会话 + commit，
+ * FileProvider（零依赖构建里没有 androidx）。PackageInstaller 只要写会话 + commit，
  * 系统自己保证权限与校验。
  */
 public final class ApkInstaller {
@@ -109,7 +109,7 @@ public final class ApkInstaller {
      *
      * <p>优先走 {@code ACTION_VIEW + content://}：这是最通用的路径，会直接弹出系统安装界面，
      * 用户在界面上看到的就是标准的「安装 / 取消」。之前用 PackageInstaller 会话的方式，
-     * 在我们这种手工构建的包里拿到过 status=-1（广播里未有状态），用户只看到一句失败，
+     * 在我们这种手工构建的包里拿到过 status=-1（广播里没有状态），用户只看到一句失败，
      * 所以改成以 ACTION_VIEW 为主、PackageInstaller 作为兜底。
      */
     public static void install(final Context ctx, final File apk, final Callback cb) {

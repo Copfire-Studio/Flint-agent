@@ -6,7 +6,7 @@ import com.copfire.flint.tools.ToolRuntime;
 /**
  * 由 plugin.json 驱动的插件：把声明的每个工具注册成一个 HTTP 调用。
  *
- * 和内置插件的区不要：内置插件用固定 type 复用内置执行器；这里的每个工具都自带
+ * 和内置插件的区别：内置插件用固定 type 复用内置执行器；这里的每个工具都自带
  * 请求模板，执行器是 PluginHttpExecutor，所以新增插件不需要改代码。
  */
 public final class HttpToolPlugin extends Plugin {

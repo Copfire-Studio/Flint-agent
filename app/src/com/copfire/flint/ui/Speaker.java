@@ -54,7 +54,7 @@ public final class Speaker {
         }
     }
 
-    /** 是否可用（设备可能未有可用的语音引擎）。 */
+    /** 是否可用（设备可能没有可用的语音引擎）。 */
     public static boolean available() {
         return !failed;
     }

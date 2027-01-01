@@ -64,7 +64,7 @@ public final class Schema {
         return out;
     }
 
-    /** DSH 里写过 'array'/'object'/'number' 等都合法；这里只统一小写与个不要不要名。 */
+    /** DSH 里写过 'array'/'object'/'number' 等都合法；这里只统一小写与个别别名。 */
     static String normalizeType(String type) {
         if (type == null) return "string";
         String t = type.trim().toLowerCase();

@@ -11,12 +11,12 @@ import android.view.accessibility.AccessibilityManager;
 import java.util.List;
 
 /**
- * 查询「无障碍服务在系统里到底开未开」。
+ * 查询「无障碍服务在系统里到底开没开」。
  *
  * <p>为什么需要单独判断：{@link A11yService#isReady()} 只反映「本进程是否连上了服务」。
- * 用户刚在系统设置里打开开关时，系统要过稍后才 bind 过来；反过来，服务也可能被系统
+ * 用户刚在系统设置里打开开关时，系统要过一会儿才 bind 过来；反过来，服务也可能被系统
  * 杀掉导致 isReady 变 false 但开关还是开着的。这两种情况给用户的提示完全不同：
- * 前者应该让他「请稍候/回应用看看」，后者才需要「去开启」。
+ * 前者应该让他「等一下/回应用看看」，后者才需要「去开启」。
  *
  * <p>判断依据是 Settings.Secure 里的两个键，读它们不需要任何权限。
  */
@@ -24,16 +24,16 @@ public final class A11yState {
 
     public static final int UNKNOWN = 0;
     /**
-     * 系统根本未有列出本应用的无障碍服务。
+     * 系统根本没有列出本应用的无障碍服务。
      *
      * <p>最常见的原因是 Android 13 起对「侧载安装」的应用默认施加的受限设置：
-     * 无障碍开关会连同整个服务条目一起被隐藏，用户在无障碍列表里根本未找到它，
+     * 无障碍开关会连同整个服务条目一起被隐藏，用户在无障碍列表里根本找不到它，
      * 也就无从授权。解法是到「应用信息 → 右上角 ⋮ → 允许受限设置」。
      */
     public static final int NOT_LISTED = 4;
-    /** 系统里未开这个服务。 */
+    /** 系统里没开这个服务。 */
     public static final int OFF = 1;
-    /** 系统里开着，但本进程尚未连上。 */
+    /** 系统里开着，但本进程还没连上。 */
     public static final int ON_NOT_CONNECTED = 2;
     /** 已经连上，可用。 */
     public static final int READY = 3;
@@ -43,7 +43,7 @@ public final class A11yState {
     public static int of(Context ctx) {
         if (A11yService.isReady()) return READY;
         if (enabledInSystem(ctx)) return ON_NOT_CONNECTED;
-        // 已启用列表里未有，再看系统是不是压根未列出这个服务
+        // 已启用列表里没有，再看系统是不是压根没列出这个服务
         return listedBySystem(ctx) ? OFF : NOT_LISTED;
     }
 
@@ -58,7 +58,7 @@ public final class A11yState {
         try {
             AccessibilityManager am = (AccessibilityManager)
                     ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
-            if (am == null) return true;     // 判断不了时按「已列出」处理，不要误报
+            if (am == null) return true;     // 判断不了时按「已列出」处理，别误报
             List<AccessibilityServiceInfo> list = am.getInstalledAccessibilityServiceList();
             if (list == null) return true;
             String pkg = ctx.getPackageName();
@@ -77,8 +77,8 @@ public final class A11yState {
     /**
      * 逐项自检：把「系统为什么看不到这个服务」的每一环结果都打出来。
      *
-     * 顺序就是系统的判断顺序：组件在不在 → 有未有 intent-filter →
-     * meta-data 能不能解析成 XML → 无障碍管理器有未有列出它。
+     * 顺序就是系统的判断顺序：组件在不在 → 有没有 intent-filter →
+     * meta-data 能不能解析成 XML → 无障碍管理器有没有列出它。
      * 任一步失败，前面的环节都不用再猜。
      */
     public static String selfTest(Context ctx) {
@@ -109,9 +109,9 @@ public final class A11yState {
         sb.append("组件：").append(cn.flattenToString()).append('\n');
         sb.append("应用版本：").append(com.copfire.flint.kernel.C.VERSION).append('\n');
 
-        // 直接读已安装 APK 的字节，确认清单里到底有未有那个权限声明。
+        // 直接读已安装 APK 的字节，确认清单里到底有没有那个权限声明。
         // 这一步是为了把「包不对」和「系统不认」两种情况分开：
-        // 如果这里显示未找到，说明手机上装的包本身就不是构建出来的那个。
+        // 如果这里显示找不到，说明手机上装的包本身就不是构建出来的那个。
         try {
             String apkPath = ctx.getPackageCodePath();
             java.io.File apk = new java.io.File(apkPath);
@@ -128,7 +128,7 @@ public final class A11yState {
               .append("（utf16=").append(utf16).append(" utf8=").append(utf8).append("）\n");
 
             // 自己按 AOSP 的规则解一遍清单，看 <service> 上到底挂了哪些属性、
-            // 每个属性算出来的资源 ID 是多少。系统无法读取属性，问题一定在这里能看出来。
+            // 每个属性算出来的资源 ID 是多少。系统读不到属性，问题一定在这里能看出来。
             sb.append(com.copfire.flint.kernel.AxmlDump.dumpService(
                     apk, "com.copfire.flint.a11y.A11yService"));
         } catch (Throwable t) {
@@ -179,7 +179,7 @@ public final class A11yState {
             sb.append("[1] 组件声明：读取失败 — ").append(t).append('\n');
         }
 
-        // 3.5 属性细节：label 是否也被读丢（判断是不是所有属性都未匹配上）
+        // 3.5 属性细节：label 是否也被读丢（判断是不是所有属性都没匹配上）
         try {
             android.content.pm.ServiceInfo s2 = ctx.getPackageManager().getServiceInfo(cn, 0);
             sb.append("[3.5] label=").append(s2.nonLocalizedLabel)
@@ -187,7 +187,7 @@ public final class A11yState {
               .append(" flags=0x").append(Integer.toHexString(s2.flags)).append('\n');
         } catch (Throwable ignored) {}
 
-        // 3.6 包里所有 service 的 permission/label（看是不是只有这个服务无法读取）
+        // 3.6 包里所有 service 的 permission/label（看是不是只有这个服务读不到）
         try {
             android.content.pm.PackageInfo pi = ctx.getPackageManager()
                     .getPackageInfo(ctx.getPackageName(), android.content.pm.PackageManager.GET_SERVICES);
@@ -215,12 +215,12 @@ public final class A11yState {
         return sb.toString();
     }
 
-    /** 从 APK zip 里读一个条目（只读，不上传任何内容）。 */
+    /** 从 APK zip 里读一个条目（只读，不上传任何东西）。 */
     private static byte[] readEntry(java.io.File apk, String name) throws Exception {
         java.util.zip.ZipFile zf = new java.util.zip.ZipFile(apk);
         try {
             java.util.zip.ZipEntry e = zf.getEntry(name);
-            if (e == null) throw new Exception("未有 " + name);
+            if (e == null) throw new Exception("没有 " + name);
             java.io.InputStream in = zf.getInputStream(e);
             try {
                 java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
@@ -273,13 +273,13 @@ public final class A11yState {
         switch (of(ctx)) {
             case READY: return "已连接";
             case ON_NOT_CONNECTED: return "系统已开启 · 尚未连接";
-            case NOT_LISTED: return "系统未列出此服务 · 点击此处处理";
-            default: return "未开启 · 点击此处开启";
+            case NOT_LISTED: return "系统未列出此服务 · 点此处理";
+            default: return "未开启 · 点此开启";
         }
     }
 
     /**
-     * 未法在界面里点开关时（企业管控、开关发灰、遥控帮助不要人）用的一条命令。
+     * 没法在界面里点开关时（企业管控、开关发灰、遥控帮助别人）用的一条命令。
      * 需要连电脑执行，属于纯文本提示，应用本身不会去跑它。
      */
     public static String adbCommand(Context ctx) {

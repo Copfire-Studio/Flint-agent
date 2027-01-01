@@ -12,7 +12,7 @@ import java.net.URL;
  * QQ 机器人的「扫码连接」绑定流程。
  *
  * <p>官方 Agent 接入的标准步骤是：创建机器人 → 安装 Agent → 扫码连接。
- * 只填 appId/appSecret 能连上网关并收到 READY，但机器人未有和这个 Agent
+ * 只填 appId/appSecret 能连上网关并收到 READY，但机器人没有和这个 Agent
  * 建立绑定，控制台会显示「服务未连接」，消息也不会推过来。
  *
  * <p>流程（与 @tencent-connect/qqbot-connector 一致）：
@@ -64,7 +64,7 @@ public final class QqBind {
             }
             t.taskId = data.optString("task_id", "");
             if (t.taskId.length() == 0) {
-                t.error = "创建绑定任务失败：未有返回 task_id";
+                t.error = "创建绑定任务失败：没有返回 task_id";
                 return t;
             }
             t.url = HOST + "/qqbot/openclaw/connect.html?task_id="

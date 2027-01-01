@@ -24,7 +24,7 @@ import java.util.List;
  */
 public final class HistoryCompactor {
 
-    /** 摘要消息的标记前缀，用于识不要并替换旧摘要，避免越压越长。 */
+    /** 摘要消息的标记前缀，用于识别并替换旧摘要，避免越压越长。 */
     public static final String SUMMARY_MARK = "【较早对话摘要（自动生成）】";
 
     private static final int TOOL_MAX = 1200;      // 单条工具结果超过这个长度就瘦身
@@ -124,7 +124,7 @@ public final class HistoryCompactor {
         try {
             return fitInternal(history, softBudget, targetBudget, rep);
         } catch (Exception e) {
-            return rep;   // 压缩失败就当未发生，绝不阻断请求
+            return rep;   // 压缩失败就当没发生，绝不阻断请求
         }
     }
 

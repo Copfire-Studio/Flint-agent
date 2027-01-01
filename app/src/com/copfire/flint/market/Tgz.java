@@ -61,7 +61,7 @@ public final class Tgz {
             String magic = str(header, 257, 6);
 
             if (type == 'x' || type == 'g') {
-                // PAX 扩展头：读掉内容，记下 path= 覆盖（npm 包里很少见，但不要崩）
+                // PAX 扩展头：读掉内容，记下 path= 覆盖（npm 包里很少见，但别崩）
                 byte[] pax = new byte[(int) Math.min(size, MAX_FILE)];
                 readFully(gz, pax, pax.length);
                 skip(gz, size - pax.length);
@@ -142,7 +142,7 @@ public final class Tgz {
         if (name.startsWith("/")) return null;
         if (name.startsWith("package/")) return name.substring("package/".length());
         if ("package".equals(name)) return "";
-        // 有些包未有 package/ 前缀，原样保留
+        // 有些包没有 package/ 前缀，原样保留
         return name;
     }
 

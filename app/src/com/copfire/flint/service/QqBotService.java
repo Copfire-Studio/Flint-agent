@@ -79,7 +79,7 @@ public class QqBotService extends Service {
     /**
      * 建立前台通知。
      *
-     * <p>必须成功：startForegroundService 之后如果未在 5 秒内调用
+     * <p>必须成功：startForegroundService 之后如果没在 5 秒内调用
      * startForeground，系统会直接杀掉进程——用户看到的就是「点启用，
      * 应用重启了一遍」。所以这里逐级降级，绝不静默失败。
      */
@@ -120,7 +120,7 @@ public class QqBotService extends Service {
     private Notification buildNotification() {
         try {
             // Android 8+ 必须指定 channel，否则 startForeground 会抛异常，
-            // 服务起不来 → 系统杀进程 → 用户看到「点了启用就崩重启」。
+            // 服务起不来 → 系统杀进程 → 用户看到「点了启用就崩一下重启」。
             Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(this, CHANNEL)
                     : new Notification.Builder(this);
@@ -167,7 +167,7 @@ public class QqBotService extends Service {
                     public void onClosed(String reason) {
                         status(reason);
                         // 断开必须进日志：控制台判「在线」就看连接是否持续，
-                        // 之前只改了状态文字，日志里看不出断未断过。
+                        // 之前只改了状态文字，日志里看不出断没断过。
                         QqConfig.log(QqBotService.this, "连接断开：" + reason);
                     }
                 });
@@ -245,9 +245,9 @@ public class QqBotService extends Service {
      * 心跳线程。
      *
      * <p>官方网关约 90 秒收不到心跳就会断开（日志里那次 89 秒的
-     * connection abort 正是这个）。以前这里只发不记，发未发出去、
-     * 有未有被 ACK 完全看不见。现在每次发送与 ACK 都留痕；连续两拍
-     * 未有 ACK 就主动重连，而不是等服务器踢。
+     * connection abort 正是这个）。以前这里只发不记，发没发出去、
+     * 有没有被 ACK 完全看不见。现在每次发送与 ACK 都留痕；连续两拍
+     * 没有 ACK 就主动重连，而不是等服务器踢。
      */
     private void startHeartbeat(final QqSocket s, final int intervalMs) {
         final int iv = Math.max(5000, intervalMs);
@@ -305,7 +305,7 @@ public class QqBotService extends Service {
             if (in.content.trim().length() == 0) return;
 
             // 不再先回「收到，正在处理…」，生成完直接用这条 msg_id 被动回复；
-            // 只有超过 45 秒尚未生成好才发一句进度提醒（见 startWatchdog）。
+            // 只有超过 45 秒还没生成好才发一句进度提醒（见 startWatchdog）。
             final boolean[] done = {false};
             // 看门狗：先安抚一句，再硬性中止，避免用户那边一直「正在输入」
             startWatchdog(in, done, 45, 180);
@@ -323,7 +323,7 @@ public class QqBotService extends Service {
                     }
                     done[0] = true;
                     if (answer == null || answer.trim().length() == 0) {
-                        answer = Tr.s("（未有生成内容）");
+                        answer = Tr.s("（没有生成内容）");
                     }
                     reply(in, answer, 2);
                 }
@@ -340,7 +340,7 @@ public class QqBotService extends Service {
                     .getString(C.KEY_BASE_URL, C.DEFAULT_BASE_URL);
             String key = new com.copfire.flint.kernel.SessionStore(this).activeKey();
             String model = QqConfig.model(this);
-            if (key.length() == 0) return Tr.s("本机尚未有配置 API Key。");
+            if (key.length() == 0) return Tr.s("本机还没有配置 API Key。");
 
             SessionStore sessions = new SessionStore(this);
             sessions.addGroup(CHAT_GROUP);
@@ -371,7 +371,7 @@ public class QqBotService extends Service {
             if (out.length() == 0) return Tr.s("处理失败：") + e.getMessage();
         }
         String text = out.toString().trim();
-        if (text.length() == 0) text = Tr.s("（未有产生回复）");
+        if (text.length() == 0) text = Tr.s("（没有产生回复）");
         return text.length() > 1500 ? text.substring(0, 1500) + "…" : text;
     }
 
@@ -409,12 +409,12 @@ public class QqBotService extends Service {
             return next ? Tr.s("提示词预设：已启用") : Tr.s("提示词预设：已停用");
         }
         if ("/compact".equals(name)) return Tr.s("QQ 对话暂不支持 /compact，可用 /clear 清空记录");
-        return Tr.s("未有这条指令，输入 /help 看可用列表");
+        return Tr.s("没有这条指令，输入 /help 看可用列表");
     }
 
     private String systemPrompt() {
         String base = Tr.s("你是通过 QQ 与用户对话的助手。回答简洁，不要使用 Markdown 表格。")
-                + Tr.s("群聊里可能有多个不同的人发言，每条用户消息前的【名字#短ID】标明发送者；请按发送者分不要识不要身份和偏好：某人让你称呼他为「主人」，只对这个人有效；不要人问「我是谁」时不能套用不要人的称呼。");
+                + Tr.s("群聊里可能有多个不同的人发言，每条用户消息前的【名字#短ID】标明发送者；请按发送者分别识别身份和偏好：某人让你称呼他为「主人」，只对这个人有效；别人问「我是谁」时不能套用别人的称呼。");
         // 继承应用整体的提示词预设（设置 → 提示词预设，受 /memory 开关控制）
         if (getSharedPreferences(C.SP_NAME, MODE_PRIVATE).getBoolean("presets_on", true)) {
             String presets = com.copfire.flint.kernel.Presets.activeText(this);
@@ -445,7 +445,7 @@ public class QqBotService extends Service {
         return id.substring(id.length() - 6);
     }
 
-    /** 会话标题：群名 / 对方昵称；事件里无法获取就退回「QQ群+短ID」/「QQ+短ID」。 */
+    /** 会话标题：群名 / 对方昵称；事件里拿不到就退回「QQ群+短ID」/「QQ+短ID」。 */
     private String chatTitle(QqProtocol.Incoming in) {
         if (in.chatName != null && in.chatName.length() > 0) return in.chatName;
         if ("group".equals(in.kind)) return Tr.s("QQ群 ") + shortId(in.openid);
@@ -501,11 +501,11 @@ public class QqBotService extends Service {
         return out;
     }
 
-    /** 发送回复；无论成败都写日志，避免「界面未反应」却查不到原因。 */
+    /** 发送回复；无论成败都写日志，避免「界面没反应」却查不到原因。 */
     private void reply(QqProtocol.Incoming in, String text, int seqNo) {
         try {
             if (token.length() == 0) {
-                QqConfig.log(this, "回复失败：未有 token");
+                QqConfig.log(this, "回复失败：没有 token");
                 return;
             }
             String err = QqApi.sendText(token, in.kind, in.openid, text, in.msgId, seqNo);
@@ -529,7 +529,7 @@ public class QqBotService extends Service {
                 try {
                     Thread.sleep(remindAfter * 1000L);
                     if (!done[0]) {
-                        reply(in, Tr.s("还在处理，稍请稍候…"), 3);
+                        reply(in, Tr.s("还在处理，稍等一下…"), 3);
                         QqConfig.log(QqBotService.this, "已发送进度提醒");
                     }
                     long left = (abortAfter - remindAfter) * 1000L;
@@ -544,7 +544,7 @@ public class QqBotService extends Service {
         }, "qq-watchdog").start();
     }
 
-    /** READY 之后 90 秒内有未有收到任何消息事件。 */
+    /** READY 之后 90 秒内有没有收到任何消息事件。 */
     private volatile long readyAt = 0;
     private volatile int dispatchCount = 0;
 
@@ -557,7 +557,7 @@ public class QqBotService extends Service {
                     Thread.sleep(90000);
                 } catch (Throwable ignored) {}
                 if (dispatchCount == 0 && running) {
-                    status(Tr.s("已连接，但 90 秒内未有收到任何消息事件：")
+                    status(Tr.s("已连接，但 90 秒内没有收到任何消息事件：")
                             + Tr.s("请在 q.qq.com 检查「沙箱测试成员」是否包含你自己的 QQ，")
                             + Tr.s("以及机器人的私聊/群消息事件订阅是否已开通"));
                     QqConfig.log(QqBotService.this, "事件自检：90 秒零事件");

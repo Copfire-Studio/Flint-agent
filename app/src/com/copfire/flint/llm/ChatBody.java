@@ -11,7 +11,7 @@ import org.json.JSONObject;
  *       而不是只把 {@code max_tokens} 调小——后者只限制输出长度，不影响思考深度。</li>
  *   <li>带 {@code tools} 时，assistant 历史里的 {@code reasoning_content}
  *       必须原样回传。官方文档写明：凡是带 tools 的请求，后续每一轮都要回传
- *       reasoning_content（即使该轮未有发生工具调用），否则服务端返回 400。</li>
+ *       reasoning_content（即使该轮没有发生工具调用），否则服务端返回 400。</li>
  * </ol>
  *
  * <p>只依赖 org.json，不碰 Android API。
@@ -87,8 +87,8 @@ public final class ChatBody {
      * 清理历史里的孤儿 tool 消息：服务端要求 role=tool 必须紧跟在带对应 tool_calls 的
      * assistant 消息之后，否则整单 400。裁剪历史（QQ 会话只保留最近 N 条、压缩、删除）
      * 后可能出现孤立的 tool 结果，这里统一修掉：
-     * 1. 未有对应 tool_call 的 tool 消息直接丢弃；
-     * 2. assistant 里未有收到结果的 tool_call 从 tool_calls 数组里剔除。
+     * 1. 没有对应 tool_call 的 tool 消息直接丢弃；
+     * 2. assistant 里没有收到结果的 tool_call 从 tool_calls 数组里剔除。
      */
     public static JSONArray sanitizeHistory(JSONArray messages) {
         JSONArray out = new JSONArray();

@@ -12,7 +12,7 @@ import android.widget.TextView;
  * 执行自动化动作时显示的小提示。
  *
  * <p>用 {@code TYPE_ACCESSIBILITY_OVERLAY}：无障碍服务不需要悬浮窗权限
- * 即可显示它。关键是加 {@code FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCHABLE}——
+ * 就能显示它。关键是加 {@code FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCHABLE}——
  * 提示只是提示，不能抢走焦点，也不能吃掉用户的手势，否则自动化过程中
  * 用户点到的是这层提示而不是真实界面。
  */

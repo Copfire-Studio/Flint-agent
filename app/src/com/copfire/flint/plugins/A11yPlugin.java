@@ -49,7 +49,7 @@ public final class A11yPlugin extends Plugin {
                 "{\"type\":\"object\",\"properties\":{\"index\":{\"type\":\"integer\"}},\"required\":[\"index\"]}");
 
             add(t, "a11y.tap", "a11y.tap",
-                "按屏幕坐标点击（像素）。当节点未有 clickable 时使用。",
+                "按屏幕坐标点击（像素）。当节点没有 clickable 时使用。",
                 "{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"integer\"},\"y\":{\"type\":\"integer\"}},\"required\":[\"x\",\"y\"]}");
 
             add(t, "a11y.longpress", "a11y.longpress",

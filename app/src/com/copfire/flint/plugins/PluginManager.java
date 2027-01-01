@@ -37,7 +37,7 @@ public final class PluginManager {
         public boolean builtin;
         /** builtin / http / js */
         public String kind = "http";
-        /** JS 运行时尚未就绪，稍后会自动重试。 */
+        /** JS 运行时还没就绪，稍后会自动重试。 */
         public boolean pending;
         public boolean enabled;
         public int toolCount;
@@ -261,7 +261,7 @@ public final class PluginManager {
     /** 开关一个插件；返回 null 表示成功。 */
     public String setEnabled(String id, boolean on) {
         Info info = all.get(id);
-        if (info == null) return "未有 id 为 " + id + " 的插件";
+        if (info == null) return "没有 id 为 " + id + " 的插件";
         store.setEnabled(id, on);
         Reload r = reload();
         if (!on) return null;

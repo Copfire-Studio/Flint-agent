@@ -30,7 +30,7 @@ public final class MemoryStore {
         return file;
     }
 
-    /** 读取全部记忆；未有文件时返回空串。 */
+    /** 读取全部记忆；没有文件时返回空串。 */
     public String read() {
         if (!file.exists()) return "";
         try {

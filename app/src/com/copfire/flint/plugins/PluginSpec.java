@@ -81,7 +81,7 @@ public final class PluginSpec {
 
         JSONArray toolArr = o.optJSONArray("tools");
         if (toolArr == null || toolArr.length() == 0) {
-            throw new IllegalArgumentException("未有声明任何 tools");
+            throw new IllegalArgumentException("没有声明任何 tools");
         }
 
         List<PluginToolSpec> tools = new ArrayList<PluginToolSpec>();
@@ -95,7 +95,7 @@ public final class PluginSpec {
             }
             tools.add(t);
         }
-        if (tools.isEmpty()) throw new IllegalArgumentException("未有可用的 tools");
+        if (tools.isEmpty()) throw new IllegalArgumentException("没有可用的 tools");
 
         String name = o.optString("name", id).trim();
         if (name.length() == 0) name = id;

@@ -23,7 +23,7 @@ public final class AskLog {
         public String question = "";
         public String[] options = new String[0];
         public boolean multi;
-        /** 用户的选择；空串表示未选（超时、跳过、或结果尚未落盘）。 */
+        /** 用户的选择；空串表示没选（超时、跳过、或结果还没落盘）。 */
         public String answer = "";
 
         public boolean answered() { return answer.length() > 0; }
@@ -109,7 +109,7 @@ public final class AskLog {
         }
     }
 
-    /** 从对应的 tool 结果里取 selected；未选/失败一律当空。 */
+    /** 从对应的 tool 结果里取 selected；没选/失败一律当空。 */
     private static String pick(String callId, Map<String, String> results) {
         String content = results.get(callId);
         if (content == null) return "";

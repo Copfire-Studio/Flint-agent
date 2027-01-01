@@ -42,7 +42,7 @@ public final class Snack {
             }
         }
         if (act == null || act.isFinishing()) {
-            // 未有 Activity 时退回系统提示，总比什么都不显示好
+            // 没有 Activity 时退回系统提示，总比什么都不显示好
             Snack.show(ctx, text);
             return;
         }

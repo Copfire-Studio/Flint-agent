@@ -16,7 +16,7 @@ import java.util.zip.GZIPInputStream;
  *
  * <p>数据源是 dshmarket.com 背后的开源索引 {@code awesome-dsh-plugin.com/index.json}：
  * 里面是 3900 多个**已发布到 npm** 的 DSH 插件，正好是能一键安装的那部分
- * （纯 GitHub 仓库、需要跑 install.sh 的插件不在其中，那些也未法无感安装）。
+ * （纯 GitHub 仓库、需要跑 install.sh 的插件不在其中，那些也没法无感安装）。
  *
  * <p>索引 3MB 左右，不是每次启动都拉：结果缓存到内存与磁盘，刷新由用户显式触发。
  */
@@ -236,7 +236,7 @@ public final class MarketClient {
         JSONObject dist = o.optJSONObject("dist");
         if (dist == null) {
             // 传了 version 时返回的是版本对象，dist 就在这一层
-            throw new Exception("这个包未有可下载的 tarball");
+            throw new Exception("这个包没有可下载的 tarball");
         }
         String t = dist.optString("tarball", "");
         if (t.length() == 0) throw new Exception("tarball 地址为空");

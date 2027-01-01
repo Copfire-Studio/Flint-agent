@@ -115,7 +115,7 @@ public final class SvgPath {
                 default:
                     return path;   // 遇到不认识的指令就停下，宁可少画也不乱画
             }
-            // 兜底：这一轮未吃进任何字符，强制前进，否则渲染线程会死锁在这里
+            // 兜底：这一轮没吃进任何字符，强制前进，否则渲染线程会死锁在这里
             if (s.pos() == before) s.next();
         }
         return path;

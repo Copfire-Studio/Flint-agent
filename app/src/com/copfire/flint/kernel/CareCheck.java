@@ -1,7 +1,7 @@
 package com.copfire.flint.kernel;
 
 /**
- * 负面情绪识不要。
+ * 负面情绪识别。
  *
  * <p>只做一件事：判断一句话里是否出现了明确的自伤/轻生表达。
  * 判据取「高精度、低召回」——宁可漏掉含糊的句子，也不要频繁误报
@@ -17,7 +17,7 @@ public final class CareCheck {
     private static final String[] PATTERNS = {
             "自杀", "自尽", "轻生", "割腕", "跳楼", "安眠药自杀",
             "想死", "不想活", "活不下去", "不想活了", "结束生命", "了结自己",
-            "伤害自己", "自残", "未有活下去的意义",
+            "伤害自己", "自残", "没有活下去的意义",
             "suicide", "kill myself", "end my life", "self-harm", "self harm",
             "want to die", "don't want to live", "do not want to live",
     };
@@ -40,13 +40,13 @@ public final class CareCheck {
      * 两者都可能随时间调整，因此正文里同时提示「以当地公布为准」。
      */
     public static String careText() {
-        return "看到你现在不太好受，先停。\n\n"
+        return "看到你现在不太好受，先停一下。\n\n"
                 + "你不需要一个人扛着。可以找人说说：\n"
                 + "· 全国心理援助热线：12356（24 小时）\n"
                 + "· 北京心理危机研究与干预中心：010-82951332\n"
                 + "· 紧急情况：120（急救）或 110（报警）\n\n"
                 + "如果你身边有人，也可以直接告诉对方「我现在状态很差，"
-                + "需要你陪稍后」。\n\n"
+                + "需要你陪一会儿」。\n\n"
                 + "号码以当地最新公布为准；本应用只提供信息，不能替代专业帮助。";
     }
 

@@ -62,7 +62,7 @@ public final class NodePluginHost {
                 // 检查 node
                 ShellEngine.Result r = ShellEngine.run(ctx, "node -v", 8000);
                 if (r == null || r.exit != 0 || r.out == null || r.out.indexOf("v") < 0) {
-                    lastError = "rootfs 里尚未有 Node.js（在终端执行 apk add nodejs npm 安装）";
+                    lastError = "rootfs 里还没有 Node.js（在终端执行 apk add nodejs npm 安装）";
                     return false;
                 }
                 ProcessBuilder pb = new ProcessBuilder(ShellEngine.shellCommand(ctx, "-c", "node " + HOST_PATH));

@@ -24,7 +24,7 @@ import java.io.File;
 /**
  * 「电脑」面板：把内置浏览器的渲染画面实时显示出来。
  *
- * <p>类似 Minis 的 Computer 视图——AI 在浏览什么，这里即可看到什么。
+ * <p>类似 Minis 的 Computer 视图——AI 在浏览什么，这里就能看到什么。
  * 画面来自 WebView 的绘制结果（每秒抓一帧），不是录屏，因此不需要任何系统权限。
  *
  * <p>底部横向滚动的是历史截图（{@code browser.screenshot} 或手动截图产生），点开看大图。
@@ -96,7 +96,7 @@ public final class ComputerActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView empty = new TextView(this);
-        empty.setText(Tr.s("尚未有画面\n让 AI 打开一个网页，或点下方「打开浏览器」"));
+        empty.setText(Tr.s("还没有画面\n让 AI 打开一个网页，或点下方「打开浏览器」"));
         empty.setTextSize(12);
         empty.setTextColor(Theme.caption());
         empty.setGravity(Gravity.CENTER);
@@ -184,7 +184,7 @@ public final class ComputerActivity extends Activity {
     private void grabShot() {
         final Bitmap bmp = BrowserEngine.capture(1080, 1920);
         if (bmp == null) {
-            Snack.show(this, Tr.s("尚未有画面可以截"));
+            Snack.show(this, Tr.s("还没有画面可以截"));
             return;
         }
         new Thread(new Runnable() {
@@ -220,7 +220,7 @@ public final class ComputerActivity extends Activity {
         File[] files = dir.listFiles();
         if (files == null || files.length == 0) {
             TextView t = new TextView(this);
-            t.setText(Tr.s("尚未有截图"));
+            t.setText(Tr.s("还没有截图"));
             t.setTextSize(11);
             t.setTextColor(Theme.caption());
             shots.addView(t);
@@ -252,7 +252,7 @@ public final class ComputerActivity extends Activity {
         }
         if (shown == 0) {
             TextView t = new TextView(this);
-            t.setText(Tr.s("尚未有截图"));
+            t.setText(Tr.s("还没有截图"));
             t.setTextSize(11);
             t.setTextColor(Theme.caption());
             shots.addView(t);

@@ -7,7 +7,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * 当前这一轮的运行状态：给悬浮窗这类「不在聊天页里」的地方看。
  *
- * <p>为什么不直接复用 {@link EventBus}：那是插件侧的实例，按照 PluginManager 走，
+ * <p>为什么不直接复用 {@link EventBus}：那是插件侧的实例，跟着 PluginManager 走，
  * 而悬浮窗服务要活到应用退出之后，不能依赖任何一个 Activity 或插件对象。
  * 这里全部是静态字段，谁都能读，改完通知订阅者。
  */

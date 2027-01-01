@@ -18,7 +18,7 @@ import java.util.Locale;
  * 运行日志：按天分文件保存，文件名 Flint_logsYYYY-MM-DD.log。
  *
  * <p>写在私有目录 files/logs/ 下，同时镜像到 Android/data/…/files/logs/，
- * 应用卡死/无法打开时也能用文件管理拿到；查看、导出时拼接最近几天的文件。
+ * 应用卡死/打不开时也能用文件管理拿到；查看、导出时拼接最近几天的文件。
  */
 public final class AppLog {
 

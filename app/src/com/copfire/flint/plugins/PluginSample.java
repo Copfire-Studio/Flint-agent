@@ -3,7 +3,7 @@ package com.copfire.flint.plugins;
 /**
  * 给用户抄的示例清单。设置页「查看示例」直接展示这段文本，可复制后改。
  *
- * 刻意选了不需要 API Key 的接口，用户粘出去即可跑通，再按照改自己的服务。
+ * 刻意选了不需要 API Key 的接口，用户粘出去就能跑通，再照着改自己的服务。
  */
 public final class PluginSample {
 
@@ -14,7 +14,7 @@ public final class PluginSample {
         "  \"id\": \"demo\",\n" +
         "  \"name\": \"示例插件\",\n" +
         "  \"version\": \"1.0.0\",\n" +
-        "  \"description\": \"两个不需要密钥的接口，改改即可接自己的服务\",\n" +
+        "  \"description\": \"两个不需要密钥的接口，改改就能接自己的服务\",\n" +
         "  \"author\": \"你\",\n" +
         "  \"baseUrl\": \"https://geocoding-api.open-meteo.com\",\n" +
         "  \"headers\": {\n" +

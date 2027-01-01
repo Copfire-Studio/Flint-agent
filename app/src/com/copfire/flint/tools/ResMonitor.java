@@ -4,7 +4,7 @@ package com.copfire.flint.tools;
  * 读取整机 CPU 与内存占用（给「内置虚拟机」面板底部用）。
  *
  * <p>CPU 需要两次采样做差：{@code /proc/stat} 里是累计刻度，
- * 直接取单次数值未有意义。内存读 {@code /proc/meminfo} 的 MemTotal 与 MemAvailable。
+ * 直接取单次数值没有意义。内存读 {@code /proc/meminfo} 的 MemTotal 与 MemAvailable。
  *
  * <p>都是只读的系统文件，不需要任何权限。
  */
@@ -15,7 +15,7 @@ public final class ResMonitor {
 
     private ResMonitor() {}
 
-    /** 返回 "CPU 12%  MEM 1.2/5.6 GB"；无法读取时返回空串。 */
+    /** 返回 "CPU 12%  MEM 1.2/5.6 GB"；读不到时返回空串。 */
     public static String sample() {
         int cpu = cpuPercent();
         String mem = memText();
@@ -48,7 +48,7 @@ public final class ResMonitor {
         if (lastTotal < 0) {
             lastTotal = total;
             lastIdle = idle;
-            return -1;   // 第一次未有可比对的基准
+            return -1;   // 第一次没有可比对的基准
         }
         long dt = total - lastTotal;
         long di = idle - lastIdle;
